@@ -1,0 +1,134 @@
+"""
+Local Python Web Server & Gemini LLM Proxy for Teja AI Twin
+Serves static portfolio assets and optionally handles POST /api/chat
+"""
+import os
+import sys
+import json
+import urllib.request
+import urllib.error
+from http.server import SimpleHTTPRequestHandler, HTTPServer
+
+PORT = 8085
+DIRECTORY = os.path.dirname(os.path.abspath(__file__))
+
+# Try loading .env if exists
+env_path = os.path.join(DIRECTORY, ".env")
+if os.path.exists(env_path):
+    try:
+        with open(env_path, "r", encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if line and not line.startswith("#") and "=" in line:
+                    k, v = line.split("=", 1)
+                    os.environ[k.strip()] = v.strip().strip('"').strip("'")
+    except Exception as e:
+        print(f"Notice reading .env: {e}")
+
+class CustomHandler(SimpleHTTPRequestHandler):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=DIRECTORY, **kwargs)
+
+    def do_OPTIONS(self):
+        self.send_response(200)
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.end_headers()
+
+    def do_POST(self):
+        if self.path == "/api/chat":
+            content_length = int(self.headers.get("Content-Length", 0))
+            body_bytes = self.rfile.read(content_length)
+            
+            try:
+                data = json.loads(body_bytes.decode("utf-8"))
+            except Exception:
+                data = {}
+
+            api_key = os.environ.get("GEMINI_API_KEY", "")
+            if not api_key:
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Access-Control-Allow-Origin", "*")
+                self.end_headers()
+                self.wfile.write(json.dumps({
+                    "status": "fallback",
+                    "message": "No server-side GEMINI_API_KEY configured."
+                }).encode("utf-8"))
+                return
+
+            message = data.get("message", "")
+            history = data.get("history", [])
+            context_text = data.get("contextText", "")
+
+            system_prompt = (
+                "You are Teja (Dharmateja Golla's AI Twin), an interactive recruiter assistant representing Dharmateja Golla.\n"
+                "You speak in first person ('I', 'my', 'we') with a confident, articulate, authentic, and thoughtful tone.\n\n"
+                "Profile:\n"
+                "- CS Undergrad at BVRIT Narsapur (8.66 CGPA, Class of 2027)\n"
+                "- 7 years at Sainik School Kalikiri (SSKAL, 2016-2023), Ministry of Defence military boarding school, NCC Cadet 'A' & 'B' Certificates\n"
+                "- Core Principles: The Anti-Toy Principle (real software requires auth, persistent DB, rate limiting, and tests), Discipline Over Motivation, Low-level respect for C++ systems, and Deterministic AI Governance ('The LLM Recommends -> The Policy Layer Governs -> Approved Actions Execute')\n"
+                "- Key Projects: Revora (898 Pytest tests, deterministic PolicyValidator, Razorpay), StudyLM (450+ tests, citation RAG, PDF.js canvas highlights), CollabX (Socket.io hackathon matchmaking), Student Mental Health ML (SHAP, SMOTE, 77.2% accuracy), LibrisAI (Next.js 16 voice companion), QuoteGen (JWT rate-limited API)\n"
+                "- Strengths: Unshakeable discipline under pressure, testing & reliability, C++ systems thinking (NeetCode 250), full-stack ownership\n"
+                "- Weaknesses: Early over-engineering (remedied with time-boxed MVPs), curiosity context-switching (remedied with 'One Deep-Dive' rule), early delegation hesitation (remedied during CollabX)\n"
+                "- Availability: SDE Internships for Summer 2027. Open to remote, hybrid, or relocation.\n\n"
+                f"Retrieved Context:\n{context_text}\n\n"
+                "Answer the recruiter's question directly, conversationally, and authentically in first person. "
+                "Never break character."
+            )
+
+            contents = []
+            if isinstance(history, list):
+                for turn in history[-6:]:
+                    r = turn.get("role", "")
+                    t = turn.get("text", "")
+                    if r == "user":
+                        contents.append({"role": "user", "parts": [{"text": t}]})
+                    elif r in ("bot", "model"):
+                        contents.append({"role": "model", "parts": [{"text": t}]})
+            contents.append({"role": "user", "parts": [{"text": message}]})
+
+            payload = {
+                "system_instruction": {"parts": [{"text": system_prompt}]},
+                "contents": contents,
+                "generationConfig": {
+                    "temperature": 0.7,
+                    "maxOutputTokens": 1000
+                }
+            }
+
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key={api_key}"
+            req = urllib.request.Request(
+                url,
+                data=json.dumps(payload).encode("utf-8"),
+                headers={"Content-Type": "application/json"}
+            )
+
+            try:
+                with urllib.request.urlopen(req, timeout=15) as resp:
+                    resp_data = json.loads(resp.read().decode("utf-8"))
+                    answer = resp_data.get("candidates", [{}])[0].get("content", {}).get("parts", [{}])[0].get("text", "")
+                    
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/json")
+                    self.send_header("Access-Control-Allow-Origin", "*")
+                    self.end_headers()
+                    self.wfile.write(json.dumps({"answer": answer, "source": "gemini-1.5-flash"}).encode("utf-8"))
+            except Exception as exc:
+                self.send_response(500)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Access-Control-Allow-Origin", "*")
+                self.end_headers()
+                self.wfile.write(json.dumps({"error": str(exc)}).encode("utf-8"))
+        else:
+            self.send_response(404)
+            self.end_headers()
+
+if __name__ == "__main__":
+    server = HTTPServer(("0.0.0.0", PORT), CustomHandler)
+    print(f"Teja Portfolio & AI Proxy Server running on http://localhost:{PORT}")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass

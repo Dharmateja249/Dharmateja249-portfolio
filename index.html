@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dharmateja Golla | Computer Science Undergraduate Portfolio</title>
+
+  <!-- Google Fonts: Playfair Display (Serif) & Plus Jakarta Sans (Sans-Serif) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- FontAwesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+  <link rel="stylesheet" href="style.css?v=45" />
+</head>
+<body>
+
+  <!-- Top Reading Scroll Progress Bar -->
+  <div id="scrollProgressBar" class="scroll-progress-bar" aria-hidden="true"></div>
+
+  <!-- =========================================================================
+       NAVIGATION BAR (Behance Template: Monogram Logo, Centered Links, Search Pill)
+       ========================================================================= -->
+  <header class="header">
+    <div class="container navbar">
+      <!-- Monogram Brand Logo (Golden Monogram 'D') -->
+      <a href="#hero" class="nav-logo" aria-label="Home">
+        <svg class="monogram-svg" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="22" cy="22" r="21" stroke="#e5a93c" stroke-width="1.8"/>
+          <path d="M16 13H23C27.5 13 30.5 16.5 30.5 22C30.5 27.5 27.5 31 23 31H16V13Z" stroke="#e5a93c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M19 18V26" stroke="#e5a93c" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </a>
+
+      <!-- Menu Links -->
+      <nav class="nav-menu" id="navMenu">
+        <a href="#about" class="nav-link">About</a>
+        <a href="#skills" class="nav-link">Skills</a>
+        <a href="#education" class="nav-link">Education</a>
+        <a href="#portfolio" class="nav-link">Projects</a>
+        <a href="#achievements" class="nav-link">Achievements</a>
+        <a href="#contact" class="nav-link">Contact</a>
+      </nav>
+
+      <!-- Right: Command Palette, Resume Button & Mobile Toggle -->
+      <div class="nav-right">
+        <button class="nav-search-pill" id="navCommandPaletteBtn" title="Quick Search (Ctrl + K / ⌘K)" aria-label="Open Command Palette">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <span>Search</span>
+          <kbd class="nav-kbd">⌘K</kbd>
+        </button>
+        <button class="nav-resume-pill" id="navResumeBtn" title="View & Download Resume">
+          <i class="fa-regular fa-file-pdf"></i>
+          <span>Resume</span>
+        </button>
+        <button class="mobile-toggle-btn" id="mobileToggle" aria-label="Open Navigation Menu">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- =========================================================================
+         1. HERO SECTION (Executive Golden Monogram & Introduction + AI Twin)
+         ========================================================================= -->
+    <section id="hero" class="hero-section">
+      <div class="container hero-layout">
+        
+        <!-- Left: Vertical Social Bar with Connecting Line -->
+        <div class="hero-social-sidebar">
+          <a href="https://github.com/dharmateja249" target="_blank" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
+          <a href="https://www.linkedin.com/in/golladharmateja/" target="_blank" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+          <a href="mailto:23211a0599@gmail.com" aria-label="Email"><i class="fa-regular fa-envelope"></i></a>
+          <div class="social-vertical-divider"></div>
+        </div>
+
+        <!-- Center: Hero Text Content -->
+        <div class="hero-text-content">
+          <span class="hero-greeting">I'M</span>
+          <!-- Clean Placeholder for Candidate Name -->
+          <h1 class="hero-name">DHARMATEJA GOLLA</h1>
+          <!-- Clean Placeholder for Candidate Role -->
+          <p class="hero-role">Computer Science Undergraduate</p>
+          <p class="hero-tagline">I'm a developer who enjoys solving problems, exploring new technologies, and building things that make a difference.</p>
+
+          <!-- Core Focus & Availability Badges -->
+          <div class="hero-focus-badges">
+            <span class="focus-badge badge-available">
+              <span class="pulse-green-dot"></span>
+              <span>Open to SDE Internships</span>
+            </span>
+            <span class="focus-badge">
+              <i class="fa-solid fa-wand-magic-sparkles text-gold"></i>
+              <span>GenAI</span>
+            </span>
+            <span class="focus-badge">
+              <i class="fa-solid fa-layer-group text-gold"></i>
+              <span>Full Stack</span>
+            </span>
+            <span class="focus-badge">
+              <i class="fa-solid fa-server text-gold"></i>
+              <span>Backend</span>
+            </span>
+          </div>
+          
+
+          <!-- =====================================================================
+               TEJA: ASK MY AI TWIN ANYTHING ABOUT MY WORK
+               ===================================================================== -->
+          <div class="hero-ask-me" id="heroAskMe">
+            <div class="hero-ask-me-header">
+              <div class="backup-teja-hero-info">
+                <div class="backup-teja-avatar-wrap">
+                  <div class="teja-avatar-badge" aria-label="Teja">
+                    <svg class="monogram-avatar-svg" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <circle cx="22" cy="22" r="21" stroke="#e5a93c" stroke-width="2" fill="#181a1f"/>
+                      <path d="M16 13H23C27.5 13 30.5 16.5 30.5 22C30.5 27.5 27.5 31 23 31H16V13Z" stroke="#e5a93c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                      <path d="M19 18V26" stroke="#e5a93c" stroke-width="2.2" stroke-linecap="round"/>
+                    </svg>
+                  </div>
+                  <span class="online-indicator-dot" title="Online & Ready"></span>
+                </div>
+                <div class="backup-teja-hero-text">
+                  <div class="backup-teja-name-row">
+                    <span class="backup-teja-hero-name">Teja</span>
+                    <span class="ai-twin-badge"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Twin</span>
+                  </div>
+                  <p class="backup-teja-hero-tagline">Ask my AI twin anything about my work.</p>
+                </div>
+              </div>
+              <div class="backup-teja-header-actions">
+                <span class="rag-live-indicator"><span class="pulse-dot"></span> Live RAG</span>
+              </div>
+            </div>
+
+            <!-- Quick Recruiter Prompts (Single row of top generalized FAQs) -->
+            <div class="quick-prompts">
+              <button class="prompt-chip" data-question="Who are you and what is your background?">
+                👋 Who I am
+              </button>
+              <button class="prompt-chip" data-question="Why should a company hire you as a software engineer?">
+                🎯 Why hire me?
+              </button>
+              <button class="prompt-chip" data-question="What skills, value, and strengths do you offer to an engineering team?">
+                💼 What I offer
+              </button>
+              <button class="prompt-chip" data-question="Can you tell me about your personal journey and how your background shaped who you are?">
+                🧭 Personal journey
+              </button>
+            </div>
+
+            <!-- Interactive Query Input Box (Clicks to enlarge / submit to chat) -->
+            <form id="ragForm" class="hero-ask-input-box">
+              <div class="input-wrapper">
+                <i class="fa-solid fa-terminal prompt-icon"></i>
+                <input type="text" id="ragQuery" placeholder="Pre-interview me. Ask me anything." autocomplete="off" />
+              </div>
+              <button type="submit" class="btn-ask" id="askSubmitBtn">
+                <span>Ask</span>
+                <i class="fa-solid fa-paper-plane"></i>
+              </button>
+            </form>
+          </div>
+
+          <!-- Subtle Scroll Cue to About Section -->
+          <a href="#about" class="hero-scroll-cue" aria-label="Scroll to About Section">
+            <span>Explore Portfolio &bull; About Me</span>
+            <i class="fa-solid fa-chevron-down"></i>
+          </a>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         2. ABOUT SECTION (Serif Heading + Gold Line + Bio Copy)
+         ========================================================================= -->
+    <section id="about" class="about-section section-space reveal-on-scroll">
+      <div class="container">
+        <div class="section-heading-wrap">
+          <h2 class="serif-section-title">About</h2>
+          <div class="template-gold-line"></div>
+        </div>
+
+        <div class="about-content">
+          <p class="about-text">
+            I'm Dharmateja, a Computer Science student at <strong>B V Raju Institute of Technology (BVRIT), Narsapur</strong>. I've always enjoyed figuring out how things work, solving problems, and turning ideas into something useful. I primarily work with C++ and enjoy exploring software development, backend engineering, and Generative AI. My years at <strong>Sainik School Kalikiri</strong> have played a big part in shaping my discipline, mindset, and the way I approach challenges.
+          </p>
+          <p class="about-text">
+            I'm someone who enjoys learning by doing, experimenting with new technologies, and constantly pushing myself to build better things. Feel free to explore my skills, projects, and journey below. You can also have a conversation with my <strong>AI Twin</strong> to get to know me better, learn about my work, and understand my technical interests.
+          </p>
+        </div>
+
+        <!-- Curated Principles & Quotes Grid -->
+        <div class="about-quotes-section">
+          <div class="quotes-header">
+            <span class="quotes-subheading">Guiding Principles</span>
+            <h3 class="quotes-title">Words I Live &amp; Code By</h3>
+          </div>
+
+          <div class="quotes-grid">
+            <!-- Quote 1: Software Reliability -->
+            <div class="quote-card has-spotlight-glow">
+              <div class="quote-top-row">
+                <i class="fa-solid fa-quote-left quote-mark"></i>
+                <span class="quote-tag">Software Reliability</span>
+              </div>
+              <p class="quote-body">"Simplicity is prerequisite for reliability."</p>
+              <div class="quote-footer">
+                <span class="quote-author">Edsger W. Dijkstra</span>
+                <span class="quote-note">Turing Award Laureate</span>
+              </div>
+            </div>
+
+            <!-- Quote 2: Cadet Discipline -->
+            <div class="quote-card has-spotlight-glow">
+              <div class="quote-top-row">
+                <i class="fa-solid fa-quote-left quote-mark"></i>
+                <span class="quote-tag">Cadet Discipline</span>
+              </div>
+              <p class="quote-body">"We are what we repeatedly do. Excellence, then, is not an act, but a habit."</p>
+              <div class="quote-footer">
+                <span class="quote-author">Will Durant</span>
+                <span class="quote-note">On Aristotle's Philosophy</span>
+              </div>
+            </div>
+
+            <!-- Quote 3: Problem Solving -->
+            <div class="quote-card has-spotlight-glow">
+              <div class="quote-top-row">
+                <i class="fa-solid fa-quote-left quote-mark"></i>
+                <span class="quote-tag">Problem Solving</span>
+              </div>
+              <p class="quote-body">"First, solve the problem. Then, write the code."</p>
+              <div class="quote-footer">
+                <span class="quote-author">John Johnson</span>
+                <span class="quote-note">Software Craftsman</span>
+              </div>
+            </div>
+
+            <!-- Quote 4: Cadet Composure Under Pressure -->
+            <div class="quote-card has-spotlight-glow">
+              <div class="quote-top-row">
+                <i class="fa-solid fa-quote-left quote-mark"></i>
+                <span class="quote-tag">Cadet Composure</span>
+              </div>
+              <p class="quote-body">"We don't rise to the level of our expectations, we fall to the level of our training."</p>
+              <div class="quote-footer">
+                <span class="quote-author">Archilochus</span>
+                <span class="quote-note">Foundational Military Ethos</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         3. MY SKILLS SECTION (4-Column Modular Grid + Featured Gold Card + Dot Grid)
+         ========================================================================= -->
+    <section id="skills" class="skills-section section-space reveal-on-scroll">
+      <div class="container">
+        <div class="section-heading-wrap">
+          <h2 class="serif-section-title">My Skills</h2>
+        </div>
+
+        <div class="skills-grid">
+          <!-- Row 1: Languages & Core AI -->
+          <div class="template-skill-card">
+            <i class="fa-solid fa-code skill-icon-brand color-cpp"></i>
+            <span class="skill-title">C++ / C (OOP)</span>
+          </div>
+
+          <div class="template-skill-card">
+            <i class="fa-brands fa-python skill-icon-brand color-python"></i>
+            <span class="skill-title">Python</span>
+          </div>
+
+          <div class="template-skill-card">
+            <i class="fa-brands fa-js skill-icon-brand color-js"></i>
+            <span class="skill-title">JavaScript</span>
+          </div>
+
+          <div class="template-skill-card">
+            <i class="fa-solid fa-wand-magic-sparkles skill-icon-brand color-rag"></i>
+            <span class="skill-title">RAG &amp; GenAI</span>
+          </div>
+
+          <!-- Row 2: AI, ML & Vector Search -->
+          <div class="template-skill-card">
+            <i class="fa-solid fa-link skill-icon-brand color-langchain"></i>
+            <span class="skill-title">LangChain</span>
+          </div>
+
+          <div class="template-skill-card">
+            <i class="fa-solid fa-brain skill-icon-brand color-ml"></i>
+            <span class="skill-title">Machine Learning</span>
+          </div>
+
+          <div class="template-skill-card">
+            <i class="fa-solid fa-chart-line skill-icon-brand color-scikit"></i>
+            <span class="skill-title">Scikit-learn &amp; SHAP</span>
+          </div>
+
+          <div class="template-skill-card">
+            <i class="fa-solid fa-layer-group skill-icon-brand color-vector"></i>
+            <span class="skill-title">Qdrant Vector DB</span>
+          </div>
+
+          <!-- Row 3: Frontend & Backend Frameworks -->
+          <div class="template-skill-card">
+            <i class="fa-brands fa-react skill-icon-brand color-react"></i>
+            <span class="skill-title">React</span>
+          </div>
+
+          <div class="template-skill-card">
+            <svg class="svg-nextjs" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M18.665 21.978C16.745 23.255 14.456 24 12 24 5.373 24 0 18.627 0 12S5.373 0 12 0s12 5.373 12 12c0 3.125-1.196 5.973-3.155 8.115l-8.583-11.238h-2.12v10.246h1.765v-7.85l7.758 10.705zm-4.787-8.995l1.765 2.45v-5.455h-1.765v3.005z"/>
+            </svg>
+            <span class="skill-title">Next.js</span>
+          </div>
+
+          <div class="template-skill-card">
+            <i class="fa-solid fa-bolt skill-icon-brand color-fastapi"></i>
+            <span class="skill-title">FastAPI &amp; Express</span>
+          </div>
+
+          <div class="template-skill-card">
+            <i class="fa-solid fa-database skill-icon-brand color-postgres"></i>
+            <span class="skill-title">PostgreSQL</span>
+          </div>
+
+          <!-- Row 4: Databases, Auth & Tooling -->
+          <div class="template-skill-card">
+            <i class="fa-solid fa-leaf skill-icon-brand color-mongo"></i>
+            <span class="skill-title">MongoDB</span>
+          </div>
+
+          <div class="template-skill-card">
+            <i class="fa-solid fa-shield-halved skill-icon-brand color-oauth"></i>
+            <span class="skill-title">OAuth 2.0 &amp; JWT</span>
+          </div>
+
+          <div class="template-skill-card">
+            <i class="fa-brands fa-git-alt skill-icon-brand color-git"></i>
+            <span class="skill-title">Git &amp; GitHub</span>
+          </div>
+
+          <div class="template-skill-card">
+            <div class="html-css-icons">
+              <i class="fa-brands fa-html5 color-html"></i>
+              <i class="fa-brands fa-css3-alt color-css"></i>
+            </div>
+            <span class="skill-title">HTML5 &amp; Tailwind</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         4. EDUCATION SECTION (Placed AFTER Skills: Two-Tier Timeline)
+         ========================================================================= -->
+    <section id="education" class="education-section section-space reveal-on-scroll">
+      <div class="container">
+        <div class="section-heading-wrap">
+          <h2 class="serif-section-title">Education</h2>
+          <div class="template-gold-line"></div>
+        </div>
+
+        <div class="timeline-container">
+          <!-- Timeline Entry 1: College (BVRIT) -->
+          <div class="timeline-row">
+            <div class="timeline-bullet"></div>
+            <div class="timeline-details">
+              <span class="timeline-date">2023 — 2027 (Expected)</span>
+              <h3 class="timeline-title">B V Raju Institute of Technology (BVRIT), Narsapur</h3>
+              
+              <div class="timeline-meta-row">
+                <span class="timeline-degree">B.Tech in Computer Science and Engineering</span>
+                <span class="timeline-badge-score">CGPA: 8.66 / 10</span>
+                <span class="timeline-location"><i class="fa-solid fa-location-dot"></i> Narsapur, Telangana</span>
+              </div>
+
+              <p class="timeline-paragraph">
+                My time at BVRIT is centered around hands-on coding, solving problems, and building projects with friends. Between classes in core computer science, I spend most of my time exploring backend development, experimenting with AI tools, and participating in hackathons. Being an NSS volunteer has also kept me grounded and connected with the community.
+              </p>
+
+              <div class="timeline-skills-wrap">
+                <span class="timeline-skills-label">Skills &amp; Coursework:</span>
+                <div class="coursework-pills">
+                  <span class="cpill">Data Structures &amp; Algorithms</span>
+                  <span class="cpill">OOP in C++</span>
+                  <span class="cpill">DBMS &amp; SQL</span>
+                  <span class="cpill">Operating Systems</span>
+                  <span class="cpill">Computer Networks</span>
+                  <span class="cpill">Backend Development</span>
+                  <span class="cpill">Generative AI</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Timeline Entry 2: School (Sainik School Kalikiri) -->
+          <div class="timeline-row">
+            <div class="timeline-bullet"></div>
+            <div class="timeline-details">
+              <span class="timeline-date">2016 — 2023</span>
+              <h3 class="timeline-title">Sainik School Kalikiri (SSKAL)</h3>
+              
+              <div class="timeline-meta-row">
+                <span class="timeline-degree">CBSE Senior Secondary (Class XII &amp; Class X)</span>
+                <span class="timeline-badge-score">Class XII: 91.8% | Class X: 94.6%</span>
+                <span class="timeline-location"><i class="fa-solid fa-location-dot"></i> Kalikiri, India</span>
+              </div>
+
+              <p class="timeline-paragraph">
+                Growing up at Sainik School Kalikiri played a huge role in who I am today. Living in a residential military school from an early age taught me self-reliance, time management, and a strong sense of routine—from morning PT and parades to cross-country runs and NCC camps. It gave me a disciplined mindset and the composure to stay calm whenever I face tough challenges.
+              </p>
+
+              <div class="timeline-skills-wrap">
+                <span class="timeline-skills-label">Strengths &amp; Honors:</span>
+                <div class="coursework-pills">
+                  <span class="cpill">NCC Cadet 'A' &amp; 'B' Certified</span>
+                  <span class="cpill">Discipline &amp; Routine</span>
+                  <span class="cpill">Team Leadership</span>
+                  <span class="cpill">Adaptability Under Pressure</span>
+                  <span class="cpill">Academic Excellence</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         5. PROJECTS SECTION (Placed AFTER Education: 2-Column 6-Project Showcase)
+         ========================================================================= -->
+    <section id="portfolio" class="portfolio-section section-space reveal-on-scroll">
+      <div class="container">
+        <div class="section-heading-wrap portfolio-heading-row">
+          <div>
+            <h2 class="serif-section-title">Projects</h2>
+            <p class="section-subtitle-cue">
+              <i class="fa-regular fa-hand-pointer text-gold"></i> Click any project card to inspect system architecture, engineering decisions, and live code.
+            </p>
+          </div>
+          <div class="dot-matrix-heading" aria-hidden="true"></div>
+        </div>
+
+        <div class="portfolio-grid">
+          <!-- Project 1 (Gen AI / RAG) -->
+          <article class="portfolio-item" data-project-id="1" role="button" tabindex="0" aria-label="Open StudyLM project details">
+            <div class="portfolio-media">
+              <img src="https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?auto=format&fit=crop&w=800&q=80" alt="StudyLM — Multimodal Citation RAG Assistant" />
+              <span class="project-category-tag">GenAI / RAG</span>
+              <div class="project-badge-metric"><i class="fa-solid fa-circle-check"></i> 450+ Tests • Zero Downtime</div>
+            </div>
+            <div class="portfolio-caption">
+              <div class="project-tech-pills">
+                <span class="tech-mini-pill">FastAPI</span>
+                <span class="tech-mini-pill">PostgreSQL</span>
+                <span class="tech-mini-pill">Qdrant</span>
+                <span class="tech-mini-pill">Next.js</span>
+                <span class="tech-mini-pill">Gemini API</span>
+              </div>
+              <h3 class="project-headline">StudyLM — Citation RAG Assistant</h3>
+              <p class="project-summary">Multimodal RAG assistant answering queries from PDFs &amp; video lectures with hybrid search (dense + BM25) and sentence-level source highlights.</p>
+              <div class="card-footer-action">
+                <span class="click-inspect-cue">
+                  <i class="fa-regular fa-window-maximize"></i>
+                  <span>Click to Inspect Architecture</span>
+                </span>
+                <span class="click-cue-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Project 2 (Full-Stack) -->
+          <article class="portfolio-item" data-project-id="2" role="button" tabindex="0" aria-label="Open CollabX project details">
+            <div class="portfolio-media">
+              <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80" alt="CollabX Platform" />
+              <span class="project-category-tag">Full-Stack Web</span>
+              <div class="project-badge-metric"><i class="fa-solid fa-comments"></i> 15+ Modules • Socket.io</div>
+            </div>
+            <div class="portfolio-caption">
+              <div class="project-tech-pills">
+                <span class="tech-mini-pill">React.js</span>
+                <span class="tech-mini-pill">Express.js</span>
+                <span class="tech-mini-pill">Socket.io</span>
+                <span class="tech-mini-pill">MongoDB</span>
+              </div>
+              <h3 class="project-headline">CollabX — Hackathon Team-up</h3>
+              <p class="project-summary">Full-stack teammate-matching platform with custom compatibility algorithm (60% skills, 40% interests), AI Team Builder, and real-time Socket.io chat.</p>
+              <div class="card-footer-action">
+                <span class="click-inspect-cue">
+                  <i class="fa-regular fa-window-maximize"></i>
+                  <span>Click to Inspect Architecture</span>
+                </span>
+                <span class="click-cue-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Project 3 (Machine Learning) -->
+          <article class="portfolio-item" data-project-id="3" role="button" tabindex="0" aria-label="Open Student Mental Health Prediction details">
+            <div class="portfolio-media">
+              <img src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=800&q=80" alt="Student Mental Health Prediction" />
+              <span class="project-category-tag">Machine Learning</span>
+              <div class="project-badge-metric"><i class="fa-solid fa-chart-simple"></i> 77.2% Accuracy • SHAP AI</div>
+            </div>
+            <div class="portfolio-caption">
+              <div class="project-tech-pills">
+                <span class="tech-mini-pill">Python</span>
+                <span class="tech-mini-pill">Scikit-learn</span>
+                <span class="tech-mini-pill">Streamlit</span>
+                <span class="tech-mini-pill">SHAP</span>
+              </div>
+              <h3 class="project-headline">Student Mental Health Prediction</h3>
+              <p class="project-summary">End-to-end ML application assessing depression risk using Random Forest and SMOTE balancing, paired with explainable SHAP AI recommendations.</p>
+              <div class="card-footer-action">
+                <span class="click-inspect-cue">
+                  <i class="fa-regular fa-window-maximize"></i>
+                  <span>Click to Inspect Architecture</span>
+                </span>
+                <span class="click-cue-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Project 4 (Revora) -->
+          <article class="portfolio-item" data-project-id="4" role="button" tabindex="0" aria-label="Open Revora project details">
+            <div class="portfolio-media">
+              <img src="https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=800&q=80" alt="Revora — AI Payment Recovery Agent" />
+              <span class="project-category-tag">Fintech AI / Agents</span>
+              <div class="project-badge-metric"><i class="fa-solid fa-shield-halved"></i> 898 Tests • Policy-Gated AI</div>
+            </div>
+            <div class="portfolio-caption">
+              <div class="project-tech-pills">
+                <span class="tech-mini-pill">Python</span>
+                <span class="tech-mini-pill">FastAPI</span>
+                <span class="tech-mini-pill">RAG / VectorIndex</span>
+                <span class="tech-mini-pill">Razorpay API</span>
+                <span class="tech-mini-pill">PolicyValidator</span>
+              </div>
+              <h3 class="project-headline">Revora — AI Payment Recovery Agent</h3>
+              <p class="project-summary">Autonomous payment recovery system that analyzes failed transactions using dual-context RAG, policy-gated LLM decisioning, and automated Razorpay execution.</p>
+              <div class="card-footer-action">
+                <span class="click-inspect-cue">
+                  <i class="fa-regular fa-window-maximize"></i>
+                  <span>Click to Inspect Architecture</span>
+                </span>
+                <span class="click-cue-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Project 5 (LibrisAI) -->
+          <article class="portfolio-item" data-project-id="5" role="button" tabindex="0" aria-label="Open LibrisAI project details">
+            <div class="portfolio-media">
+              <img src="https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=800&q=80" alt="LibrisAI — AI Book Companion" />
+              <span class="project-category-tag">Conversational AI</span>
+              <div class="project-badge-metric"><i class="fa-solid fa-microphone-lines"></i> Voice &amp; Text AI</div>
+            </div>
+            <div class="portfolio-caption">
+              <div class="project-tech-pills">
+                <span class="tech-mini-pill">Next.js 16</span>
+                <span class="tech-mini-pill">TypeScript</span>
+                <span class="tech-mini-pill">Clerk Auth</span>
+                <span class="tech-mini-pill">MongoDB</span>
+                <span class="tech-mini-pill">Vercel Blob</span>
+              </div>
+              <h3 class="project-headline">LibrisAI — Voice &amp; Text Book Companion</h3>
+              <p class="project-summary">AI-powered conversational reading platform allowing users to interact with books through natural voice and text, featuring automated PDF chapter parsing and cloud storage.</p>
+              <div class="card-footer-action">
+                <span class="click-inspect-cue">
+                  <i class="fa-regular fa-window-maximize"></i>
+                  <span>Click to Inspect Architecture</span>
+                </span>
+                <span class="click-cue-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Project 6 (QuoteGen) -->
+          <article class="portfolio-item" data-project-id="6" role="button" tabindex="0" aria-label="Open QuoteGen project details">
+            <div class="portfolio-media">
+              <img src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=800&q=80" alt="QuoteGen — AI Quote Generator" />
+              <span class="project-category-tag">Backend &amp; API</span>
+              <div class="project-badge-metric"><i class="fa-solid fa-key"></i> JWT Auth • Rate-Limited</div>
+            </div>
+            <div class="portfolio-caption">
+              <div class="project-tech-pills">
+                <span class="tech-mini-pill">Node.js</span>
+                <span class="tech-mini-pill">Express.js</span>
+                <span class="tech-mini-pill">MongoDB</span>
+                <span class="tech-mini-pill">JWT</span>
+                <span class="tech-mini-pill">AI Service</span>
+              </div>
+              <h3 class="project-headline">QuoteGen — AI Quote Generator &amp; API</h3>
+              <p class="project-summary">Full-stack quote management and generation backend service with secure JWT authentication, AI-powered quote synthesis, favorites curation, and rate-limiting middleware.</p>
+              <div class="card-footer-action">
+                <span class="click-inspect-cue">
+                  <i class="fa-regular fa-window-maximize"></i>
+                  <span>Click to Inspect Architecture</span>
+                </span>
+                <span class="click-cue-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="portfolio-cta-row">
+          <a href="https://github.com/dharmateja249" target="_blank" class="btn-template-gold-solid">View More on GitHub</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         6. CERTIFICATIONS & ACHIEVEMENTS (Placed AFTER Projects: Modular Grid & Filters)
+         ========================================================================= -->
+    <section id="achievements" class="achievements-section section-space reveal-on-scroll">
+      <div class="container">
+        <div class="section-heading-wrap">
+          <h2 class="serif-section-title">Certifications &amp; Achievements</h2>
+          <div class="template-gold-line"></div>
+        </div>
+
+        <!-- Category Filter Tabs -->
+        <div class="cert-filter-bar">
+          <button class="cert-filter-btn active" data-filter="all">
+            All Credentials <span class="cert-count-pill">9</span>
+          </button>
+          <button class="cert-filter-btn" data-filter="devops">
+            <i class="fa-solid fa-cloud-arrow-up"></i> DevOps &amp; Cloud <span class="cert-count-pill">2</span>
+          </button>
+          <button class="cert-filter-btn" data-filter="nptel">
+            <i class="fa-solid fa-graduation-cap"></i> NPTEL (IITs) <span class="cert-count-pill">3</span>
+          </button>
+          <button class="cert-filter-btn" data-filter="honors">
+            <i class="fa-solid fa-award"></i> Honors &amp; Defense <span class="cert-count-pill">4</span>
+          </button>
+        </div>
+
+        <div class="achievements-grid">
+          <!-- Card 1: Reliance AI DevOps Engineer Programme -->
+          <div class="achievement-card" data-category="devops">
+            <div class="achievement-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+            <div class="achievement-info">
+              <div class="achievement-meta-top">
+                <span class="achievement-date">September 2026</span>
+                <span class="cert-badge cert-badge-devops">Professional Programme</span>
+              </div>
+              <h3 class="achievement-title">AI - DevOps Engineer Certificate Programme</h3>
+              <p class="achievement-issuer">Reliance Foundation Skilling Academy &bull; <span class="cert-id-tag">ID: RFSA000629610</span></p>
+              <p class="achievement-text">Industry certification covering AI-integrated DevOps methodologies, continuous integration &amp; continuous deployment (CI/CD) pipelines, cloud automation, containerization, and modern release engineering.</p>
+              <div class="achievement-actions">
+                <button class="cert-view-btn" data-cert-title="AI - DevOps Engineer Certificate Programme" data-cert-issuer="Reliance Foundation Skilling Academy" data-cert-date="September 2026" data-cert-id="RFSA000629610" data-cert-img="certificates/reliance-ai-devops-engineer.png" data-cert-pdf="certificates/reliance-ai-devops-engineer.pdf">
+                  <i class="fa-regular fa-file-image"></i> View Certificate
+                </button>
+                <a href="certificates/reliance-ai-devops-engineer.pdf" target="_blank" class="cert-pdf-link" title="Open official PDF in new tab">
+                  <i class="fa-solid fa-arrow-up-right-from-square"></i> PDF
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 2: Reliance AI DevOps Foundation Course -->
+          <div class="achievement-card" data-category="devops">
+            <div class="achievement-icon"><i class="fa-solid fa-gears"></i></div>
+            <div class="achievement-info">
+              <div class="achievement-meta-top">
+                <span class="achievement-date">September 2026</span>
+                <span class="cert-badge cert-badge-devops">Foundation Certificate</span>
+              </div>
+              <h3 class="achievement-title">AI - DevOps Engineer Foundation Course</h3>
+              <p class="achievement-issuer">Reliance Foundation Skilling Academy &bull; <span class="cert-id-tag">ID: RFSA000629590</span></p>
+              <p class="achievement-text">Mastered foundational DevOps practices including distributed version control workflows, automated build scripts, Linux infrastructure management, and AI developer tooling.</p>
+              <div class="achievement-actions">
+                <button class="cert-view-btn" data-cert-title="AI - DevOps Engineer Foundation Course" data-cert-issuer="Reliance Foundation Skilling Academy" data-cert-date="September 2026" data-cert-id="RFSA000629590" data-cert-img="certificates/reliance-ai-devops-foundation.png" data-cert-pdf="certificates/reliance-ai-devops-foundation.pdf">
+                  <i class="fa-regular fa-file-image"></i> View Certificate
+                </button>
+                <a href="certificates/reliance-ai-devops-foundation.pdf" target="_blank" class="cert-pdf-link" title="Open official PDF in new tab">
+                  <i class="fa-solid fa-arrow-up-right-from-square"></i> PDF
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 3: NPTEL English Language for Competitive Exams (Elite + Gold) -->
+          <div class="achievement-card" data-category="nptel">
+            <div class="achievement-icon"><i class="fa-solid fa-medal"></i></div>
+            <div class="achievement-info">
+              <div class="achievement-meta-top">
+                <span class="achievement-date">Jan — Apr 2026</span>
+                <span class="cert-badge cert-badge-gold">Elite + Gold Medal (90%)</span>
+              </div>
+              <h3 class="achievement-title">English Language for Competitive Exams</h3>
+              <p class="achievement-issuer">NPTEL &bull; IIT Madras (MoE, Govt. of India) &bull; <span class="cert-id-tag">Roll: NPTEL26HS74S356203713</span></p>
+              <p class="achievement-text">Achieved top-tier Elite + Gold Medal ranking with a 90% consolidated score and perfect 25/25 on assignments in a rigorous 12-week national certification administered by IIT Madras.</p>
+              <div class="achievement-actions">
+                <button class="cert-view-btn" data-cert-title="English Language for Competitive Exams — Elite + Gold Medal" data-cert-issuer="NPTEL &amp; Indian Institute of Technology Madras" data-cert-date="Jan — Apr 2026 (12 Weeks)" data-cert-id="NPTEL26HS74S356203713" data-cert-img="certificates/nptel-english-competitive-exams-90.png" data-cert-pdf="certificates/nptel-english-competitive-exams-90.pdf">
+                  <i class="fa-regular fa-file-image"></i> View Certificate
+                </button>
+                <a href="certificates/nptel-english-competitive-exams-90.pdf" target="_blank" class="cert-pdf-link" title="Open official PDF in new tab">
+                  <i class="fa-solid fa-arrow-up-right-from-square"></i> PDF
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 4: NPTEL Soft Skills & Leadership Through IKS (Elite 88%) -->
+          <div class="achievement-card" data-category="nptel">
+            <div class="achievement-icon"><i class="fa-solid fa-award"></i></div>
+            <div class="achievement-info">
+              <div class="achievement-meta-top">
+                <span class="achievement-date">Jul — Oct 2026</span>
+                <span class="cert-badge cert-badge-elite">Elite (88%)</span>
+              </div>
+              <h3 class="achievement-title">Developing Soft Skills and Leadership Through IKS</h3>
+              <p class="achievement-issuer">NPTEL &bull; IIT Roorkee (MoE, Govt. of India) &bull; <span class="cert-id-tag">Roll: NPTEL26HS133S868104940</span></p>
+              <p class="achievement-text">Secured Elite certification with an 88% consolidated score (25/25 assignments, 63/75 proctored exam) among 6,627 registered candidates in a 12-week program conducted by IIT Roorkee.</p>
+              <div class="achievement-actions">
+                <button class="cert-view-btn" data-cert-title="Developing Soft Skills and Leadership Through Indian Knowledge System" data-cert-issuer="NPTEL &amp; Indian Institute of Technology Roorkee" data-cert-date="Jul — Oct 2026 (12 Weeks)" data-cert-id="NPTEL26HS133S868104940" data-cert-img="certificates/nptel-soft-skills-leadership-88.png" data-cert-pdf="certificates/nptel-soft-skills-leadership-88.pdf">
+                  <i class="fa-regular fa-file-image"></i> View Certificate
+                </button>
+                <a href="certificates/nptel-soft-skills-leadership-88.pdf" target="_blank" class="cert-pdf-link" title="Open official PDF in new tab">
+                  <i class="fa-solid fa-arrow-up-right-from-square"></i> PDF
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 5: NPTEL Soft Skills (Elite 70%) -->
+          <div class="achievement-card" data-category="nptel">
+            <div class="achievement-icon"><i class="fa-solid fa-user-tie"></i></div>
+            <div class="achievement-info">
+              <div class="achievement-meta-top">
+                <span class="achievement-date">Jul — Oct 2025</span>
+                <span class="cert-badge cert-badge-elite">Elite (70%)</span>
+              </div>
+              <h3 class="achievement-title">Soft Skills</h3>
+              <p class="achievement-issuer">NPTEL &bull; IIT Roorkee (MoE, Govt. of India) &bull; <span class="cert-id-tag">Roll: NPTEL25HS159S458212615</span></p>
+              <p class="achievement-text">Completed 12-week national certification by IIT Roorkee with Elite certification (16.16/25 assignments, 54/75 proctored exam) covering interpersonal communication and team dynamics.</p>
+              <div class="achievement-actions">
+                <button class="cert-view-btn" data-cert-title="Soft Skills — Elite Certification" data-cert-issuer="NPTEL &amp; Indian Institute of Technology Roorkee" data-cert-date="Jul — Oct 2025 (12 Weeks)" data-cert-id="NPTEL25HS159S458212615" data-cert-img="certificates/nptel-soft-skills-70.png" data-cert-pdf="certificates/nptel-soft-skills-70.pdf">
+                  <i class="fa-regular fa-file-image"></i> View Certificate
+                </button>
+                <a href="certificates/nptel-soft-skills-70.pdf" target="_blank" class="cert-pdf-link" title="Open official PDF in new tab">
+                  <i class="fa-solid fa-arrow-up-right-from-square"></i> PDF
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 6: IEEE Publication -->
+          <div class="achievement-card" data-category="honors">
+            <div class="achievement-icon"><i class="fa-solid fa-scroll"></i></div>
+            <div class="achievement-info">
+              <div class="achievement-meta-top">
+                <span class="achievement-date">2025</span>
+                <span class="cert-badge cert-badge-honor">Research Paper</span>
+              </div>
+              <h3 class="achievement-title">IEEE Xplore Research Publication</h3>
+              <p class="achievement-issuer">IEEE International Conference &bull; Indexed in IEEE Xplore</p>
+              <p class="achievement-text">Co-authored "Automated Detection and Analysis of Retinal Abnormalities for Early Diabetic Retinopathy", presented at an IEEE International Conference and indexed in IEEE Xplore.</p>
+            </div>
+          </div>
+
+          <!-- Card 7: NCC Certification -->
+          <div class="achievement-card" data-category="honors">
+            <div class="achievement-icon"><i class="fa-solid fa-shield-halved"></i></div>
+            <div class="achievement-info">
+              <div class="achievement-meta-top">
+                <span class="achievement-date">2016 — 2023</span>
+                <span class="cert-badge cert-badge-honor">Military Discipline</span>
+              </div>
+              <h3 class="achievement-title">NCC Cadet 'A' &amp; 'B' Certificate</h3>
+              <p class="achievement-issuer">National Cadet Corps &bull; Ministry of Defence &bull; Sainik School Kalikiri</p>
+              <p class="achievement-text">Earned National Cadet Corps 'A' &amp; 'B' Certificates at Sainik School Kalikiri with training in leadership, military drill, endurance, and youth camp operations.</p>
+            </div>
+          </div>
+
+          <!-- Card 8: Academic Honors -->
+          <div class="achievement-card" data-category="honors">
+            <div class="achievement-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+            <div class="achievement-info">
+              <div class="achievement-meta-top">
+                <span class="achievement-date">2023 — Present</span>
+                <span class="cert-badge cert-badge-gold">CGPA: 8.66 / 10</span>
+              </div>
+              <h3 class="achievement-title">Top Academic Standing (CGPA: 8.66 / 10)</h3>
+              <p class="achievement-issuer">BVRIT Narsapur &bull; B.Tech Computer Science and Engineering</p>
+              <p class="achievement-text">Consistently ranked in top academic bracket in B.Tech CSE at BVRIT Narsapur; previously secured 91.8% in Class XII and 94.6% in Class X with strong CS theory foundations.</p>
+            </div>
+          </div>
+
+          <!-- Card 9: Social Leadership -->
+          <div class="achievement-card" data-category="honors">
+            <div class="achievement-icon"><i class="fa-solid fa-hand-holding-heart"></i></div>
+            <div class="achievement-info">
+              <div class="achievement-meta-top">
+                <span class="achievement-date">2023 — Present</span>
+                <span class="cert-badge cert-badge-honor">Social Leadership</span>
+              </div>
+              <h3 class="achievement-title">National Service Scheme (NSS) Volunteer</h3>
+              <p class="achievement-issuer">BVRIT, Narsapur &bull; Community Outreach</p>
+              <p class="achievement-text">Active volunteer contributing to rural educational outreach, technology awareness initiatives, and community service camps organized by BVRIT Narsapur.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         7. CONTACT SECTION (Exact Behance Template: Center Header + Divider Lines + Pills)
+         ========================================================================= -->
+    <section id="contact" class="contact-section section-space reveal-on-scroll">
+      <div class="container">
+        <!-- Centered Header with Flanking Divider Lines -->
+        <div class="contact-header-divider">
+          <div class="contact-line"></div>
+          <h2 class="contact-main-title">Contact Me</h2>
+          <div class="contact-line"></div>
+        </div>
+
+        <!-- 3 Contact Pills (Email, Phone, Location) with Quick Copy & Tooltip -->
+        <div class="contact-pills-row">
+          <div class="template-pill copyable-pill" data-copy="23211a0599@gmail.com" title="Click to copy email">
+            <i class="fa-regular fa-envelope"></i>
+            <span>23211a0599@gmail.com</span>
+            <button type="button" class="pill-copy-btn" aria-label="Copy Email address" title="Copy Email">
+              <i class="fa-regular fa-copy"></i>
+            </button>
+          </div>
+
+          <div class="template-pill copyable-pill" data-copy="+919515467068" title="Click to copy phone">
+            <i class="fa-solid fa-phone"></i>
+            <span>+91 9515467068</span>
+            <button type="button" class="pill-copy-btn" aria-label="Copy Phone number" title="Copy Phone">
+              <i class="fa-regular fa-copy"></i>
+            </button>
+          </div>
+
+          <div class="template-pill">
+            <i class="fa-solid fa-location-dot"></i>
+            <span>Hyderabad, Telangana, India</span>
+          </div>
+        </div>
+
+        <!-- Interactive Quick Message Form -->
+        <div class="contact-form-container">
+          <form id="contactForm" class="template-contact-form">
+            <div class="form-row">
+              <div class="form-field">
+                <input type="text" id="contactName" placeholder="Your Name" required />
+              </div>
+              <div class="form-field">
+                <input type="email" id="contactEmail" placeholder="Your Email" required />
+              </div>
+            </div>
+            <div class="form-field">
+              <textarea id="contactMessage" rows="4" placeholder="Hi Dharmateja, I'd like to discuss an engineering internship / role..." required></textarea>
+            </div>
+            <div class="form-submit-row">
+              <button type="submit" class="btn-template-gold">
+                <span>Send Message</span>
+                <i class="fa-regular fa-paper-plane"></i>
+              </button>
+            </div>
+            <div id="contactFeedback" class="contact-feedback-msg"></div>
+          </form>
+        </div>
+
+        <!-- Social Icons Centered -->
+        <div class="contact-social-icons">
+          <a href="https://github.com/dharmateja249" target="_blank" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
+          <a href="https://www.linkedin.com/in/golladharmateja/" target="_blank" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+          <a href="mailto:23211a0599@gmail.com" aria-label="Email"><i class="fa-regular fa-envelope"></i></a>
+        </div>
+
+        <!-- Behance "Thanks for Scrolling" with Closing Philosophy Quote -->
+        <div class="thanks-wrap">
+          <p class="thanks-quote">"Make it work, make it right, make it fast." &mdash; Kent Beck</p>
+          <p class="thanks-message">Thanks for Scrolling</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+
+  <!-- =========================================================================
+       CENTER-STAGE PROJECT SPOTLIGHT MODAL (ENLARGES IN MIDDLE OF WEBPAGE)
+       ========================================================================= -->
+  <div id="projectSpotlight" class="project-spotlight-backdrop" aria-hidden="true">
+    <div class="project-spotlight-card" id="spotlightCard">
+      <div class="spotlight-header-actions">
+        <button class="spotlight-nav-btn" id="spotlightPrevBtn" title="Previous Project (← Left Arrow)" aria-label="Previous Project">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <button class="spotlight-nav-btn" id="spotlightNextBtn" title="Next Project (→ Right Arrow)" aria-label="Next Project">
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+        <button class="spotlight-close-btn" id="spotlightCloseBtn" aria-label="Close Spotlight" title="Close (Esc)">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      
+      <div class="spotlight-media-wrap">
+        <img id="spotlightImg" src="" alt="Project Preview" />
+        <div class="spotlight-metric-pill" id="spotlightMetric"></div>
+      </div>
+
+      <div class="spotlight-content">
+        <span class="spotlight-tag" id="spotlightTag"></span>
+        <h3 class="spotlight-title" id="spotlightTitle"></h3>
+        
+        <!-- Detailed Project Overview & Problem Solved -->
+        <div class="spotlight-section-box">
+          <h4 class="spotlight-section-heading">
+            <i class="fa-solid fa-circle-info"></i> Project Overview &amp; Problem Solved
+          </h4>
+          <div class="spotlight-detailed-summary" id="spotlightSummary"></div>
+        </div>
+
+        <!-- Clearly Listed Categorized Tech Stack -->
+        <div class="spotlight-section-box">
+          <h4 class="spotlight-section-heading">
+            <i class="fa-solid fa-microchip"></i> Full Engineering Tech Stack
+          </h4>
+          <div class="spotlight-techstack-grid" id="spotlightTechstack"></div>
+        </div>
+        
+        <!-- Architecture & Engineering Invariants (Deep Highlights) -->
+        <div class="spotlight-section-box">
+          <h4 class="spotlight-section-heading">
+            <i class="fa-solid fa-layer-group"></i> Architecture &amp; Engineering Highlights
+          </h4>
+          <ul class="spotlight-highlights-list" id="spotlightHighlights"></ul>
+        </div>
+
+        <!-- Key Features & Capabilities -->
+        <div class="spotlight-section-box" id="spotlightFeaturesBox">
+          <h4 class="spotlight-section-heading">
+            <i class="fa-solid fa-list-check"></i> Core Capabilities &amp; Feature Set
+          </h4>
+          <ul class="spotlight-highlights-list" id="spotlightFeatures"></ul>
+        </div>
+
+        <div class="spotlight-actions">
+          <a href="#" id="spotlightGithub" target="_blank" class="spotlight-btn-code">
+            <i class="fa-brands fa-github"></i> View Source Code
+          </a>
+          <a href="#" id="spotlightDemo" target="_blank" class="spotlight-btn-demo">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i> Live Demo Preview
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       RESUME VIEWER & DOWNLOAD MODAL
+       ========================================================================= -->
+  <div id="resumeModal" class="resume-modal-backdrop" aria-hidden="true">
+    <div class="resume-modal-card">
+      <!-- Modal Header Bar -->
+      <div class="resume-modal-header">
+        <div class="resume-header-title-wrap">
+          <div class="resume-header-icon">
+            <i class="fa-regular fa-file-lines"></i>
+          </div>
+          <div>
+            <h3 class="resume-modal-name">DHARMATEJA GOLLA</h3>
+            <span class="resume-modal-subtitle">Software Engineer &bull; Curriculum Vitae</span>
+          </div>
+        </div>
+        
+        <div class="resume-modal-actions">
+          <a href="resume.pdf" download="Dharmateja_Golla_Resume.pdf" class="btn-resume-download" id="resumeDownloadBtn">
+            <i class="fa-solid fa-arrow-down-to-bracket"></i>
+            <span>Download PDF</span>
+          </a>
+          <button class="btn-resume-print" id="resumePrintBtn" title="Print Resume">
+            <i class="fa-solid fa-print"></i>
+          </button>
+          <button class="resume-modal-close" id="resumeCloseBtn" aria-label="Close Resume Viewer">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Modal Body: Direct Uploaded PDF Document Viewer -->
+      <div class="resume-modal-body">
+        <div class="resume-pdf-container">
+          <iframe data-src="resume.pdf" src="" class="resume-pdf-iframe" id="resumeIframe" title="Dharmateja Golla Resume PDF">
+            <div class="pdf-fallback-notice">
+              <p>Your browser is not displaying the inline PDF viewer.</p>
+              <a href="resume.pdf" download="Dharmateja_Golla_Resume.pdf" class="btn-resume-download">
+                <i class="fa-solid fa-arrow-down-to-bracket"></i> Download Resume PDF
+              </a>
+            </div>
+          </iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       CERTIFICATE LIGHTBOX & VERIFICATION MODAL
+       ========================================================================= -->
+  <div id="certModal" class="cert-modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="cert-modal-card">
+      <div class="cert-modal-header">
+        <div class="cert-modal-title-box">
+          <span class="cert-modal-issuer" id="certModalIssuer">Reliance Foundation Skilling Academy</span>
+          <h3 class="cert-modal-title" id="certModalTitle">AI - DevOps Engineer Certificate Programme</h3>
+          <span class="cert-modal-meta" id="certModalMeta">Credential ID: RFSA000629610 &bull; Sep 2026</span>
+        </div>
+        <div class="cert-modal-actions">
+          <a id="certModalPdfBtn" href="#" target="_blank" class="cert-modal-btn">
+            <i class="fa-solid fa-file-pdf"></i> View Official PDF
+          </a>
+          <button id="certModalCloseBtn" class="cert-modal-close" aria-label="Close certificate modal">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+      <div class="cert-modal-body">
+        <img id="certModalImg" src="" alt="Certificate Preview" class="cert-modal-img" />
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       TEJA AI TWIN CHATBOT (ENLARGED INTERACTIVE CHATBOT WINDOW)
+       ========================================================================= -->
+  <div id="backupTejaChatModal" class="chatbot-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="chatbotHeaderTitle">
+    <div class="chatbot-window" id="chatbotWindow">
+      
+      <!-- Chatbot Header: Resembles Dharmateja with Portrait & Status -->
+      <div class="chatbot-header">
+        <div class="chatbot-profile">
+          <div class="chatbot-avatar-wrap">
+            <div class="teja-avatar-badge" aria-label="Teja AI Twin">
+              <svg class="monogram-avatar-svg" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="22" cy="22" r="21" stroke="#e5a93c" stroke-width="2" fill="#181a1f"/>
+                <path d="M16 13H23C27.5 13 30.5 16.5 30.5 22C30.5 27.5 27.5 31 23 31H16V13Z" stroke="#e5a93c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M19 18V26" stroke="#e5a93c" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <span class="chatbot-status-indicator" title="Online & Ready"></span>
+          </div>
+          <div class="chatbot-profile-info">
+            <div class="chatbot-title-line">
+              <h3 class="chatbot-name" id="chatbotHeaderTitle">Teja</h3>
+              <span class="chatbot-twin-badge"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Twin</span>
+            </div>
+            <p class="chatbot-tagline">Ask my AI twin anything about my work.</p>
+          </div>
+        </div>
+
+        <div class="chatbot-header-actions">
+          <button type="button" class="chatbot-btn-tool" id="chatbotResetBtn" title="Reset Conversation History">
+            <i class="fa-solid fa-rotate-right"></i>
+            <span class="sr-only">Reset</span>
+          </button>
+          <button type="button" class="chatbot-btn-tool" id="chatbotCloseBtn" title="Close Chatbot" aria-label="Close Chatbot">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Chatbot Sub-header Bar: Status & Knowledge Grounding -->
+      <div class="chatbot-meta-bar">
+        <span class="chatbot-rag-status"><span class="pulse-dot"></span> Live Vector RAG</span>
+        <span class="chatbot-grounding-badge"><i class="fa-solid fa-brain"></i> Powered by Dharmateja's Live Memory</span>
+      </div>
+
+      <!-- Scrollable Chat Messages Container (Thread history is never erased) -->
+      <div class="chatbot-messages" id="chatbotMessages" role="log" aria-live="polite">
+        <!-- Initial Welcome Message from Teja -->
+        <div class="chat-msg chat-msg-bot">
+          <div class="chat-msg-avatar">
+            <div class="teja-avatar-badge" aria-label="Teja">
+              <svg class="monogram-avatar-svg" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="22" cy="22" r="21" stroke="#e5a93c" stroke-width="2" fill="#181a1f"/>
+                <path d="M16 13H23C27.5 13 30.5 16.5 30.5 22C30.5 27.5 27.5 31 23 31H16V13Z" stroke="#e5a93c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M19 18V26" stroke="#e5a93c" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <span class="avatar-status-dot"></span>
+          </div>
+          <div class="chat-msg-content">
+            <div class="chat-msg-sender">Teja <span class="badge-bot">AI Twin</span></div>
+            <div class="chat-msg-bubble">
+              Hi, I’m Teja, or at least the AI version. Think of this as a quick pre-interview and I’ve already prepared for this interview. Ask me anything about my work, my story, or my internship availability. 😉
+            </div>
+            <span class="chat-msg-time">Just now</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chatbot Quick Prompts Container (FAQs in one line) -->
+      <div class="chatbot-quick-prompts" id="chatbotQuickPrompts">
+        <button class="chat-chip" data-question="Who are you and what is your background?">
+          👋 Who I am
+        </button>
+        <button class="chat-chip" data-question="Why should a company hire you as a software engineer?">
+          🎯 Why hire me?
+        </button>
+        <button class="chat-chip" data-question="What skills, value, and strengths do you offer to an engineering team?">
+          💼 What I offer
+        </button>
+        <button class="chat-chip" data-question="Can you tell me about your personal journey and how your background shaped who you are?">
+          🧭 Personal journey
+        </button>
+      </div>
+
+      <!-- Chatbot Footer Input Box -->
+      <form class="chatbot-footer" id="chatbotForm">
+        <div class="chatbot-input-wrap">
+          <input 
+            type="text" 
+            id="chatbotInput" 
+            placeholder="Pre-interview me. Ask me anything..." 
+            autocomplete="off"
+            aria-label="Ask Teja a question"
+          />
+        </div>
+        <button type="submit" class="chatbot-send-btn" id="chatbotSendBtn" aria-label="Send message">
+          <i class="fa-solid fa-paper-plane"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Floating Launcher (Bottom Right) -->
+  <button id="floatingChatLauncher" class="floating-chat-launcher" aria-label="Open Teja AI Twin Chatbot">
+    <div class="floating-avatar-ring">
+      <div class="teja-avatar-badge" aria-label="Teja">
+        <svg class="monogram-avatar-svg" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="22" cy="22" r="21" stroke="#e5a93c" stroke-width="2" fill="#181a1f"/>
+          <path d="M16 13H23C27.5 13 30.5 16.5 30.5 22C30.5 27.5 27.5 31 23 31H16V13Z" stroke="#e5a93c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M19 18V26" stroke="#e5a93c" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span class="floating-status-dot"></span>
+    </div>
+    <span class="floating-chat-text"><strong>Teja</strong>: Ask My AI Twin</span>
+  </button>
+
+  <!-- Floating Back to Top Button with SVG Circular Progress -->
+  <button id="backToTopBtn" class="back-to-top-btn" aria-label="Scroll to top" title="Back to top">
+    <svg class="progress-ring-svg" viewBox="0 0 44 44">
+      <circle class="progress-ring-track" cx="22" cy="22" r="18"></circle>
+      <circle class="progress-ring-fill" id="progressRingFill" cx="22" cy="22" r="18"></circle>
+    </svg>
+    <i class="fa-solid fa-arrow-up"></i>
+  </button>
+
+  <!-- Modern Floating Action Toast -->
+  <div id="portfolioToast" class="portfolio-toast" role="status" aria-live="polite" aria-hidden="true">
+    <i class="fa-solid fa-circle-check toast-icon"></i>
+    <span class="toast-message" id="toastMessage">Action completed</span>
+  </div>
+
+  <!-- =========================================================================
+       EXECUTIVE COMMAND PALETTE (CTRL+K / CMD+K)
+       ========================================================================= -->
+  <div id="commandPaletteModal" class="cmd-palette-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="cmdPaletteTitle">
+    <div class="cmd-palette-dialog" id="cmdPaletteDialog">
+      <div class="cmd-palette-header">
+        <i class="fa-solid fa-magnifying-glass cmd-search-icon"></i>
+        <input 
+          type="text" 
+          id="cmdPaletteInput" 
+          class="cmd-palette-input" 
+          placeholder="Search sections, projects, or trigger actions..." 
+          autocomplete="off" 
+          aria-label="Command search"
+        />
+        <span class="cmd-esc-badge"><kbd>ESC</kbd></span>
+      </div>
+      <div class="cmd-palette-body" id="cmdPaletteResults" role="listbox">
+        <!-- Rendered dynamically via script.js -->
+      </div>
+      <div class="cmd-palette-footer">
+        <div class="cmd-hints">
+          <span class="cmd-hint-item"><kbd>↑</kbd><kbd>↓</kbd> to navigate</span>
+          <span class="cmd-hint-item"><kbd>↵</kbd> to select</span>
+          <span class="cmd-hint-item"><kbd>ESC</kbd> to close</span>
+        </div>
+        <span class="cmd-footer-brand">Executive Portfolio Palette</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="resume-data.js?v=29"></script>
+  <script src="github-data.js?v=2"></script>
+  <script src="teja-persona.js?v=15"></script>
+  <script src="rag-engine.js?v=56"></script>
+  <script src="script.js?v=55"></script>
+</body>
+</html>
