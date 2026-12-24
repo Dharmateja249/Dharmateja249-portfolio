@@ -10,17 +10,21 @@ class PortfolioRAGEngine {
     this.persona = personaData || (typeof TEJA_PERSONA !== 'undefined' ? TEJA_PERSONA : {});
     this.knowledgeChunks = [];
     
-    // Multi-turn dialogue memory
+    this.resetConversation();
+
+    this.initKnowledgeBase();
+    this.syncLiveGitHub();
+  }
+
+  resetConversation() {
     this.sessionContext = {
       turnCount: 0,
       lastIntent: null,
       lastTopic: null,
       lastProject: null,
+      focusedProject: null,
       dialogueHistory: []
     };
-
-    this.initKnowledgeBase();
-    this.syncLiveGitHub();
   }
 
   // 1. Comprehensive Multi-Source Knowledge Ingestion
@@ -127,7 +131,7 @@ class PortfolioRAGEngine {
         id: 'technical_skills',
         category: 'skills',
         keywords: ['skills', 'python', 'react', 'nextjs', 'fastapi', 'genai', 'llm', 'langchain', 'docker', 'sql', 'postgres', 'stack', 'tech', 'languages', 'dsa', 'c++'],
-        text: `Skills: Languages: ${(skills.languages || []).join(', ')}. Backend: ${(skills.backend || []).join(', ')}. Frontend: ${(skills.frontend || []).join(', ')}. GenAI: ${(skills.genAI || []).join(', ')}. Databases: ${(skills.databases || []).join(', ')}.`
+        text: `Skills: Languages: ${(skills.languages || []).join(', ')}. Backend: ${(skills.backendDatabases || []).join(', ')}. Frontend: ${(skills.frontend || []).join(', ')}. GenAI: ${(skills.machineLearningData || []).join(', ')}.`
       });
     }
 
@@ -137,7 +141,7 @@ class PortfolioRAGEngine {
           id: `cert_${cert.id || idx}`,
           category: 'certification',
           keywords: ['certification', 'certifications', 'certificate', 'certificates', 'nptel', 'devops', 'reliance', 'roorkee', 'madras', 'gold', 'elite', cert.title.toLowerCase()],
-          text: `Certification: ${cert.title} issued by ${cert.issuer} (${cert.date}). Badge/Grade: ${cert.badge || ''}. ID/Roll: ${cert.credentialId}. Details: ${cert.description}`
+          text: `Certification: ${cert.title} issued by ${cert.issuer} (${cert.date}). Badge/Grade: ${cert.badge || ''}. ${cert.credentialId ? `ID/Roll: ${cert.credentialId}. ` : ""}Details: ${cert.description}${cert.verificationUrl ? ` Verify: ${cert.verificationUrl}` : ""}`
         });
       });
     }
@@ -226,7 +230,7 @@ class PortfolioRAGEngine {
       'sainik', 'sskal', 'kalikiri', 'bvrit', 'college', 'school', 'cgpa', 'gpa', 'degree',
       'c++', 'cpp', 'python', 'javascript', 'typescript', 'fastapi', 'nextjs', 'next.js', 'react',
       'qdrant', 'postgresql', 'postgres', 'mongodb', 'docker', 'rag', 'genai', 'llm', 'gemini',
-      'dsa', 'neetcode', 'leetcode', 'algorithms', 'structures', 'pointer', 'cache', 'complexity',
+      'dsa', 'leetcode', 'algorithms', 'structures', 'pointer', 'cache', 'complexity',
       'intern', 'internship', 'hire', 'hiring', 'recruiter', 'resume', 'contact', 'email',
       'github', 'linkedin', 'phone', 'location', 'relocate', 'summer 2027', 'availability',
       'strength', 'strengths', 'weakness', 'weaknesses', 'flaw', 'ideology', 'philosophy', 'anti-toy',
@@ -261,7 +265,8 @@ class PortfolioRAGEngine {
       }
     }
 
-    const hasCandidateKeyword = inDomainTokens.some(token => q.includes(token));
+    const words = ` ${q.replace(/[^a-z0-9+.]+/g, ' ')} `;
+    const hasCandidateKeyword = inDomainTokens.some(token => words.includes(` ${token} `));
     if (!hasCandidateKeyword) {
       const wordCount = q.split(/\s+/).filter(Boolean).length;
       if (wordCount >= 2) {
@@ -468,6 +473,8 @@ class PortfolioRAGEngine {
     if (
       q.includes('certificate') ||
       q.includes('certificates') ||
+      q.includes('cloud practitioner') ||
+      q.includes('aws certified') ||
       q.includes('certification') ||
       q.includes('certifications') ||
       q.includes('nptel') ||
@@ -597,17 +604,16 @@ class PortfolioRAGEngine {
       return { type: 'CPP_AND_SYSTEMS', confidence: 0.92 };
     }
 
-    // Dimension: DSA & NEETCODE 250
+    // Dimension: DSA & LEETCODE
     if (
       q.includes('dsa') || 
-      q.includes('neetcode') || 
       q.includes('leetcode') || 
       q.includes('algorithm') || 
       q.includes('data structure') || 
       q.includes('problem solving') || 
       q.includes('competitive coding')
     ) {
-      return { type: 'DSA_NEETCODE', confidence: 0.95 };
+      return { type: 'DSA_LEETCODE', confidence: 0.95 };
     }
 
     // Dimension: LIFE STORIES & JOURNEY
@@ -748,10 +754,10 @@ class PortfolioRAGEngine {
         return `Hi! I’m **Teja** (well, the AI version of me). Think of me like Dharmateja, but without the need for coffee or sleep! 😉
 
 If you want the quick executive summary of who I am:
-• **Core Engineering Foundation**: I'm a Computer Science student at **BVRIT Narsapur** (8.66 GPA, Class of 2027) with deep expertise in **Systems Engineering & C++**. I solve algorithmic challenges daily on NeetCode 250 in C++ because I love knowing exactly how memory, pointers, and CPU cache work under the hood.
+• **Core Engineering Foundation**: I'm a Computer Science student at **BVRIT Narsapur** (8.69 GPA, Class of 2027) with deep expertise in **Systems Engineering & C++**. I solve algorithmic challenges daily on LeetCode in C++ because I love knowing exactly how memory, pointers, and CPU cache work under the hood.
 • **What I Build**: Production-grade full-stack and applied AI systems that don't break. My flagship project is **StudyLM** (a citation-grounded study tool with visual yellow PDF highlights and async scaling queues), alongside **Revora** (policy-gated payment recovery with deterministic financial safety).
 • **Character & Discipline**: Before college, I spent **7 years (2016–2023) at Sainik School Kalikiri**, a military boarding school run under the Ministry of Defence. Living away from home since age 11 built my entire work ethic: extreme accountability, daily consistency, and staying completely calm when production servers crash.
-• **Goal**: Actively seeking **Summer 2027 Engineering Internships** (focused on Applied AI, Full-Stack, and Backend Systems)!
+• **Goal**: Actively seeking **entry-level engineering roles and internships** (focused on Applied AI, Full-Stack, and Backend Systems)!
 
 👉 *Where would you like to dive in next?*
 1. **Explore StudyLM**: See how the yellow PDF highlighter and background scaling queues work.
@@ -771,11 +777,11 @@ If you want the quick executive summary of who I am:
 2. **"We are what we repeatedly do. Excellence, then, is not an act, but a habit."** — *Will Durant (on Aristotle)*
    • **Connection to my background**: Living in barracks with 100 cadets taught me that daily routine and showing up consistently every single day beats waiting for motivation every time.
 3. **"Discipline is the bridge between goals and accomplishment."** — *Jim Rohn*
-   • **Connection to my background**: Whether keeping an 8.66 GPA at BVRIT Narsapur or earning NCC 'A' certification, daily self-discipline is what turns ambitions into reality.
+   • **Connection to my background**: Whether keeping an 8.69 GPA at BVRIT Narsapur or earning NCC 'A' certification, daily self-discipline is what turns ambitions into reality.
 
 💻 **Systems Rigor & Software Craftsmanship**:
 4. **"Bad programmers worry about the code. Good programmers worry about data structures and their relationships."** — *Linus Torvalds*
-   • **Connection to my background**: Anyone can memorize syntax, but real computer science begins with memory layout, pointers, and data structures. That's why I practice NeetCode in C++ daily.
+   • **Connection to my background**: Anyone can memorize syntax, but real computer science begins with memory layout, pointers, and data structures. That's why I practice LeetCode in C++ daily.
 5. **"Simplicity is prerequisite for reliability."** — *Edsger W. Dijkstra*
    • **Connection to my background**: Fancy, complicated code is easy to write, but simple, readable code is what actually survives in production without breaking.
 6. **"First, solve the problem. Then, write the code."** — *John Johnson*
@@ -798,7 +804,7 @@ I was born in **Wanaparthy, Telangana**. Growing up, I was an active, curious ki
 
 🏫 **Where I Studied**:
 • **Sainik School Kalikiri (2016 – 2023)**: At age 11, I took a big step and left home to join Sainik School Kalikiri, a premier residential military boarding school in Andhra Pradesh run under the Ministry of Defence. I spent seven formative years there (from 6th through 12th grade), living in barracks alongside **100 fellow cadets**.
-• **BVRIT Narsapur (2023 – Present)**: After finishing school with strong academics (91.8% in Class XII), I joined B V Raju Institute of Technology (BVRIT), Narsapur to pursue my Bachelor's degree in Computer Science.
+• **BVRIT Narsapur (2023 – Present)**: After finishing school with strong academics (91.8% in Class XII, MBiPC), I joined B V Raju Institute of Technology (BVRIT), Narsapur to pursue my Bachelor's degree in Computer Science.
 
 🌱 **What I Learnt Along the Way**:
 
@@ -888,8 +894,8 @@ Here is the deep engineering breakdown:
 ### 🛠️ Core Engineering Capabilities
 
 1. **Pattern-First Problem Solving in C++ & Strong CS Theory**:
-   • I practice coding problems daily on my GitHub ([DSA_NEETCODE250](https://github.com/Dharmateja249/DSA_NEETCODE250)) in **C++**. Rather than memorizing rote solutions, I master core algorithmic patterns (Two Pointers, Sliding Window, Monotonic Stacks, Graphs, Dynamic Programming) with strict $O(N)$ and $O(\\log N)$ efficiency.
-   • Solving in C++ means I deeply understand memory allocation, pointers, and CPU cache locality. This theoretical foundation is backed by my **8.66 GPA** at BVRIT in core Computer Science coursework.
+   • I practice coding problems daily on my coding profile ([LeetCode](https://leetcode.com/u/Teja249/)) in **C++**. Rather than memorizing rote solutions, I master core algorithmic patterns (Two Pointers, Sliding Window, Monotonic Stacks, Graphs, Dynamic Programming) with strict $O(N)$ and $O(\\log N)$ efficiency.
+   • Solving in C++ means I deeply understand memory allocation, pointers, and CPU cache locality. This theoretical foundation is backed by my **8.69 GPA** at BVRIT in core Computer Science coursework.
 
 2. **Applied AI & Systems Architecture (Building Software That Doesn't Break)**:
    • I live by the "Anti-Toy" principle: I don't build three-line API wrappers. I build resilient software designed for failure modes.
@@ -923,7 +929,7 @@ Here is the deep engineering breakdown:
         return `Here is a clear breakdown of my technical stack and engineering toolkit—organized by layer, starting with my **core systems and backend foundation**:
 
 ### 💻 Core Languages
-• **C++ (Primary for Systems & Algorithms)**: I use modern C++ daily for solving algorithms on NeetCode 250. It gives me a deep understanding of memory management, pointers, and CPU cache efficiency.
+• **C++ (Primary for Systems & Algorithms)**: I use modern C++ daily for solving algorithms on LeetCode. It gives me a deep understanding of memory management, pointers, and CPU cache efficiency.
 • **Python**: My primary language for backend microservices, asynchronous APIs (FastAPI), and Applied AI/ML pipelines (LangChain, Scikit-learn, SHAP).
 • **JavaScript / TypeScript**: Used for production frontends (Next.js 16, React 19) and Node.js backend services.
 
@@ -985,7 +991,7 @@ Here is the deep engineering breakdown:
 ### 🎓 College Education: BVRIT Narsapur
 • **Degree**: Bachelor of Technology (B.Tech) in **Computer Science and Engineering**
 • **Timeline**: 2023 – 2027 (Currently a sophomore, graduating in **2027**)
-• **Academic Performance**: **8.66 / 10.0 CGPA**
+• **Academic Performance**: **8.69 / 10.0 CGPA**
 • **Core CS Coursework Completed & Active**:
   - Data Structures and Algorithms (Mastered in C++)
   - Object-Oriented Programming (OOP)
@@ -999,6 +1005,8 @@ Here is the deep engineering breakdown:
 ### 🛡️ Schooling: Sainik School Kalikiri (SSKAL)
 • **Institution**: Sainik School Kalikiri, Andhra Pradesh (Under the Ministry of Defence)
 • **Timeline**: 2016 – 2023 (Class 6 through Class 12, CBSE Board)
+• **Class XII (2023)**: MBiPC (Mathematics, Biology, Physics and Chemistry), 91.8%
+• **Class X (2021)**: 94.6%
 • **Foundation**: Seven years of military boarding school education fostering extreme self-discipline, teamwork, and composure under pressure alongside top-tier academic scores.
 
 👉 *Where would you like to explore next?*
@@ -1021,7 +1029,7 @@ Here is the deep engineering breakdown:
 
 👉 *What would you like to check out while you're here?*
 1. **Flagship Work**: Inspect the code and architecture of **StudyLM**.
-2. **Summer 2027**: Review my internship focus areas and timeline.`;
+2. **Career opportunities**: Review my role preferences and timeline.`;
       }
 
       // -----------------------------------------------------------------------
@@ -1029,7 +1037,9 @@ Here is the deep engineering breakdown:
       // -----------------------------------------------------------------------
       case 'CERTIFICATIONS_AND_CREDENTIALS': {
         this.sessionContext.lastTopic = 'certifications';
-        return `I hold multiple verified technical and national academic certifications across **DevOps Engineering**, **NPTEL (IIT Madras & IIT Roorkee)**, and **Leadership**:
+        return `I hold technical and national academic certifications across **AWS Cloud**, **DevOps Engineering**, **NPTEL (IIT Madras & IIT Roorkee)**, and **Leadership**:
+
+• **AWS Certified Cloud Practitioner** — Amazon Web Services, issued December 19, 2026 and valid through December 19, 2029. Covers foundational cloud concepts, core AWS services, security and pricing. [Verify on Credly](https://www.credly.com/badges/a64d935d-5501-4903-9353-da8e90982830/public_url).
 
 ### 🛠️ Technical & DevOps Engineering
 1. **AI - DevOps Engineer Certificate Programme**
@@ -1095,7 +1105,7 @@ Here is the deep engineering breakdown:
       // -----------------------------------------------------------------------
       // DIMENSION: DSA & PROBLEM SOLVING (Pattern-First Thinking in C++)
       // -----------------------------------------------------------------------
-      case 'DSA_NEETCODE': {
+      case 'DSA_LEETCODE': {
         this.sessionContext.lastTopic = 'dsa';
         return `I treat Data Structures and Algorithms as a daily craft, with **C++** as my weapon of choice:
 
@@ -1111,11 +1121,11 @@ Here is the deep engineering breakdown:
 • **Why C++?**:
   In high-level languages like Python or JavaScript, computer memory and pointers are hidden behind garbage collectors. In C++, you have to understand how memory works, how arrays sit in CPU cache, and how references function. That low-level understanding makes me write faster, cleaner code in every other language too.
 
-• **NeetCode 250 Practice**:
-  I actively solve, optimize, and document problems from the NeetCode 250 roadmap in my GitHub repository [DSA_NEETCODE250](https://github.com/Dharmateja249/DSA_NEETCODE250).
+• **LeetCode Practice**:
+  I actively solve, optimize, and document problems on my coding profile [LeetCode](https://leetcode.com/u/Teja249/).
 
 • **Academic Theory**:
-  At BVRIT Narsapur, I maintain an **8.66 GPA** with top grades in core theoretical computer science: Data Structures, Analysis of Algorithms, and OOP.
+  At BVRIT Narsapur, I maintain an **8.69 GPA** with top grades in core theoretical computer science: Data Structures, Analysis of Algorithms, and OOP.
 
 👉 *Where should we head next?*
 1. **Systems Thinking**: Hear why C++ fundamentals improve my high-level web code.
@@ -1127,7 +1137,7 @@ Here is the deep engineering breakdown:
       // -----------------------------------------------------------------------
       case 'INTERNSHIP_DETAILS': {
         this.sessionContext.lastTopic = 'internship';
-        return `Yes! I am actively preparing and seeking opportunities for **Summer 2027**:
+        return `Yes! I am actively preparing and seeking entry-level roles and internships, with expected graduation in 2027:
 
 • **Target Role & Technical Priorities**:
   1. **Primary Focus — Applied AI / GenAI Engineer**: Production RAG, intelligent agents, deterministic guardrails, and retrieval pipelines (like StudyLM and Revora).
@@ -1418,8 +1428,8 @@ Here is why:
    • Once you understand memory management and data layouts in C++, you automatically write better Python, Go, and JavaScript. You avoid copying large objects unnecessarily, you choose more efficient data structures, and you know how to write fast backend APIs.
 3. **The joy of high performance**:
    • C++ runs directly on the machine with zero garbage collection pauses. When you write an algorithm in C++ that executes in sub-millisecond time, it feels like building a finely tuned sports car engine!
-4. **NeetCode 250 in C++**:
-   • I solve all my coding interview problems in C++ on my GitHub ([DSA_NEETCODE250](https://github.com/Dharmateja249/DSA_NEETCODE250)).
+4. **LeetCode in C++**:
+   • I solve all my coding interview problems in C++ on my coding profile ([LeetCode](https://leetcode.com/u/Teja249/)).
 
 👉 *What would you like to explore next?*
 1. **DSA Patterns**: See the pattern-first templates I focus on.
@@ -1433,7 +1443,7 @@ Here is why:
         this.sessionContext.lastTopic = 'career_goals';
         return `Here is where I'm headed and what drives me:
 
-• **Immediate Goal (Summer 2027)**:
+• **Immediate Goal (entry-level roles and internships)**:
   Secure an intensive **Software Development Engineer (SDE) Internship** where I can contribute to mission-critical backend systems, high-scale APIs, or production AI infrastructure alongside experienced engineering mentors.
 • **Next 3 to 5 Years**:
   Grow into a high-ownership Software Engineer leading end-to-end service architectures, driving API scaling, and maintaining high engineering standards with clean code and reliable tests.
@@ -1441,7 +1451,7 @@ Here is why:
   Evolve into a **Principal / Systems Architect**, designing foundational distributed infrastructure that reliably powers millions of daily user requests with high speed and zero downtime.
 
 👉 *What would you like to explore next?*
-1. **Summer 2027**: Review my internship focus areas and availability.
+1. **Career opportunities**: Review my role preferences and availability.
 2. **Flagship Work**: Explore **StudyLM**.`;
       }
 
@@ -1479,7 +1489,7 @@ Here is why:
         if (lastTopic === 'weaknesses') {
           return `Expanding on that: the key to managing weaknesses is treating them like system bugs. You don't ignore them or make excuses; you put simple constraints in place. For instance, with over-engineering, if I can't build and test a basic prototype in 3 days, I force myself to strip away features until it fits the time limit.
 
-👉 *Would you like to hear about my **flagship project StudyLM**, or explore my **Summer 2027 internship availability**?*`;
+👉 *Would you like to hear about my **flagship project StudyLM**, or explore my **availability for entry-level roles and internships**?*`;
         }
         if (lastTopic === 'revora') {
           return `To add more context on **Revora**: what surprised other engineers was that my deterministic safety checks had more code than the AI prompt layer itself. But that's the whole point—the AI is great at drafting polite reminder messages, while deterministic code is great at saying: "No, this exceeds the RBI velocity limit."
@@ -1515,7 +1525,7 @@ Here is why:
           });
 
           if (cleanFacts.length > 0) {
-            return `Here is some relevant context from my engineering work and background:\n\n${cleanFacts.slice(0, 2).join('\n\n')}\n\n👉 *Would you like to explore my flagship work (**StudyLM**), or hear about my **personal journey at Sainik School**?*`;
+            return cleanFacts[0];
           }
         }
 
@@ -1527,60 +1537,143 @@ Here is why:
   // =========================================================================
   // 5. Semantic Search & Retrieval (Cosine / TF-IDF Vector Scoring)
   // =========================================================================
-  retrieveRelevantContext(query) {
-    const queryTokens = query.toLowerCase().split(/\W+/).filter(w => w.length > 2);
-    if (queryTokens.length === 0) return this.knowledgeChunks.slice(0, 3);
-
-    const scoredChunks = this.knowledgeChunks.map(chunk => {
-      let score = 0;
-      const chunkText = chunk.text.toLowerCase();
-
-      // Check keywords
-      chunk.keywords.forEach(kw => {
-        queryTokens.forEach(token => {
-          if (kw === token) score += 5;
-          else if (kw.includes(token) || token.includes(kw)) score += 2;
-        });
-      });
-
-      // Check text occurrence frequency
-      queryTokens.forEach(token => {
-        const regex = new RegExp(`\\b${token}\\b`, 'gi');
-        const matches = chunkText.match(regex);
-        if (matches) {
-          score += matches.length * 3;
-        }
-      });
-
-      return { chunk, score };
-    });
-
-    scoredChunks.sort((a, b) => b.score - a.score);
-    return scoredChunks.filter(item => item.score > 0).slice(0, 3).map(item => item.chunk);
+  searchTerms(text) {
+    const stopWords = new Set('about and are can could did does for from give had has have how just more please should tell than that the their them then there these they this those use used was were what when where which who why will with would you your'.split(' '));
+    return [...new Set((text.toLowerCase().match(/[a-z0-9]+(?:\+\+|\.[a-z0-9]+)?/g) || [])
+      .filter(term => term.length > 2 && !stopWords.has(term)))];
   }
 
-  // =========================================================================
-  // 6. Primary Query Handler (100% OFFLINE, STRICT GUARDRAILS, DETAILED REPLIES)
-  // =========================================================================
+  retrieveRelevantContext(query) {
+    const terms = this.searchTerms(query);
+    if (!terms.length) return [];
+    const chunks = this.knowledgeChunks.filter(chunk => chunk.category !== 'live_dom');
+    const tokens = chunks.map(chunk => new Set(this.searchTerms(`${chunk.keywords.join(' ')} ${chunk.text}`)));
+    const weights = terms.map(term => Math.log(1 + chunks.length / (1 + tokens.filter(set => set.has(term)).length)));
+    const minimumMatches = Math.max(1, Math.ceil(terms.length * 0.6));
+    return chunks.map((chunk, index) => {
+      const matches = terms.filter(term => tokens[index].has(term));
+      const score = terms.reduce((total, term, i) => total + (tokens[index].has(term) ? weights[i] : 0), 0);
+      return { chunk, matches: matches.length, score };
+    }).filter(item => item.matches >= minimumMatches)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 1)
+      .map(item => item.chunk);
+  }
+
+  answerSpecificQuestion(query) {
+    const q = query.toLowerCase();
+    const previousProject = this.sessionContext.focusedProject;
+    this.sessionContext.focusedProject = null;
+    const [college, school] = this.resumeData.education || [];
+    if (college && /\b(?:cgpa|gpa)\b/.test(q) && !/\b(?:project|prediction|model)\b/.test(q)) {
+      return `My current **${college.gpa}** at ${college.institution}.`;
+    }
+    if (school && /\b(?:class\s*(?:xii|x|12|10)|mbipc|10th|12th)\b/.test(q)) {
+      return `At **${school.institution}**, my results were ${school.gpa}. MBiPC stands for Mathematics, Biology, Physics and Chemistry.`;
+    }
+    const cloud = this.resumeData.certifications?.find(cert => cert.id === 'cert_aws_cloud_practitioner');
+    if (cloud && /\b(?:aws certif\w*|cloud practitioner|aws badge)\b/.test(q)) {
+      return `I earned **${cloud.title}** from ${cloud.issuer}. Validity: ${cloud.date}. [Verify on Credly](${cloud.verificationUrl}).`;
+    }
+
+    if (/\b(?:backend|back-end|back end)\b/.test(q) && /\b(?:projects?|experience|prepare|portfolio|role|skills?|work)\b/.test(q)) {
+      const projects = this.resumeData.projects || [];
+      const study = projects.find(project => project.title.startsWith('StudyLM'));
+      const revora = projects.find(project => project.title.startsWith('Revora'));
+      const quotes = projects.find(project => project.title.startsWith('QuoteGen'));
+      if (study && revora && quotes) {
+        return `My projects prepared me for backend engineering by giving me practice with three parts of the job: designing APIs, handling failures, and enforcing rules around sensitive operations.
+
+**StudyLM — Background processing and recovery.** Document ingestion can take longer than a normal API request. StudyLM uses a FastAPI backend and a PostgreSQL-backed worker queue to move ingestion out of the request path. The queue persists jobs and retries failed work with backoff, so a transient failure does not require the user to start over. It gave me experience thinking through what happens to work in progress when a service fails. [StudyLM source](${study.github})
+
+**Revora — Validation and safe retries.** In a payment workflow, the same action may be attempted again after a timeout. Revora uses idempotency controls to prevent duplicate execution and a policy validator to decide whether an action can proceed. The AI recommends an action, while code enforces the rules before the gateway is called. This taught me to make critical rules explicit and test failure paths alongside successful ones. [Revora source](${revora.github})
+
+**QuoteGen — API contracts and access control.** I built Express REST endpoints with JWT authentication, MongoDB persistence, and rate-limiting middleware. That gave me practice defining what a request can do, separating access checks from application logic, and limiting repeated requests before they overload the service. [QuoteGen source](${quotes.github})
+
+In an entry-level backend role, I can bring that same approach to a new endpoint or workflow: define the data and API contract, decide what can fail or be retried, and write tests for those cases before shipping.`;
+      }
+    }
+
+    const names = project => project.title.split(' — ')[0].toLowerCase();
+    const named = (this.resumeData.projects || []).filter(project => q.replace(/\s+/g, '').includes(names(project).replace(/\s+/g, '')));
+    if (named.length > 1) {
+      return named.map(project => `**${project.title}**: ${project.description}`).join('\n\n');
+    }
+    const facet = /\b(?:stack|technologies|language|framework|databases?|storage|source code|repo(?:sitory)?|github|tests?|accuracy|metrics?|latency|users?|deploy\w*|live demo)\b/;
+    const followUp = /^(?:and|what about|how about|which|how many|what|where|does it|is it|its)\b/.test(q);
+    const project = named[0] || (followUp && facet.test(q) ? previousProject : null);
+    if (!project) return null;
+    this.sessionContext.focusedProject = project;
+
+    const source = `[Project source](${project.github})`;
+    if (/\b(?:users?|latency|deploy\w*|live demo|production traffic)\b/.test(q)) {
+      return `I don't have verified details for that in the portfolio. ${source}.`;
+    }
+    if (/\b(?:source code|repo(?:sitory)?|github)\b/.test(q)) return `[View ${project.title} on GitHub](${project.github}).`;
+    if (/\b(?:databases?|storage)\b/.test(q)) {
+      const storage = project.tech.filter(tech => /postgres|mongo|qdrant|vectorindex|blob/i.test(tech));
+      return storage.length ? `**${project.title}** uses ${storage.join(', ')} for storage or retrieval.` : `The portfolio does not list a database for **${project.title}**.`;
+    }
+    if (/\b(?:stack|technologies|language|framework)\b/.test(q)) return `**${project.title}** uses ${project.tech.join(', ')}.`;
+    if (/\b(?:tests?|accuracy|metrics?)\b/.test(q)) {
+      const requested = /\btests?\b/.test(q) ? /test/i : /\baccuracy\b/.test(q) ? /accuracy/i : /./;
+      return requested.test(project.metrics || '') ? `**${project.title}**: ${project.metrics}. ${source}.` : `I don't have that metric documented for **${project.title}**. ${source}.`;
+    }
+
+    const terms = this.searchTerms(q.replace(names(project), ''));
+    const highlights = (project.highlights || []).map(text => ({ text, score: this.searchTerms(text).filter(token => terms.includes(token)).length }));
+    const relevant = highlights.sort((a, b) => b.score - a.score)[0];
+    return `**${project.title}**: ${relevant?.score ? relevant.text : project.description} ${source}.`;
+  }
+
+  async askGemini(message) {
+    const configuredEndpoint = document.querySelector('meta[name="teja-chat-endpoint"]')?.content.trim();
+    const isPages = window.location.hostname.endsWith('.github.io');
+    const endpoint = isPages ? configuredEndpoint : (/^https?:$/.test(window.location.protocol) ? '/api/chat' : '');
+    if (!endpoint || message.length > 1000) return null;
+
+    try {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message, history: this.sessionContext.dialogueHistory.slice(-4) }),
+        signal: AbortSignal.timeout(14500)
+      });
+      if (!response.ok) return null;
+      const result = await response.json();
+      return typeof result.answer === 'string' ? result.answer.trim().slice(0, 5000) : null;
+    } catch {
+      return null;
+    }
+  }
+
   async askQuestion(query) {
     if (!query || !query.trim()) return '';
 
     const cleanQuery = query.trim();
 
-    // STEP 1: Strict Out-of-Domain Guardrail Check
-    if (this.isOutOfDomain(cleanQuery)) {
-      return `I can only answer questions about Dharmateja! 😉\n\nI'm specifically tuned as his AI Twin, so I stick strictly to his domain:\n• His engineering projects (**StudyLM**, **Revora**, **CollabX**, **Mental Health ML**, **LibrisAI**, **QuoteGen**)\n• His love for **C++** and daily **NeetCode 250** problem solving\n• His **7 years of military boarding school discipline** at Sainik School Kalikiri\n• His authentic **strengths & weaknesses**\n• His **SDE internship availability for Summer 2027**\n\nFeel free to ask me anything about his work, code, or background!`;
-    }
-
-    // Re-sync with any recent DOM changes
-    this.ingestLiveDOM();
-
-    // STEP 2: Semantic Intent Classification & RAG Retrieval
     const intent = this.classifyIntent(cleanQuery);
-    const relevantChunks = this.retrieveRelevantContext(cleanQuery);
+    const specific = this.answerSpecificQuestion(cleanQuery);
+    const followUp = this.sessionContext.dialogueHistory.length > 0 && /^(?:and|what about|how about|tell me more|can you elaborate|go deeper|give me an example)\b/i.test(cleanQuery);
+    const asksForDepth = /\b(?:compare|trade.?offs?|why|how|explain|relate|apply|design decision|tell me|walk me|describe|what did you learn)\b/i.test(cleanQuery) || followUp;
+    const factualIntent = ['CONTACT_RESUME', 'CERTIFICATIONS_AND_CREDENTIALS'].includes(intent.type);
+    const knownFact = /\b(?:cgpa|gpa|class xii|class x|mbipc|cloud practitioner|aws badge)\b/i.test(cleanQuery);
+    const directFact = !asksForDepth && (factualIntent || knownFact);
+    const blocked = this.isOutOfDomain(cleanQuery) && !specific && !followUp && intent.type === 'KNOWLEDGE_RETRIEVAL';
+    const modelAnswer = !blocked && !directFact && (asksForDepth || !specific)
+      ? await this.askGemini(cleanQuery)
+      : null;
+    if (specific) this.sessionContext.lastTopic = null;
 
-    // STEP 3: 100% Offline Conversational Synthesis in Detailed, Plain English
-    const response = this.synthesizeConversationalAnswer(intent, cleanQuery, relevantChunks);
+    let response = modelAnswer || specific;
+    if (!response) {
+      const chunks = intent.type === 'KNOWLEDGE_RETRIEVAL' ? this.retrieveRelevantContext(cleanQuery) : [];
+      if (this.isOutOfDomain(cleanQuery) && !chunks.length && intent.type === 'KNOWLEDGE_RETRIEVAL') {
+        response = 'I can answer questions about Dharmateja’s projects, education, skills and credentials.';
+      } else {
+        response = this.synthesizeConversationalAnswer(intent, cleanQuery, chunks);
+      }
+    }
 
     // Record in dialogue history
     this.sessionContext.dialogueHistory.push({ role: 'user', text: cleanQuery });

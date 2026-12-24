@@ -22,7 +22,7 @@ const RESUME_DATA = {
       institution: "B V Raju Institute of Technology (BVRIT), Narsapur",
       degree: "B.Tech in Computer Science and Engineering",
       period: "2023 — 2027 (Expected)",
-      gpa: "CGPA: 8.66 / 10",
+      gpa: "CGPA: 8.69 / 10",
       location: "Narsapur, Telangana",
       summary: "My time at BVRIT is centered around hands-on coding, solving problems, and building projects with friends. Between classes in core computer science, I spend most of my time exploring backend development, experimenting with AI tools, and participating in hackathons. Being an NSS volunteer has also kept me grounded and connected with the community.",
       coursework: [
@@ -37,9 +37,9 @@ const RESUME_DATA = {
     },
     {
       institution: "Sainik School Kalikiri (SSKAL)",
-      degree: "CBSE Senior Secondary (Class XII & Class X)",
+      degree: "CBSE Class XII (MBiPC) and Class X",
       period: "2016 — 2023",
-      gpa: "Class XII: 91.8% | Class X: 94.6%",
+      gpa: "Class XII (MBiPC, 2023): 91.8% | Class X (2021): 94.6%",
       location: "Kalikiri, India",
       summary: "Growing up at Sainik School Kalikiri played a huge role in who I am today. Living in a residential military school from an early age taught me self-reliance, time management, and a strong sense of routine—from morning PT and parades to cross-country runs and NCC camps. It gave me a disciplined mindset and the composure to stay calm whenever I face tough challenges.",
       honors: "NCC Cadet 'A' & 'B' Certificate Holder",
@@ -71,12 +71,11 @@ const RESUME_DATA = {
       description: "Multimodal RAG study assistant in FastAPI that answers questions from PDFs and YouTube lectures using hybrid search (dense + BM25) with reranking, and highlights the exact source sentence in a Next.js/PDF.js viewer.",
       highlights: [
         "Hybrid search (dense + BM25) with reranking highlighting exact source sentences in a Next.js/PDF.js viewer.",
-        "Answers trustworthy by having LLM return only sentence IDs, while backend resolves coordinates and rejects hallucinations.",
+        "The LLM returns sentence IDs, and the backend validates them and resolves coordinates for source highlighting.",
         "Crash-safe PostgreSQL-backed ingestion queue with retries, zero-downtime re-indexing, and multi-tenant isolation via Google OAuth/JWT validated by 450+ automated tests."
       ],
       metrics: "450+ automated tests • Zero-downtime re-indexing",
-      github: "https://github.com/dharmateja249/StudyLM",
-      demo: "https://github.com/dharmateja249/StudyLM"
+      github: "https://github.com/dharmateja249/StudyLM-Citation-Grounded-RAG-Study-Assistant",
     },
     {
       title: "CollabX — Hackathon Team-up Platform",
@@ -91,7 +90,6 @@ const RESUME_DATA = {
       ],
       metrics: "15+ platform modules • Real-time Socket.io chat",
       github: "https://github.com/dharmateja249/CollabX",
-      demo: "https://github.com/dharmateja249/CollabX"
     },
     {
       title: "Student Mental Health Prediction",
@@ -105,8 +103,7 @@ const RESUME_DATA = {
         "Integrated SHAP-based explainable AI with a rule-based recommendation engine to deliver interpretable, personalized interventions."
       ],
       metrics: "77.2% accuracy • Interpretable SHAP AI",
-      github: "https://github.com/dharmateja249/mental-health-prediction",
-      demo: "https://github.com/dharmateja249/mental-health-prediction"
+      github: "https://github.com/dharmateja249/student-mental-health-prediction-system",
     },
     {
       title: "Revora — AI Payment Recovery Agent",
@@ -121,7 +118,6 @@ const RESUME_DATA = {
       ],
       metrics: "898 Pytest Tests • Policy-Gated AI Decisioning",
       github: "https://github.com/Dharmateja249/Revora",
-      demo: "https://github.com/Dharmateja249/Revora"
     },
     {
       title: "LibrisAI — Voice & Text AI Book Companion",
@@ -136,7 +132,6 @@ const RESUME_DATA = {
       ],
       metrics: "Voice & Text AI • PDF Ingestion Pipeline",
       github: "https://github.com/Dharmateja249/LibrisAI",
-      demo: "https://github.com/Dharmateja249/LibrisAI"
     },
     {
       title: "QuoteGen — AI Quote Generator & Management API",
@@ -151,20 +146,32 @@ const RESUME_DATA = {
       ],
       metrics: "JWT Authentication • Rate-Limited REST API",
       github: "https://github.com/Dharmateja249/QUOTEGEN",
-      demo: "https://github.com/Dharmateja249/QUOTEGEN"
     }
   ],
 
   publications: [
     {
       title: "Automated Detection and Analysis of Retinal Abnormalities for Early Diabetic Retinopathy",
-      venue: "IEEE International Conference & IEEE Xplore",
+      venue: "2025 International Conference on Computing Technologies (ICOCT) & IEEE Xplore",
       year: "2025",
       details: "Co-authored peer-reviewed paper on deep learning-based diabetic retinopathy detection using retinal fundus image analysis; presented at IEEE conference."
     }
   ],
 
   certifications: [
+    {
+      id: "cert_aws_cloud_practitioner",
+      title: "AWS Certified Cloud Practitioner",
+      issuer: "Amazon Web Services (AWS)",
+      date: "December 19, 2026 – December 19, 2029",
+      type: "Cloud Computing",
+      category: "devops",
+      badge: "Foundational Certification",
+      description: "Foundational knowledge of AWS cloud concepts, core services, security and pricing.",
+      verificationUrl: "https://www.credly.com/badges/a64d935d-5501-4903-9353-da8e90982830/public_url",
+      image: "certificates/aws-cloud-practitioner-certificate.png",
+      pdf: "certificates/aws-cloud-practitioner-certificate.pdf"
+    },
     {
       id: "cert_devops_programme",
       title: "AI - DevOps Engineer Certificate Programme",

@@ -32,7 +32,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function formatBotAnswer(rawText) {
     if (!rawText) return '';
-    let text = rawText;
+    let text = rawText.replace(/[&<>"']/g, character => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[character]);
 
     // Headers (### Heading)
     text = text.replace(/^###\s+(.*)$/gm, '<h4 style="margin: 10px 0 6px; font-size: 0.98rem; color: #f59e0b; font-weight: 700;">$1</h4>');
@@ -135,6 +137,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Reset Conversation
   function resetConversation() {
     conversationHistory = [];
+    window.PortfolioRAG?.resetConversation();
     if (chatbotMessages) {
       chatbotMessages.innerHTML = `
         <div class="chat-msg chat-msg-bot">
@@ -145,7 +148,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <div class="chat-msg-content">
             <div class="chat-msg-sender">Teja <span class="badge-bot">AI Twin</span></div>
             <div class="chat-msg-bubble">
-              Hi, I’m Teja, or at least the AI version. Think of this as a quick pre-interview and I’ve already prepared for this interview. Ask me anything about my work, my story, or my internship availability. 😉
+              Hey, I’m Teja’s AI Twin. Ask me what I built, what I learned, or how I’d explain a project in an interview. Follow-up questions are welcome.
             </div>
             <span class="chat-msg-time">${formatTime()}</span>
           </div>
@@ -245,7 +248,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="chat-msg-content">
           <div class="chat-msg-sender">Teja <span class="badge-bot">AI Twin</span></div>
           <div class="chat-msg-bubble" style="border-color: #f87171;">
-            Sorry! I encountered a momentary issue retrieving that context. Please try asking again or reach out directly via email at <a href="mailto:dharmatejagolla@gmail.com">dharmatejagolla@gmail.com</a>.
+            Sorry! I encountered a momentary issue retrieving that context. Please try asking again or reach out directly via email at <a href="mailto:23211a0599@gmail.com">23211a0599@gmail.com</a>.
           </div>
           <span class="chat-msg-time">${formatTime()}</span>
         </div>
@@ -379,43 +382,28 @@ document.addEventListener('DOMContentLoaded', () => {
   const contactFeedback = document.getElementById('contactFeedback');
 
   if (contactForm && contactFeedback) {
-    contactForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const submitBtn = contactForm.querySelector('button[type="submit"]');
-      const originalText = submitBtn.innerHTML;
-
-      submitBtn.disabled = true;
-      submitBtn.innerHTML = '<span>Sending...</span> <i class="fa-solid fa-spinner fa-spin"></i>';
-
-      setTimeout(() => {
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = originalText;
-        contactFeedback.className = 'contact-feedback-msg success';
-        contactFeedback.innerHTML = '✨ Message sent! Thank you for reaching out, I will reply shortly.';
-        contactForm.reset();
-
-        setTimeout(() => {
-          contactFeedback.style.display = 'none';
-        }, 5000);
-      }, 700);
+    contactForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const name = document.getElementById('contactName').value.trim();
+      const email = document.getElementById('contactEmail').value.trim();
+      const message = document.getElementById('contactMessage').value.trim();
+      const subject = encodeURIComponent(`Portfolio inquiry from ${name}`);
+      const body = encodeURIComponent(`${message}\n\nFrom: ${name}\nEmail: ${email}`);
+      contactFeedback.textContent = 'Your email draft is ready. Send it from your email app, or copy the email address above.';
+      contactFeedback.className = 'contact-feedback-msg draft-ready';
+      window.location.href = `mailto:23211a0599@gmail.com?subject=${subject}&body=${body}`;
     });
   }
 
-
-
-  // =========================================================================
-  // 5. Center-Stage Project Spotlight (Enlarges on CLICK)
-  // =========================================================================
   const projectData = {
     "1": {
       title: "StudyLM — Multimodal, Citation-Grounded Study Assistant",
       tag: "FastAPI 0.115+ • PostgreSQL • Qdrant • Next.js 15 • React 19 • Gemini API",
       metric: "450+ Automated Tests • Sentence-Level Citations • Zero-Downtime Re-indexing",
-      img: "https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?auto=format&fit=crop&w=1200&q=80",
       detailedSummary: [
         "<strong>StudyLM</strong> is an end-to-end, multimodal Retrieval-Augmented Generation (RAG) platform built to solve the foundational vulnerability of generative AI in education: generative hallucinations. While off-the-shelf LLMs frequently generate persuasive yet fabricated citations, StudyLM enforces mathematical grounding across multi-hundred-page textbooks, lecture slides, and video lecture transcripts.",
-        "The platform guarantees trust through a strict <strong>deterministic citation invariant</strong>: the LLM is architecturally forbidden from generating unsourced claims. Instead, the model outputs strictly structured sentence citation identifiers, which the FastAPI backend independently verifies against ground-truth coordinate bounding boxes. The Next.js frontend then highlights the exact sentence directly on the physical page inside a custom PDF.js canvas viewer in real time.",
-        "Under the hood, StudyLM runs a hybrid retrieval pipeline pairing dense semantic embeddings in <strong>Qdrant Cloud</strong> with lexical <strong>BM25 keyword search</strong> merged through Reciprocal Rank Fusion (RRF) and cross-encoder reranking. Ingestion is managed by an asynchronous, crash-safe PostgreSQL worker queue with exponential backoff retries and zero-downtime collection re-indexing, validated across <strong>450+ automated test suites</strong>."
+        "The platform improves traceability through a <strong>deterministic citation invariant</strong>: generated citations are checked by the backend. Instead, the model outputs strictly structured sentence citation identifiers, which the FastAPI backend independently verifies against ground-truth coordinate bounding boxes. The Next.js frontend then highlights the exact sentence directly on the physical page inside a custom PDF.js canvas viewer in real time.",
+        "Under the hood, StudyLM runs a hybrid retrieval pipeline pairing dense semantic embeddings in <strong>Qdrant Cloud</strong> with lexical <strong>BM25 keyword search</strong> merged through Reciprocal Rank Fusion (RRF) and cross-encoder reranking. Ingestion is managed by an asynchronous, crash-safe PostgreSQL worker queue with exponential backoff retries and zero-downtime collection re-indexing, validated across <strong>450+ automated tests</strong>."
       ],
       techStack: {
         "Backend Architecture": ["FastAPI 0.115+", "Python 3.12", "Uvicorn", "Pydantic v2 Models"],
@@ -440,13 +428,11 @@ document.addEventListener('DOMContentLoaded', () => {
         "<strong>Context-Aware Multi-Turn Question Answering</strong>: Conversational memory scoped exclusively to the active document workspace."
       ],
       github: "https://github.com/Dharmateja249/StudyLM-Citation-Grounded-RAG-Study-Assistant",
-      demo: "https://github.com/Dharmateja249/StudyLM-Citation-Grounded-RAG-Study-Assistant"
     },
     "2": {
       title: "CollabX — Hackathon Teammate Matchmaker & Collaboration Hub",
       tag: "React.js • Node.js • Express.js • Socket.io • MongoDB Atlas",
       metric: "15+ Modules • Real-Time WebSockets • Compatibility Matching Algorithm",
-      img: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80",
       detailedSummary: [
         "<strong>CollabX</strong> is a full-stack collaboration platform designed to eliminate the single most common failure point at developer hackathons: chaotic, last-minute team formation. Solo participants frequently drop out of hackathons because they struggle to find peers with complementary skill sets (such as pairing a backend developer with a UI/UX designer and ML engineer). CollabX provides an algorithmic matchmaking and workspace hub that connects developers into balanced, high-velocity teams.",
         "At the core of the platform is a custom <strong>compatibility scoring algorithm</strong> that evaluates candidate profiles across technical skills (60% weight) and project interests (40% weight). Once teams match, CollabX transitions from a matchmaker into an all-in-one collaborative sprint workspace featuring bi-directional real-time group chat powered by <strong>Socket.io</strong>, dynamic Kanban sprint boards, and proactive skill-gap detection.",
@@ -474,13 +460,11 @@ document.addEventListener('DOMContentLoaded', () => {
         "<strong>Sprint Milestones & Progress Tracking</strong>: Visual completion charts that keep hackathon projects on schedule during high-pressure sprint deadlines."
       ],
       github: "https://github.com/Dharmateja249/collabx",
-      demo: "https://github.com/Dharmateja249/collabx"
     },
     "3": {
       title: "Student Mental Health Prediction & Explainable AI System",
       tag: "Python • Scikit-learn • Random Forest • SMOTE • SHAP • Streamlit",
       metric: "77.2% Balanced Accuracy • SHAP Explainable AI • SMOTE Class Balancing",
-      img: "https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=1200&q=80",
       detailedSummary: [
         "<strong>Student Mental Health Prediction System</strong> is an end-to-end applied machine learning platform engineered to address the escalating crisis of student burnout and mental health distress in higher education. Academic pressure, sleep deprivation, financial stress, and lifestyle shifts often compound unnoticed until acute academic crises occur. This platform provides an interpretable, early-warning assessment tool that estimates depression and burnout risks from lifestyle and academic indicators.",
         "A primary challenge in medical and psychological datasets is severe class imbalance, which causes naive models to falsely favor the majority class. This system resolves the imbalance through <strong>SMOTE (Synthetic Minority Over-sampling Technique)</strong>, training a fine-tuned <strong>Random Forest ensemble classifier</strong> that achieves <strong>77.2% balanced classification accuracy</strong> across stratified cross-validation folds.",
@@ -507,17 +491,15 @@ document.addEventListener('DOMContentLoaded', () => {
         "<strong>Tailored Intervention Playbook</strong>: Personalized suggestions generated dynamically based on the student's highest-risk lifestyle factors."
       ],
       github: "https://github.com/Dharmateja249/student-mental-health-prediction-system",
-      demo: "https://github.com/Dharmateja249/student-mental-health-prediction-system"
     },
     "4": {
       title: "Revora — Adaptive AI Payment Recovery Agent",
       tag: "Python • FastAPI • Deterministic PolicyValidator • Razorpay Gateway • RAG",
       metric: "898 Automated Pytest Tests • Policy-Gated Financial Safety • Two-Tier Idempotency",
-      img: "https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=1200&q=80",
       detailedSummary: [
         "<strong>Revora</strong> is an enterprise-grade autonomous revenue recovery engine built to solve the multi-billion dollar problem of failed transactions in digital commerce and SaaS subscriptions. When transactions fail due to network drops, insufficient funds, or transient bank gateway errors, naive automated retries cost businesses dearly—triggering card network velocity bans, chargeback penalties, fraud flags, and involuntary customer churn. Revora replaces naive retries with intelligent, policy-governed autonomous recovery.",
         "Revora's foundational engineering invariant is: <strong>'The LLM Recommends ➔ The Policy Layer Governs ➔ Approved Actions Execute.'</strong> Revora explicitly rejects the dangerous pattern of giving unconstrained autonomous agents direct financial execution access. The LLM acts purely as an advisory reasoning layer, synthesizing customer behavioral context. Every proposed retry, discount offer, or outreach is authoritatively gated by a deterministic <strong>PolicyValidator</strong> that strictly enforces RBI guidelines, 3DS2 compliance, velocity limits, and cooldown intervals before any external gateway API is touched.",
-        "Revora features a <strong>dual-context retrieval engine</strong> that fuses relational customer history (past payment reliability, lifetime value, transaction patterns) with vector similarity search over historical recovery precedents. The system guarantees financial safety with distributed two-tier idempotency locks, automated PII scrubbing, and <strong>898 automated Pytest test suites</strong>."
+        "Revora features a <strong>dual-context retrieval engine</strong> that fuses relational customer history (past payment reliability, lifetime value, transaction patterns) with vector similarity search over historical recovery precedents. The system guarantees financial safety with distributed two-tier idempotency locks, automated PII scrubbing, and <strong>898 automated Pytest tests</strong>."
       ],
       techStack: {
         "Core Backend": ["Python 3.11+", "FastAPI", "Uvicorn", "Pydantic v2 Models"],
@@ -542,13 +524,11 @@ document.addEventListener('DOMContentLoaded', () => {
         "<strong>Auditable Decision Trace Logs</strong>: Every decision records the LLM reasoning chain alongside the deterministic validator's pass/fail audit trail."
       ],
       github: "https://github.com/Dharmateja249/Revora",
-      demo: "https://github.com/Dharmateja249/Revora"
     },
     "5": {
       title: "LibrisAI — Voice & Text AI Conversational Book Reading Platform",
       tag: "Next.js 16 • React 19 • TypeScript • Clerk Auth • MongoDB • Vercel Blob",
       metric: "Next.js 16 App Router • Voice & Text Synthesis • Automated PDF Pipeline",
-      img: "https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=1200&q=80",
       detailedSummary: [
         "<strong>LibrisAI</strong> is an interactive conversational reading companion built to transform static digital books into engaging, two-way dialogues. Reading complex literature, philosophy, or dense technical manuscripts is often a solitary and cognitively demanding experience. LibrisAI allows readers to actively converse with their books through natural speech and real-time text, asking for character motivations, conceptual clarifications, and thematic analysis.",
         "Engineered on the bleeding edge of the React ecosystem using <strong>Next.js 16 (App Router)</strong> and <strong>React 19 Server Components</strong>, LibrisAI delivers sub-second page transitions, streaming AI responses, and zero-bundle-overhead server actions. User authentication and secure personal library management are handled via Clerk with enterprise-grade session encryption.",
@@ -576,13 +556,11 @@ document.addEventListener('DOMContentLoaded', () => {
         "<strong>Key Concept & Vocabulary Explainer</strong>: Highlight any phrase or literary concept for instant contextual explanation."
       ],
       github: "https://github.com/Dharmateja249/LibrisAI",
-      demo: "https://github.com/Dharmateja249/LibrisAI"
     },
     "6": {
       title: "QuoteGen — Full-Stack Quote Synthesis & Rate-Limited REST API",
       tag: "Node.js • Express.js • MongoDB Atlas • JWT Authentication • Rate Limiting",
       metric: "Stateless JWT Security • Custom Token-Bucket Rate Limiter • Modular MVC",
-      img: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80",
       detailedSummary: [
         "<strong>QuoteGen</strong> is a production-architected REST API backend service and management platform designed to showcase core backend software engineering patterns: robust stateless security, rate-limiting middleware, AI generation, and scalable CRUD data manipulation. It enables users to generate, categorize, and curate inspirational, technical, and philosophical quotes while strictly defending server resources against automated endpoint scraping.",
         "The system implements stateless JWT authentication with salted password hashing via Bcrypt. To protect against denial-of-service and abuse, QuoteGen features custom <strong>token-bucket rate-limiting middleware</strong> that tracks client request velocities by IP and authenticated user token, returning standardized HTTP 429 Too Many Requests responses with Retry-After header calculations.",
@@ -610,7 +588,6 @@ document.addEventListener('DOMContentLoaded', () => {
         "<strong>Detailed API Error Diagnostics</strong>: Structured JSON error responses with standard HTTP status codes and actionable error messaging."
       ],
       github: "https://github.com/Dharmateja249/QUOTEGEN",
-      demo: "https://github.com/Dharmateja249/QUOTEGEN"
     }
   };
 
@@ -627,11 +604,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const spotlightFeatures = document.getElementById('spotlightFeatures');
   const spotlightFeaturesBox = document.getElementById('spotlightFeaturesBox');
   const spotlightGithub = document.getElementById('spotlightGithub');
-  const spotlightDemo = document.getElementById('spotlightDemo');
+  const spotlightArchitecture = document.getElementById('spotlightArchitecture');
   const projectCards = document.querySelectorAll('.portfolio-item');
   const spotlightPrevBtn = document.getElementById('spotlightPrevBtn');
   const spotlightNextBtn = document.getElementById('spotlightNextBtn');
-  const projectKeys = ['1', '2', '3', '4', '5', '6'];
+  const projectKeys = Array.from(projectCards, card => card.dataset.projectId);
   let currentSpotlightId = null;
 
   function openSpotlight(projectId) {
@@ -639,12 +616,26 @@ document.addEventListener('DOMContentLoaded', () => {
     const data = projectData[projectId];
     if (!data || !projectSpotlight) return;
 
-    spotlightImg.src = data.img;
+    const card = document.querySelector(`.portfolio-item[data-project-id="${projectId}"]`);
+    const screenshot = card.querySelector('.portfolio-media img');
+    const architecture = card.querySelector('.architecture-preview');
+    spotlightImg.hidden = !screenshot;
+    spotlightArchitecture.hidden = !architecture;
+    if (screenshot) {
+      spotlightImg.src = screenshot.getAttribute('src');
+      spotlightImg.alt = screenshot.alt;
+    } else {
+      spotlightImg.removeAttribute('src');
+    }
+    spotlightArchitecture.replaceChildren();
+    if (architecture) {
+      spotlightArchitecture.append(...Array.from(architecture.children, element => element.cloneNode(true)));
+    }
     spotlightMetric.textContent = data.metric;
     spotlightTag.textContent = data.tag;
     spotlightTitle.textContent = data.title;
     spotlightGithub.href = data.github;
-    spotlightDemo.href = data.demo;
+
 
     // 1. Detailed Summary (Multi-paragraph)
     if (spotlightSummary) {
@@ -718,12 +709,14 @@ document.addEventListener('DOMContentLoaded', () => {
     projectSpotlight.classList.add('active');
     projectSpotlight.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
+    spotlightCloseBtn.focus();
   }
 
   function closeSpotlight() {
     if (projectSpotlight) {
       projectSpotlight.classList.remove('active');
       projectSpotlight.setAttribute('aria-hidden', 'true');
+      document.querySelector(`.portfolio-item[data-project-id="${currentSpotlightId}"]`)?.focus();
     }
     document.body.style.overflow = '';
   }
@@ -893,7 +886,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const certModalImg = document.getElementById('certModalImg');
   const certModalPdfBtn = document.getElementById('certModalPdfBtn');
   const certModalCloseBtn = document.getElementById('certModalCloseBtn');
-  const certViewBtns = document.querySelectorAll('.cert-view-btn');
+  const certViewBtns = document.querySelectorAll('button.cert-view-btn[data-cert-img]');
 
   function openCertModal(title, issuer, date, credId, imgSrc, pdfSrc) {
     if (!certModal) return;
@@ -985,6 +978,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // --- B. Copyable Pills & Click-to-Copy Handlers ---
   document.querySelectorAll('.copyable-pill, [data-copy]').forEach(el => {
     el.addEventListener('click', async (e) => {
+      if (e.target.closest('a[href]')) return;
       e.preventDefault();
       const textToCopy = el.getAttribute('data-copy');
       if (!textToCopy) return;

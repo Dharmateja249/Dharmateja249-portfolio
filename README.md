@@ -11,11 +11,11 @@
 
 ## 🏛️ Overview
 
-A modern, high-performance executive portfolio engineered with a matte dark-charcoal & amber-gold aesthetic, featuring a **100% Client-Side Conversational AI Twin** with offline RAG retrieval, multi-turn dialogue memory, project spotlight inspection, and verified credentials.
+A modern, high-performance executive portfolio engineered with a matte dark-charcoal & amber-gold aesthetic, featuring a **Conversational AI Twin with a local fallback** with offline RAG retrieval, multi-turn dialogue memory, project spotlight inspection, and verified credentials.
 
 ### Key Architectural Highlights
-- **100% Offline AI Twin**: Built-in conversational RAG engine (`rag-engine.js`) that operates completely in-browser without requiring backend servers. Ingests structured resume schemas, cognitive personas, and live DOM nodes.
-- **Serverless LLM Proxy** (`api/chat.js`): Optional Vercel/Netlify serverless function to securely route queries to Google Gemini API while protecting API keys server-side.
+- **Offline AI Twin with optional Gemini**: Built-in conversational RAG engine (`rag-engine.js`) that operates completely in-browser without requiring backend servers. Ingests structured resume schemas, cognitive personas, and live DOM nodes.
+- **Serverless Gemini endpoint** (`api/chat.js`): Optional Vercel Function for open-ended questions. Short portfolio facts and failed model requests use the local engine.
 - **Executive UI/UX**: Keyboard Command Palette (`Ctrl+K` / `⌘K`), Center-Stage Project Spotlight Modal with live architecture flows, credential viewer, and responsive 4-tier cards.
 - **Certified Credentials**: Reliance Foundation AI-DevOps Engineer & Foundation certificates, along with NPTEL Elite certifications from IIT Madras and IIT Roorkee.
 
@@ -54,11 +54,14 @@ A modern, high-performance executive portfolio engineered with a matte dark-char
 4. Click **Save**. Your site will be live at:
    `https://dharmateja249.github.io`
 
-### Option 2: Vercel (Instant Deployment + Serverless Chat Proxy)
-1. Visit [vercel.com](https://vercel.com) and click **Add New > Project**.
-2. Import your GitHub repository.
-3. Click **Deploy**. Vercel will build and host your portfolio with global edge CDN and support for the `/api/chat` serverless function.
-4. *(Optional)* Add `GEMINI_API_KEY` in Vercel Environment Variables to enable server-side Gemini completions.
+### Connect Gemini on Vercel
+
+1. Push this version of the repository to GitHub. In Vercel, choose **Add New → Project** and import `Dharmateja249/Dharmateja249-portfolio`. If it is already imported, open that project. Use the repository root and the **Other** framework preset.
+2. Create a Gemini API key in [Google AI Studio](https://aistudio.google.com/apikey). In Vercel, open **Project → Settings → Environment Variables** and add `GEMINI_API_KEY` as a secret for **Production**. Add it to **Preview** as well if you want to test preview deployments. Keep the key out of `index.html`, Git and chat messages.
+3. Deploy or redeploy the project after adding the key. Try an open-ended question on the Vercel URL, such as “How does StudyLM combine keyword and vector search?” The frontend uses its same-origin `/api/chat` by default. The default model is `gemini-3.5-flash-lite`; you can override it with the server-side `GEMINI_MODEL` variable.
+4. To enable Gemini on the existing **GitHub Pages** site, set `TEJA_SITE_ORIGIN` in Vercel to `https://dharmateja249.github.io` (omit the repository path) and redeploy Vercel. Set the `teja-chat-endpoint` meta tag in `index.html` to `https://dharmateja-portfolio-sigma.vercel.app/api/chat`, then push that change to the GitHub Pages branch. You can leave the tag empty if you only want Gemini on Vercel.
+
+Teja falls back to local answers when there is no configured endpoint, the request times out, or Gemini returns an error. The function has a per-instance rate limit, which resets across instances. Configure the Gemini project quota and, if available, a Vercel Firewall rate limit for `/api/chat` for deployment-wide protection.
 
 ---
 

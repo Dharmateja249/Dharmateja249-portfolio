@@ -8,11 +8,11 @@ const GITHUB_KNOWLEDGE = {
   profile: {
     username: "Dharmateja249",
     name: "Dharma Teja (Golla Dharmateja)",
-    bio: "Software Engineer focused on fullstack and backend development — currently deep in GenAI, learning to build products that actually use it well instead of bolting a chatbot onto everything. I like taking a project from 'idea on a whiteboard' to something with a working auth flow, a real database, and a link you can click. CS undergrad at BVRIT (CGPA 8.66), and an IEEE-published researcher on the side.",
+    bio: "Software Engineer focused on fullstack and backend development — currently deep in GenAI, learning to build products that actually use it well instead of bolting a chatbot onto everything. I like taking a project from 'idea on a whiteboard' to something with a working auth flow, a real database, and a link you can click. CS undergrad at BVRIT (CGPA 8.69), and an IEEE-published researcher on the side.",
     url: "https://github.com/Dharmateja249",
     publicRepos: 10,
     primaryLanguages: ["C++", "Python", "TypeScript", "JavaScript"],
-    dsaPractice: "Actively solving curated algorithmic challenges in C++ synced with NeetCode 250 (DSA_NEETCODE250)",
+    dsaPractice: "Practices data structures and algorithms in C++ on LeetCode (https://leetcode.com/u/Teja249/)",
     currentFocus: "Building production-grade GenAI systems (Revora, StudyLM, LibrisAI) and backend microservices with rigorous test suites"
   },
 
@@ -56,18 +56,6 @@ const GITHUB_KNOWLEDGE = {
         "Interactive voice and text conversation sessions with persistent history, enabling readers to discuss concepts, ask questions, and explore narratives.",
         "Automated PDF chapter extraction pipeline with pdfjs-dist and Vercel Blob storage, splitting texts into structured chapter segments stored in MongoDB.",
         "Full-stack Next.js 16 App Router architecture with React 19 Server Components and Clerk authentication."
-      ]
-    },
-    {
-      name: "DSA_NEETCODE250",
-      title: "NeetCode 250 Problem Solutions — Algorithmic Problem Solving",
-      url: "https://github.com/Dharmateja249/DSA_NEETCODE250",
-      language: "C++",
-      stack: ["C++", "Data Structures & Algorithms", "NeetCode.io GitHub Sync"],
-      description: "Curated problem submissions for the NeetCode 250 coding interview roadmap, implemented in high-performance C++ focusing on optimal time and space complexity.",
-      readmeHighlights: [
-        "Covers arrays, two pointers, sliding window, stack, binary search, linked lists, trees, heaps, backtracking, graphs, dynamic programming, and bit manipulation.",
-        "Synced directly from NeetCode.io with accepted solutions written in idiomatic C++."
       ]
     },
     {

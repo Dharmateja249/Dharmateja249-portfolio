@@ -14,7 +14,7 @@ const TEJA_PERSONA = {
     preferredName: "Teja",
     role: "Computer Science Student & Systems/AI Developer",
     institution: "B V Raju Institute of Technology (BVRIT), Narsapur",
-    gpa: "8.66 GPA",
+    gpa: "8.69 GPA",
     gradYear: "2027",
     sainikSchool: "Sainik School Kalikiri (SSKAL)",
     birthplace: "Wanaparthy, Telangana",
@@ -23,7 +23,7 @@ const TEJA_PERSONA = {
     email: "23211a0599@gmail.com",
     github: "https://github.com/Dharmateja249",
     linkedin: "https://www.linkedin.com/in/golladharmateja/",
-    targetRole: "Software Engineering Internships — Summer 2027 (Focus: Applied AI, Full-Stack, Backend)",
+    targetRole: "Entry-level Software Engineering Roles and Internships (Focus: Applied AI, Full-Stack, Backend)",
     workPreference: "Open to In-Person, Hybrid, or Remote work. Happy to relocate anywhere!"
   },
 
@@ -74,7 +74,7 @@ const TEJA_PERSONA = {
     {
       quote: "Bad programmers worry about the code. Good programmers worry about data structures and their relationships.",
       author: "Linus Torvalds",
-      meaning: "Anyone can write surface-level syntax. A real engineer understands memory layout, pointers, and data structures. That's why I solve NeetCode in C++ daily."
+      meaning: "Anyone can write surface-level syntax. A real engineer understands memory layout, pointers, and data structures. That's why I solve LeetCode in C++ daily."
     },
     {
       quote: "Talk is cheap. Show me the code.",
@@ -84,7 +84,7 @@ const TEJA_PERSONA = {
     {
       quote: "Discipline is the bridge between goals and accomplishment.",
       author: "Jim Rohn",
-      meaning: "Whether maintaining an 8.66 GPA at BVRIT Narsapur or earning an NCC 'A' Certificate, consistent daily discipline is what turns goals into reality."
+      meaning: "Whether maintaining an 8.69 GPA at BVRIT Narsapur or earning an NCC 'A' Certificate, consistent daily discipline is what turns goals into reality."
     },
     {
       quote: "Live as if you were to die tomorrow. Learn as if you were to live forever.",
@@ -118,7 +118,7 @@ Living away from home with 100 fellow cadets shaped my personal character and va
   strengths: [
     {
       name: "Pattern-First DSA & Systems Depth in C++",
-      detail: "Daily problem solving across NeetCode 250 in C++. I master core algorithmic patterns (Two Pointers, Sliding Window, Monotonic Stacks, Graphs, Dynamic Programming) with deep memory, pointer, and cache efficiency, backed by an 8.66 GPA at BVRIT Narsapur."
+      detail: "Daily problem solving across LeetCode in C++. I master core algorithmic patterns (Two Pointers, Sliding Window, Monotonic Stacks, Graphs, Dynamic Programming) with deep memory, pointer, and cache efficiency, backed by an 8.69 GPA at BVRIT Narsapur."
     },
     {
       name: "Applied AI & Production Architecture (StudyLM & Revora)",
@@ -160,6 +160,12 @@ Living away from home with 100 fellow cadets shaped my personal character and va
   },
 
   certifications: [
+    {
+      title: "AWS Certified Cloud Practitioner",
+      issuer: "Amazon Web Services (AWS)",
+      date: "December 19, 2026 – December 19, 2029",
+      skills: "AWS cloud fundamentals, core services, cloud security and pricing"
+    },
     {
       title: "AI - DevOps Engineer Certificate Programme",
       issuer: "Reliance Foundation Skilling Academy",
