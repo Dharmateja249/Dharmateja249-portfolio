@@ -1647,14 +1647,27 @@ In an entry-level backend role, I can bring that same approach to a new endpoint
     }
   }
 
+  schoolWorkAnswer(query, previousQuestion, followUp) {
+    const school = /\b(?:sainik|sskal|kalikiri|boarding school)\b/i;
+    const asksForExample = /\b(?:example|instance|specific|concrete)\b/i.test(query);
+    if (followUp && asksForExample && school.test(previousQuestion)) {
+      return `A concrete example is **StudyLM’s document ingestion queue**. At Sainik School, the daily routine taught me to keep showing up and follow a process even when things got messy. I try to bring that same mindset to engineering.\n\nIn StudyLM, document processing runs in a PostgreSQL-backed queue. If a job hits a temporary error, the system backs off and retries. The work stays in the queue instead of depending on the user to notice the failure and start over.\n\nThat’s the connection for me: build a routine you can rely on when something goes wrong. [StudyLM source](https://github.com/Dharmateja249/StudyLM-Citation-Grounded-RAG-Study-Assistant).`;
+    }
+    if (school.test(query) && /\b(?:teach|taught|learn|shaped?|shows? up|still)\b/i.test(query) && /\b(?:work|engineering|projects?|still|today)\b/i.test(query)) {
+      return `The habit that stuck with me most is **staying consistent when things get frustrating**. At Sainik School Kalikiri, early PT, drills, and shared responsibilities gave every day a routine. You learned to do your part even when you were tired.\n\nThat carries over to how I work now. With a stubborn bug, I try to reproduce it, narrow down where it happens, and change one thing at a time. The same mindset shows up in my projects: in **StudyLM**, I built document ingestion around a queue with retries so the system has a clear way to recover when a job fails.\n\nThe other lesson was teamwork. Living with other cadets taught me to listen, communicate early, and take responsibility for my part of a shared job.`;
+    }
+    return null;
+  }
+
   async askQuestion(query) {
     if (!query || !query.trim()) return '';
 
-    const cleanQuery = query.trim();
-
+    const cleanQuery = query.trim().replace(/^an you\b/i, 'Can you');
+    const history = this.sessionContext.dialogueHistory;
+    const previousQuestion = history.findLast(turn => turn.role === 'user')?.text || '';
+    const followUp = Boolean(previousQuestion) && /^(?:and|what about|how about|tell me more|(?:can|could|would) you (?:give|share|show|elaborate)|go deeper|give me|share an? example|(?:a |an )?(?:concrete |specific )?example)\b/i.test(cleanQuery);
     const intent = this.classifyIntent(cleanQuery);
-    const specific = this.answerSpecificQuestion(cleanQuery);
-    const followUp = this.sessionContext.dialogueHistory.length > 0 && /^(?:and|what about|how about|tell me more|can you elaborate|go deeper|give me an example)\b/i.test(cleanQuery);
+    const specific = this.schoolWorkAnswer(cleanQuery, previousQuestion, followUp) || this.answerSpecificQuestion(cleanQuery);
     const asksForDepth = /\b(?:compare|trade.?offs?|why|how|explain|relate|apply|design decision|tell me|walk me|describe|what did you learn)\b/i.test(cleanQuery) || followUp;
     const factualIntent = ['CONTACT_RESUME', 'CERTIFICATIONS_AND_CREDENTIALS'].includes(intent.type);
     const knownFact = /\b(?:cgpa|gpa|class xii|class x|mbipc|cloud practitioner|aws badge)\b/i.test(cleanQuery);
@@ -1668,7 +1681,7 @@ In an entry-level backend role, I can bring that same approach to a new endpoint
     let response = modelAnswer || specific;
     if (!response) {
       const chunks = intent.type === 'KNOWLEDGE_RETRIEVAL' ? this.retrieveRelevantContext(cleanQuery) : [];
-      if (this.isOutOfDomain(cleanQuery) && !chunks.length && intent.type === 'KNOWLEDGE_RETRIEVAL') {
+      if (!followUp && this.isOutOfDomain(cleanQuery) && !chunks.length && intent.type === 'KNOWLEDGE_RETRIEVAL') {
         response = 'I can answer questions about Dharmateja’s projects, education, skills and credentials.';
       } else {
         response = this.synthesizeConversationalAnswer(intent, cleanQuery, chunks);
