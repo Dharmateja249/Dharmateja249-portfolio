@@ -110,11 +110,12 @@ const RESUME_DATA = {
       category: "Fintech AI / Autonomous Agents",
       year: "2026",
       tech: ["Python", "FastAPI", "RAG / VectorIndex", "Razorpay API", "PolicyValidator"],
-      description: "Autonomous payment recovery system that analyzes failed transactions using dual-context RAG, policy-gated LLM decisioning, and automated Razorpay execution.",
+      description: "Payment recovery project that models how a failed transaction can move from a recovery recommendation to policy checks and a gated gateway action.",
+      deploymentStatus: "The portfolio documents the implementation and tests. It does not establish a production deployment or processing of live payments.",
       highlights: [
-        "Architected three-stage financial safety invariant: LLM advisory reasoning ➔ deterministic PolicyValidator enforcement ➔ idempotent Razorpay execution.",
+        "The LLM recommends a recovery action, a deterministic PolicyValidator checks it, and an approved action can reach the Razorpay integration with idempotency controls.",
         "Engineered dual-context retrieval fusing relational customer profiles with vector similarity search for historical recovery precedents.",
-        "Enforced strict financial safety with PII scrubbing, two-tier idempotency locks, and 898 automated Pytest test suites."
+        "The project uses PII scrubbing and two-tier idempotency locks to guard against duplicate execution, with 898 documented Pytest tests."
       ],
       metrics: "898 Pytest Tests • Policy-Gated AI Decisioning",
       github: "https://github.com/Dharmateja249/Revora",

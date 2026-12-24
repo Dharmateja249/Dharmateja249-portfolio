@@ -1162,23 +1162,7 @@ Here is the deep engineering breakdown:
       case 'PROJECT_REVORA': {
         this.sessionContext.lastTopic = 'revora';
         this.sessionContext.lastProject = 'revora';
-        return `**Revora** is an intelligent revenue recovery agent I built to solve a very expensive problem in online businesses: **failed customer payments**.
-
-• **The Real-World Problem**:
-  When a customer's subscription renewal fails—like when a card temporarily declines or a bank server glitches—most companies either give up or use dumb automated retries that fire every few hours. Retrying too fast triggers bank fraud alerts, causes merchants to get hit with penalties, and annoys customers. In fact, unexpected failed payments are one of the biggest reasons SaaS businesses lose paying customers.
-
-• **How Revora Works**:
-  1. **Smart Timing**: Instead of blindly retrying, Revora's AI looks at the failure reason, past payment history, and optimal time windows (like morning hours after payday) to suggest the best time to retry the charge or send a friendly payment link.
-  2. **Strict Safety Gates**: Here is my golden rule: *The AI can advise, but it is NEVER allowed to touch customer credit cards directly.* Nobody wants an AI charging someone 5 times in 10 minutes because of a glitch!
-  3. **Deterministic Rule Engine**: Before any retry is sent to Razorpay or Stripe, my safety code checks bank regulations: Has enough cooldown time passed? Is the amount within limits? Does the customer have an active dispute? If any rule fails, the retry is blocked immediately.
-  4. **Duplicate Charge Protection**: I built two-tier distributed locks so that even if network hiccups cause duplicate requests, a customer is never double-charged.
-
-• **Tech Stack**: Python, FastAPI, Razorpay API, Dual-Context RAG, SQLite/PostgreSQL.
-• **Source Code**: You can explore the full implementation on GitHub at [Revora](https://github.com/Dharmateja249/Revora).
-
-👉 *What would you like to see next?*
-1. **Flagship Work**: Compare this with **StudyLM** (my #1 flagship citation study assistant).
-2. **Mistake Story**: Hear about the early mistake in Revora that led to this safety architecture.`;
+        return this.revoraWorkflowAnswer();
       }
 
       // -----------------------------------------------------------------------
@@ -1560,6 +1544,14 @@ Here is why:
       .map(item => item.chunk);
   }
 
+  revoraWorkflowAnswer() {
+    return `**Revora** is a project about what to do after a payment fails. It retrieves payment context and similar past cases so the LLM can recommend a recovery action, such as a retry or a payment reminder. The model stops at the recommendation.
+
+A deterministic policy validator then checks whether the recommendation can proceed, including the retry budget and cooldown. An approved action can reach the Razorpay integration. Idempotency controls are designed to prevent a repeated request from executing the same action twice.
+
+The portfolio documents the implementation and automated tests. It does not establish that Revora processed live payments. [Revora source](https://github.com/Dharmateja249/Revora).`;
+  }
+
   answerSpecificQuestion(query) {
     const q = query.toLowerCase();
     const previousProject = this.sessionContext.focusedProject;
@@ -1606,6 +1598,9 @@ In an entry-level backend role, I can bring that same approach to a new endpoint
     this.sessionContext.focusedProject = project;
 
     const source = `[Project source](${project.github})`;
+    if (names(project) === 'revora' && /\b(?:live|production|real money|real payments|customers|workflow|how|explain)\b/.test(q)) {
+      return this.revoraWorkflowAnswer();
+    }
     if (/\b(?:users?|latency|deploy\w*|live demo|production traffic)\b/.test(q)) {
       return `I don't have verified details for that in the portfolio. ${source}.`;
     }
