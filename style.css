@@ -46,7 +46,7 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  scroll-padding-top: 44px;
   font-size: 16px;
 }
 
@@ -175,8 +175,7 @@ img {
   z-index: 999;
   width: min(94vw, 1140px);
   margin: 14px auto 0;
-  background-color: rgba(12, 12, 11, 0.9);
-  backdrop-filter: blur(14px);
+  background-color: rgba(12, 12, 11, 0.98);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-pill);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
@@ -3371,12 +3370,13 @@ main > section {
   position: fixed;
   top: 0;
   left: 0;
-  width: 0%;
+  width: 100%;
+  transform-origin: left;
+  transform: scaleX(0);
   height: 2.5px;
   background: linear-gradient(90deg, #c4a035, #ffd27d, #c4a035);
   z-index: 10000;
   box-shadow: 0 0 10px rgba(196, 160, 53, 0.7);
-  transition: width 0.08s ease-out;
   pointer-events: none;
 }
 
@@ -3725,7 +3725,6 @@ main > section {
   stroke-dasharray: 113.1;
   stroke-dashoffset: 113.1;
   stroke-linecap: round;
-  transition: stroke-dashoffset 0.1s linear;
 }
 
 .back-to-top-btn i {
@@ -4010,8 +4009,7 @@ main > section {
   width: 170px;
   height: 170px;
   border-radius: 50%;
-  background: rgba(196, 160, 53, 0.1);
-  filter: blur(44px);
+  background: radial-gradient(closest-side, rgba(196, 160, 53, 0.1), transparent);
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.35s ease;

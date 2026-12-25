@@ -1052,13 +1052,29 @@ document.addEventListener('DOMContentLoaded', () => {
   const progressRingFill = document.getElementById('progressRingFill');
   const circumference = 2 * Math.PI * 18; // approx 113.097
 
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-menu .nav-link');
+  let activeSection;
+
   function handleScrollProgress() {
     const scrollTop = window.scrollY || document.documentElement.scrollTop;
     const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
     const scrollPercent = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
 
+    // Read section geometry before updating the progress indicators.
+    let currentSection;
+    for (const section of sections) {
+      if (section.getBoundingClientRect().top > 120) break;
+      currentSection = section.id;
+    }
+    if (docHeight > 0 && scrollTop >= docHeight - 1) currentSection = 'contact';
+    if (currentSection !== activeSection) {
+      activeSection = currentSection;
+      navLinks.forEach(link => link.classList.toggle('active', link.hash === '#' + activeSection));
+    }
+
     if (scrollProgressBar) {
-      scrollProgressBar.style.width = `${scrollPercent}%`;
+      scrollProgressBar.style.transform = `scaleX(${scrollPercent / 100})`;
     }
 
     if (progressRingFill) {
@@ -1076,11 +1092,12 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   window.addEventListener('scroll', handleScrollProgress, { passive: true });
+  window.addEventListener('resize', handleScrollProgress);
   handleScrollProgress();
 
   if (backToTopBtn) {
     backToTopBtn.addEventListener('click', () => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
     });
   }
 
@@ -1089,7 +1106,9 @@ document.addEventListener('DOMContentLoaded', () => {
     '.portfolio-card, .skill-card, .achievement-card, .hero-ask-me, .timeline-card, .template-pill, .hero-focus-badges .badge'
   );
 
+  const supportsHover = window.matchMedia('(hover: hover) and (pointer: fine)');
   glowTargets.forEach(card => {
+    if (!supportsHover.matches) return;
     card.classList.add('has-spotlight-glow');
     card.addEventListener('mousemove', (e) => {
       const rect = card.getBoundingClientRect();
@@ -1121,31 +1140,6 @@ document.addEventListener('DOMContentLoaded', () => {
     revealElements.forEach(el => el.classList.add('revealed'));
   }
 
-  // --- F. Active Section Scrollspy ---
-  const sections = document.querySelectorAll('section[id]');
-  const navLinks = document.querySelectorAll('.nav-menu .nav-link');
-
-  function updateActiveNav() {
-    const scrollY = window.scrollY;
-
-    sections.forEach(sec => {
-      const sectionHeight = sec.offsetHeight;
-      const sectionTop = sec.offsetTop - 120;
-      const sectionId = sec.getAttribute('id');
-
-      if (scrollY >= sectionTop && scrollY < sectionTop + sectionHeight) {
-        navLinks.forEach(link => {
-          if (link.getAttribute('href') === `#${sectionId}`) {
-            link.classList.add('active');
-          } else {
-            link.classList.remove('active');
-          }
-        });
-      }
-    });
-  }
-  window.addEventListener('scroll', updateActiveNav, { passive: true });
-
   // --- G. Executive Command Palette (Ctrl+K / Cmd+K) ---
   const cmdPaletteModal = document.getElementById('commandPaletteModal');
   const cmdPaletteDialog = document.getElementById('cmdPaletteDialog');
@@ -1163,7 +1157,7 @@ document.addEventListener('DOMContentLoaded', () => {
       desc: 'Jump to personal background, story & values',
       icon: 'fa-user',
       badge: 'Section',
-      action: () => smoothScrollTo('#about')
+      action: () => goToSection('#about')
     },
     {
       group: 'Navigation',
@@ -1172,7 +1166,7 @@ document.addEventListener('DOMContentLoaded', () => {
       desc: 'Languages, frameworks, databases & developer tools',
       icon: 'fa-code',
       badge: 'Section',
-      action: () => smoothScrollTo('#skills')
+      action: () => goToSection('#skills')
     },
     {
       group: 'Navigation',
@@ -1181,7 +1175,7 @@ document.addEventListener('DOMContentLoaded', () => {
       desc: 'Sainik School Kalikiri (100 Cadets) & BVRIT Computer Science',
       icon: 'fa-graduation-cap',
       badge: 'Section',
-      action: () => smoothScrollTo('#education')
+      action: () => goToSection('#education')
     },
     {
       group: 'Navigation',
@@ -1190,7 +1184,7 @@ document.addEventListener('DOMContentLoaded', () => {
       desc: 'Explore full-stack, AI, and distributed software projects',
       icon: 'fa-folder-open',
       badge: 'Section',
-      action: () => smoothScrollTo('#portfolio')
+      action: () => goToSection('#portfolio')
     },
     {
       group: 'Navigation',
@@ -1199,7 +1193,7 @@ document.addEventListener('DOMContentLoaded', () => {
       desc: 'NPTEL, DevOps credentials, SIH & verified awards',
       icon: 'fa-award',
       badge: 'Section',
-      action: () => smoothScrollTo('#achievements')
+      action: () => goToSection('#achievements')
     },
     {
       group: 'Navigation',
@@ -1208,7 +1202,7 @@ document.addEventListener('DOMContentLoaded', () => {
       desc: 'Email, phone, location & direct message form',
       icon: 'fa-envelope',
       badge: 'Section',
-      action: () => smoothScrollTo('#contact')
+      action: () => goToSection('#contact')
     },
 
     // Projects (Spotlight Openers)
@@ -1342,10 +1336,10 @@ document.addEventListener('DOMContentLoaded', () => {
   let selectedIndex = 0;
   let filteredCommands = [...paletteCommands];
 
-  function smoothScrollTo(selector) {
+  function goToSection(selector) {
     const el = document.querySelector(selector);
     if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
+      el.scrollIntoView();
     }
   }
 
