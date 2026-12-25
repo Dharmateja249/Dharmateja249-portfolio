@@ -1231,6 +1231,9 @@ I tested this with a mock gateway. I don’t have a live payment deployment to r
     if (names(project) === 'studylm' && /\b(?:citations?|references?)\b/.test(q) && /\b(?:verify|check|validate|work|verified)\b/.test(q) && !facet.test(q)) {
       return this.quickPromptAnswer('How does StudyLM verify citations?');
     }
+    if (names(project) === 'studylm' && /\b(?:hybrid search|keyword and vector|bm25)\b/.test(q) && !facet.test(q) && /\b(?:why|trade.offs?|compare|advantages?|disadvantages?)\b/.test(q)) {
+      return 'I use keyword search for exact terms like a course code and vector search for paraphrases. If your notes say “late submission penalty” and you ask about a “late fee”, the second search can find the connection.\n\nThe trade-off is that **StudyLM** has to run two searches and rank their combined results. That adds work to each question. I’d compare both approaches on the same questions and measure how often the right passage lands in the first five results, along with response time. I haven’t published that comparison.';
+    }
     const livePayment = /\b(?:live|production|real money|real payments|customers)\b/.test(q);
     if (names(project) === 'revora' && /\b(?:twice|duplicate|double.click|concurrent)\b/.test(q) && !facet.test(q) && !livePayment) {
       return this.quickPromptAnswer('What happens if Revora receives the same payment twice?');
@@ -1349,6 +1352,12 @@ I tested this with a mock gateway. I don’t have a live payment deployment to r
     // Explicit project names take precedence over the previous turn.
     const currentStudy = study || (!payment && project === 'StudyLM');
     const currentPayment = payment || (!study && project === 'Revora');
+    if (/\bhybrid search\b/.test(q) && plain && !payment && !/\b(?:compare|metrics?|performance|accuracy|speed|code|costs?)\b/.test(q)) {
+      return 'Hybrid search lets me look for the exact words you typed and for passages that mean the same thing.\n\nIn **StudyLM**, imagine asking about a “late fee” when the document calls it a “penalty for missing the deadline”. Searching by meaning can find that connection. If you remember a precise course code like CS101, matching the letters and numbers helps. Combining the two gives me another chance to find the right page. I can still miss it.';
+    }
+    if (/^(?:how (?:would|do) you (?:handle|resolve) (?:a )?(?:disagreement|conflict) (?:about|over) (?:which|what) database to use|how would you settle a database disagreement)$/.test(q)) {
+      return 'I’d ask what each person is worried about. One teammate might care about finding results quickly, while another wants to avoid losing work if a server restarts. Those are two different questions.\n\nFor **StudyLM**, I’d suggest a small test with the same textbook in both setups. We could restart a worker during an upload, then time a few searches. I’d agree with the team on what counts as a good result before we see the numbers.';
+    }
     const testing = /^(?:how (?:do|did|would) you (?:know (?:that )?(?:it|this|that) works?|(?:test|check) (?:it|that|this|studylm|revora))|how was (?:it|that) tested|what about (?:the )?tests?|how many tests (?:does it have|did you write))$/.test(q);
     if (testing && currentStudy) {
       return 'I check what happens when **StudyLM** gets a question it can’t answer. One of the 450+ automated tests checks for a made-up reference. The backend should reject the reference before it can turn into a clickable link.\n\nI’d measure answer quality separately by comparing answers with a set of known examples. The test count alone can’t tell you how often the AI gets the answer right.';
