@@ -283,6 +283,24 @@ class PortfolioRAGEngine {
   classifyIntent(query) {
     const q = query.toLowerCase().trim();
     const tokens = q.split(/\W+/).filter(Boolean);
+    const normalized = q.replace(/[?.!]+$/, '').replaceAll('’', "'");
+    const commonQuestions = {
+      'what is your name': 'GREETING_OR_IDENTITY',
+      "what's your name": 'GREETING_OR_IDENTITY',
+      'introduce yourself': 'GREETING_OR_IDENTITY',
+      'tell me about your background': 'PERSONAL_JOURNEY',
+      'what makes you different': 'STRENGTHS',
+      'why should i hire you': 'STRENGTHS',
+      'what are your skills': 'TECHNICAL_SKILLS_STACK',
+      'what is your toughest challenge': 'TOUGH_BUG_CHALLENGES',
+      'what are you looking for': 'CAREER_GOALS',
+      'tell me about your school': 'SAINIK_SCHOOL',
+      'where did you go to school': 'SAINIK_SCHOOL'
+    };
+    if (Object.hasOwn(commonQuestions, normalized)) return { type: commonQuestions[normalized], confidence: 1 };
+    if (/\b(?:mistakes?|failures?)\b/.test(q) && /\b(?:learn|learned|lesson)\b/.test(q) && !/\b(?:payment|revora|studylm|api)\b/.test(q)) {
+      return { type: 'FAILURE_AND_MISTAKES', confidence: 0.95 };
+    }
 
     // Conversational follow-up detection
     const followUpWords = ['more', 'elaborate', 'explain', 'why', 'how', 'what else', 'tell me more', 'and', 'that', 'it', 'about that'];
@@ -751,17 +769,11 @@ class PortfolioRAGEngine {
       // -----------------------------------------------------------------------
       case 'GREETING_OR_IDENTITY': {
         this.sessionContext.lastTopic = 'identity';
-        return `Hi! I’m **Teja** (well, the AI version of me). Think of me like Dharmateja, but without the need for coffee or sleep! 😉
+        return `I’m **DharmaTeja**, a Computer Science student at BVRIT graduating in 2027. I like building backend systems and asking slightly inconvenient questions about AI.
 
-If you want the quick executive summary of who I am:
-• **Core Engineering Foundation**: I'm a Computer Science student at **BVRIT Narsapur** (8.69 GPA, Class of 2027) with deep expertise in **Systems Engineering & C++**. I solve algorithmic challenges daily on LeetCode in C++ because I love knowing exactly how memory, pointers, and CPU cache work under the hood.
-• **What I Build**: Production-grade full-stack and applied AI systems that don't break. My flagship project is **StudyLM** (a citation-grounded study tool with visual yellow PDF highlights and async scaling queues), alongside **Revora** (policy-gated payment recovery with deterministic financial safety).
-• **Character & Discipline**: Before college, I spent **7 years (2016–2023) at Sainik School Kalikiri**, a military boarding school run under the Ministry of Defence. Living away from home since age 11 built my entire work ethic: extreme accountability, daily consistency, and staying completely calm when production servers crash.
-• **Goal**: Actively seeking **entry-level engineering roles and internships** (focused on Applied AI, Full-Stack, and Backend Systems)!
+For example, when a study assistant gives me a convincing answer, I want to know, “Which sentence in my notes says that?” That’s why I built **StudyLM** to highlight the passage behind a citation. With **Revora**, I wanted to know who gets the final say when an AI suggests retrying a payment. I gave that job to the backend.
 
-👉 *Where would you like to dive in next?*
-1. **Explore StudyLM**: See how the yellow PDF highlighter and background scaling queues work.
-2. **Personal Journey**: Hear how 7 years in military boarding school built my engineering composure.`;
+I’m looking for software engineering and GenAI internships and entry-level roles.`;
       }
 
       // -----------------------------------------------------------------------
@@ -769,27 +781,9 @@ If you want the quick executive summary of who I am:
       // -----------------------------------------------------------------------
       case 'FAVORITE_QUOTES': {
         this.sessionContext.lastTopic = 'favorite_quotes';
-        return `Here are the simple, in-depth quotes that guide my character, discipline, and engineering craft:
+        return `One idea I like is that when things get difficult, you fall back on what you’ve practiced. Seven years at Sainik School gave me a pretty thorough introduction to that.
 
-🛡️ **Cadet Discipline & Mental Composure (Sainik School Roots)**:
-1. **"We don't rise to the level of our expectations, we fall to the level of our training."** — *Archilochus*
-   • **Connection to my background**: Seven years of 5:30 AM winter bugles, rigorous drills, and obstacle courses at Sainik School Kalikiri taught me that under intense pressure, you don't magically improve—you rely completely on your foundational training. When production servers fail or tough bugs emerge, staying calm and methodical is second nature.
-2. **"We are what we repeatedly do. Excellence, then, is not an act, but a habit."** — *Will Durant (on Aristotle)*
-   • **Connection to my background**: Living in barracks with 100 cadets taught me that daily routine and showing up consistently every single day beats waiting for motivation every time.
-3. **"Discipline is the bridge between goals and accomplishment."** — *Jim Rohn*
-   • **Connection to my background**: Whether keeping an 8.69 GPA at BVRIT Narsapur or earning NCC 'A' certification, daily self-discipline is what turns ambitions into reality.
-
-💻 **Systems Rigor & Software Craftsmanship**:
-4. **"Bad programmers worry about the code. Good programmers worry about data structures and their relationships."** — *Linus Torvalds*
-   • **Connection to my background**: Anyone can memorize syntax, but real computer science begins with memory layout, pointers, and data structures. That's why I practice LeetCode in C++ daily.
-5. **"Simplicity is prerequisite for reliability."** — *Edsger W. Dijkstra*
-   • **Connection to my background**: Fancy, complicated code is easy to write, but simple, readable code is what actually survives in production without breaking.
-6. **"First, solve the problem. Then, write the code."** — *John Johnson*
-   • **Connection to my background**: Before typing a single line of code, trace the edge cases and understand the problem deeply. Good planning saves hours of debugging.
-7. **"Talk is cheap. Show me the code."** — *Linus Torvalds*
-   • **Connection to my background**: I believe in building real, production-ready software (like StudyLM and Revora with real auth and scaling queues) rather than toy slide-deck prototypes.
-8. **"Live as if you were to die tomorrow. Learn as if you were to live forever."** — *Mahatma Gandhi*
-   • **Connection to my background**: Keeps me continuously curious, learning across DevOps, NPTEL Elite certifications from IITs, and modern AI engineering.`;
+In engineering, I try to practice the messy parts too. For example, in Revora I tested what happens when two workers try to start the same payment recovery action. That’s the kind of situation I want to understand before a demo.`;
       }
 
       // -----------------------------------------------------------------------
@@ -797,31 +791,9 @@ If you want the quick executive summary of who I am:
       // -----------------------------------------------------------------------
       case 'PERSONAL_JOURNEY': {
         this.sessionContext.lastTopic = 'personal_journey';
-        return `My personal journey is all about learning independence, resilience, and brotherhood from a very young age:
+        return `I spent seven years at **Sainik School Kalikiri**. Moving away from home meant learning to organize my own day pretty quickly. The morning routine was remarkably indifferent to whether I felt like getting up.
 
-📍 **Where I Was Born & Roots**:
-I was born in **Wanaparthy, Telangana**. Growing up, I was an active, curious kid who loved taking things apart to see how they worked. My family always taught me to value humility, treat everyone with kindness, and never be afraid of hard work.
-
-🏫 **Where I Studied**:
-• **Sainik School Kalikiri (2016 – 2023)**: At age 11, I took a big step and left home to join Sainik School Kalikiri, a premier residential military boarding school in Andhra Pradesh run under the Ministry of Defence. I spent seven formative years there (from 6th through 12th grade), living in barracks alongside **100 fellow cadets**.
-• **BVRIT Narsapur (2023 – Present)**: After finishing school with strong academics (91.8% in Class XII, MBiPC), I joined B V Raju Institute of Technology (BVRIT), Narsapur to pursue my Bachelor's degree in Computer Science.
-
-🌱 **What I Learnt Along the Way**:
-
-1. **Self-Reliance From Age 11**:
-   • Leaving home at such a young age meant learning to stand on my own feet. There was no one to make my bed, wash my clothes, polish my boots, or organize my day. I learned that nobody else is responsible for your life—you have to take complete ownership with zero excuses.
-
-2. **Brotherhood & Empathy (Living with 100 Cadets)**:
-   • Living in the barracks with 100 boys from completely different backgrounds and cultures was an incredible life lesson. When you eat, train, study, and go through tough moments together every day, you learn to drop your ego, listen with genuine empathy, respect differences, and support your friends like family.
-
-3. **Daily Discipline & The Power of Routine**:
-   • Waking up to cold 5:30 AM bugle calls in the winter, morning PT, drills, cross-country runs, and structured study hours taught me that showing up consistently every single day beats waiting for motivation every time.
-
-4. **Inner Calmness Under Pressure**:
-   • Grueling obstacle courses, cross-country endurance runs, and strict inspections taught me not to panic when things get physically or mentally exhausting. I learned to breathe, stay patient, keep a positive attitude, and take things one step at a time.
-
-5. **Humility & Gratitude**:
-   • Above all, it instilled a deep respect for teachers, mentors, and fellow cadets, and taught me to stay humble and grounded no matter what milestones you achieve.`;
+I’m now studying Computer Science at BVRIT, graduating in 2027. These days I spend a lot of time on backend systems and AI. I especially enjoy taking something I learned in class, like database transactions, and finding out what happens when two requests arrive together.`;
       }
 
       // -----------------------------------------------------------------------
@@ -829,25 +801,9 @@ I was born in **Wanaparthy, Telangana**. Growing up, I was an active, curious ki
       // -----------------------------------------------------------------------
       case 'SAINIK_SCHOOL': {
         this.sessionContext.lastTopic = 'sainik_school';
-        return `My time at **Sainik School Kalikiri (SSKAL)** was a seven-year residential military boarding school experience (**2016 to 2023**, 6th to 12th grade) run under the Ministry of Defence.
+        return `I spent seven years at **Sainik School Kalikiri**, a residential school in Andhra Pradesh. My day included classes, physical training, drills and time with fellow cadets. I also took part in NCC training.
 
-Living in barracks with **100 fellow cadets** shaped my character and personal values in four foundational ways:
-
-1. **Zero-Excuses Ownership**:
-   • From morning parade inspections to daily duties, you couldn't blame anyone else if something wasn't right. It instilled a lifelong mindset of taking 100% responsibility for your actions.
-
-2. **True Brotherhood with 100 Cadets**:
-   • Living in close quarters with 100 cadets taught me how to communicate without ego, empathize with people from all walks of life, and pull together as a close-knit unit.
-
-3. **Composure & Mental Endurance**:
-   • Cold 5:30 AM bugles, grueling cross-country runs, and obstacle courses conditioned me to stay calm, patient, and level-headed through fatigue and challenging moments.
-
-4. **Consistency Over Motivation**:
-   • Military school drills happened rain or shine. That daily rhythm built an unshakeable habit of showing up every single day.
-
-👉 *Where would you like to explore next?*
-1. **Personal Journey**: Hear about where I was born and my journey growing up.
-2. **Flagship Work**: Take a look at my primary engineering project (**StudyLM**).`;
+Living away from home taught me to plan my day and look out for the people around me. When you live, study and train with the same group, you get plenty of practice working through disagreements. You’re going to see each other again at breakfast.`;
       }
 
       // -----------------------------------------------------------------------
@@ -855,33 +811,11 @@ Living in barracks with **100 fellow cadets** shaped my character and personal v
       // -----------------------------------------------------------------------
       case 'PROJECT_STUDYLM': {
         this.sessionContext.lastTopic = 'studylm';
-        this.sessionContext.lastProject = 'studylm';
-        return `**StudyLM** is my **#1 flagship project**—a multimodal, citation-grounded study assistant I built to solve AI hallucinations in college textbooks and research papers.
+        return `I built **StudyLM** for the moment when an AI answer sounds convincing and you want to ask, “Where exactly did you read that?”
 
-Here is the deep engineering breakdown:
+It searches your notes and lectures using both keywords and meaning. That helps when you remember the idea but forgot the exact wording. The model then answers using the passages it found.
 
-• **The Real-World Problem**:
-  Normal AI tools frequently hallucinate formulas, invent facts, or cite chapters that don't exist. If a college student is studying for an engineering or medical exam, an AI making up facts can cause them to fail. Students need mathematical proof of where an answer comes from.
-
-• **1. Visual Citation Grounding (Yellow Canvas Highlights)**:
-  • Instead of just returning plain text, StudyLM forces the AI to return exact sentence-level citation IDs.
-  • My custom **PDF.js canvas viewer** resolves the physical bounding coordinates of those sentences on dynamic zoom levels and overlays a bright yellow highlight directly over the cited text on the page.
-  • Users can verify the source with their own eyes in one click—zero blind trust required.
-
-• **2. High-Scale Backend Engineering (500+ Page Textbooks)**:
-  • *The Bottleneck*: When testing large 400+ page textbook PDFs, reading and vectorizing hundreds of dense pages at once caused memory starvation and froze the server event loop.
-  • *The Architecture*: I redesigned ingestion into an **asynchronous PostgreSQL worker queue** with exponential backoff retries and sliced batch chunking.
-  • *Zero-Downtime Blue/Green Swap*: In the Qdrant vector database, I implemented dual collections. While a new textbook indexes in the background, users continue searching active notes with zero query downtime. Once indexing completes, pointers swap instantly.
-
-• **3. Hybrid Search Algorithm**:
-  • Combines dense vector search in Qdrant with BM25 keyword matching scored through Reciprocal Rank Fusion (RRF), ensuring exact formulas and definitions are never missed.
-
-• **Tech Stack**: Next.js 15, FastAPI, Qdrant Vector DB, PostgreSQL, PDF.js, Gemini API.
-• **Code**: Check out the repository on GitHub at [StudyLM](https://github.com/Dharmateja249/StudyLM-Citation-Grounded-RAG-Study-Assistant).
-
-👉 *Where should we head next?*
-1. **Safety Engineering**: See how I built deterministic financial safety in **Revora**.
-2. **Strengths**: Hear about my 4 biggest superpowers on an engineering team.`;
+For PDFs, you can click a citation and see the sentence highlighted on the page. That saves you from hunting through an entire chapter to check one claim.`;
       }
 
       // -----------------------------------------------------------------------
@@ -889,36 +823,11 @@ Here is the deep engineering breakdown:
       // -----------------------------------------------------------------------
       case 'STRENGTHS': {
         this.sessionContext.lastTopic = 'strengths';
-        return `If you're considering me for an engineering role, here is what I bring to the table—starting with my **core engineering capabilities**, backed by the **character and discipline** behind them:
+        return `I’m good at spotting the awkward cases that a demo can miss. My favorite one is the double-click. It takes a fraction of a second to do and can give a backend quite a lot to think about.
 
-### 🛠️ Core Engineering Capabilities
+In **Revora**, I designed the recovery flow so two requests for the same attempt can’t both start the action. One worker reserves it. The other gets a status update. I tested that with a mock payment gateway.
 
-1. **Pattern-First Problem Solving in C++ & Strong CS Theory**:
-   • I practice coding problems daily on my coding profile ([LeetCode](https://leetcode.com/u/Teja249/)) in **C++**. Rather than memorizing rote solutions, I master core algorithmic patterns (Two Pointers, Sliding Window, Monotonic Stacks, Graphs, Dynamic Programming) with strict $O(N)$ and $O(\\log N)$ efficiency.
-   • Solving in C++ means I deeply understand memory allocation, pointers, and CPU cache locality. This theoretical foundation is backed by my **8.69 GPA** at BVRIT in core Computer Science coursework.
-
-2. **Applied AI & Systems Architecture (Building Software That Doesn't Break)**:
-   • I live by the "Anti-Toy" principle: I don't build three-line API wrappers. I build resilient software designed for failure modes.
-   • In my flagship project **StudyLM**, I engineered sentence-level visual citation highlights on dynamic PDF canvas zoom levels, and built an asynchronous PostgreSQL worker queue with dual-collection blue/green Qdrant swaps to ingest 500+ page books without crashing the server.
-   • In **Revora**, I built deterministic policy state machines and distributed idempotency locks to ensure an AI agent can never double-charge customers or violate banking velocity limits.
-
-3. **End-to-End Full-Stack Execution**:
-   • Comfortable across the complete modern stack: building responsive, clean user interfaces with **Next.js 16** and **React 19**, scalable backend microservices with **FastAPI (Python)** and **Express (Node.js)**, relational databases (**PostgreSQL**), NoSQL (**MongoDB**), and vector databases (**Qdrant**).
-
----
-
-### 🛡️ Character, Personality & Work Ethic
-
-4. **Military-Grade Composure & Pressure Handling**:
-   • Honed over **7 formative years (2016–2023) at Sainik School Kalikiri**, a military boarding school under the Ministry of Defence.
-   • Living away from home since age 11 in barracks with 100 cadets built extreme emotional composure. When builds fail, race conditions appear, or launch deadlines tighten, I don't panic. I stay level-headed, break down the problem into smaller parts, check logs, and methodically fix it.
-
-5. **Extreme Ownership & Daily Consistency**:
-   • Military school taught me zero-excuses accountability: if code breaks, I own it and resolve it. More importantly, it taught me that **discipline beats motivation**—showing up consistently every single day to write clean code, solve algorithms, and deliver on commitments.
-
-👉 *Where would you like to dive in next?*
-1. **Flagship Work**: Dive deeper into the architecture of **StudyLM**.
-2. **Authentic Weaknesses**: Hear about the 3 areas I actively manage and remedy.`;
+That’s what I’d bring to a backend team: I like building the feature, then figuring out what happens when someone clicks twice, loses their connection, or tries again.`;
       }
 
       // -----------------------------------------------------------------------
@@ -926,38 +835,11 @@ Here is the deep engineering breakdown:
       // -----------------------------------------------------------------------
       case 'TECHNICAL_SKILLS_STACK': {
         this.sessionContext.lastTopic = 'tech_stack';
-        return `Here is a clear breakdown of my technical stack and engineering toolkit—organized by layer, starting with my **core systems and backend foundation**:
+        return `**C++** is my first choice for algorithms. I like being able to see exactly what gets copied and where the memory goes.
 
-### 💻 Core Languages
-• **C++ (Primary for Systems & Algorithms)**: I use modern C++ daily for solving algorithms on LeetCode. It gives me a deep understanding of memory management, pointers, and CPU cache efficiency.
-• **Python**: My primary language for backend microservices, asynchronous APIs (FastAPI), and Applied AI/ML pipelines (LangChain, Scikit-learn, SHAP).
-• **JavaScript / TypeScript**: Used for production frontends (Next.js 16, React 19) and Node.js backend services.
+For backend work, I use **Python with FastAPI** and **JavaScript with Node.js and Express**. In StudyLM, PostgreSQL keeps track of document processing jobs, while Qdrant helps find passages with a similar meaning to the question.
 
----
-
-### ⚙️ Backend, Systems & APIs
-• **FastAPI (Python)**: High-performance asynchronous REST APIs, worker queues, and streaming AI responses.
-• **Node.js & Express**: Clean MVC architectural patterns, JWT stateless authentication, Bcrypt password hashing, and token-bucket rate limiting.
-• **PostgreSQL & SQLite**: Relational data modeling, ACID transactions, and persistent background job queues with exponential retries.
-• **MongoDB Atlas**: Document schemas and real-time state management.
-• **Qdrant Vector DB**: Vector embeddings, cosine similarity search, and blue/green dual-collection zero-downtime swaps.
-
----
-
-### 🎨 Frontend Engineering
-• **Next.js 16 (App Router) & React 19**: Server components, server actions, dynamic routing, and fast initial page loads.
-• **Tailwind CSS**: Responsive, mobile-first design systems and accessible dark-mode UI.
-• **HTML5 Canvas & PDF.js**: Precise pixel-coordinate text extraction and dynamic visual highlighting (engineered in **StudyLM**).
-
----
-
-### 🤖 Applied AI & Engineering Guardrails
-• **RAG Systems**: Citation-grounded document retrieval, sentence-level metadata attribution, and Reciprocal Rank Fusion (hybrid BM25 + dense vector search).
-• **Deterministic Guardrails**: State machines and two-tier distributed locks to keep AI models from taking unverified actions (engineered in **Revora**).
-
-👉 *Where would you like to dive in next?*
-1. **Flagship Project**: See how I integrated FastAPI, Next.js, and Qdrant in **StudyLM**.
-2. **C++ & Algorithms**: Learn why I choose C++ for daily problem solving.`;
+On the frontend, I use React and Next.js. That’s where the retrieval work becomes visible to the reader as a highlighted sentence in a PDF.`;
       }
 
       // -----------------------------------------------------------------------
@@ -965,20 +847,9 @@ Here is the deep engineering breakdown:
       // -----------------------------------------------------------------------
       case 'HOW_I_LEARN': {
         this.sessionContext.lastTopic = 'learning_approach';
-        return `When picking up a new language, database, or engineering tool, I follow a disciplined 3-step learning approach:
+        return `I usually start with a small feature I can test. Once it works, I change one thing and see where it breaks. That’s when the documentation starts answering questions I actually have.
 
-1. **Read Official Documentation & Understand the Mental Model**:
-   • I avoid superficial 10-minute video tutorials. Instead, I read the official documentation, architectural whitepapers, and core API specs. Understanding how a tool manages memory, handles concurrency, or connects to sockets means I won't be surprised when things break later.
-
-2. **The "3-Day MVP Rule" (Build Immediately)**:
-   • You don't truly understand a technology until you encounter its compiler errors and runtime bottlenecks. Within 2 to 3 days of reading about a tool, I write a miniature, end-to-end working prototype (like spinning up a vector database or configuring a WebSocket server) to feel the developer ergonomics firsthand.
-
-3. **Inspect Failure Modes & Edge Cases**:
-   • Once the prototype works, I deliberately test how it fails: What happens when the network drops? How does it handle memory limits? How does it retry failed requests? That's how I learned to build background worker queues in **StudyLM** and deterministic safety gates in **Revora**.
-
-👉 *Where would you like to go next?*
-1. **Flagship Work**: See how this process helped me engineer **StudyLM**.
-2. **Engineering Mindset**: Hear about my "Anti-Toy" philosophy.`;
+For example, if I’m learning about search, I’ll try a question that uses completely different words from the source. Then I’ll try an exact term like a course code. Those two cases make it much easier to understand why StudyLM combines keyword search with search by meaning.`;
       }
 
       // -----------------------------------------------------------------------
@@ -986,32 +857,9 @@ Here is the deep engineering breakdown:
       // -----------------------------------------------------------------------
       case 'EDUCATION_ACADEMICS': {
         this.sessionContext.lastTopic = 'education';
-        return `Here is a complete snapshot of my academic journey and formal coursework:
+        return `I’m studying **Computer Science and Engineering at BVRIT**, and I expect to graduate in 2027. My CGPA is **8.69/10**.
 
-### 🎓 College Education: BVRIT Narsapur
-• **Degree**: Bachelor of Technology (B.Tech) in **Computer Science and Engineering**
-• **Timeline**: 2023 – 2027 (Currently a sophomore, graduating in **2027**)
-• **Academic Performance**: **8.69 / 10.0 CGPA**
-• **Core CS Coursework Completed & Active**:
-  - Data Structures and Algorithms (Mastered in C++)
-  - Object-Oriented Programming (OOP)
-  - Database Management Systems (DBMS & SQL)
-  - Operating Systems & System Programming
-  - Computer Networks & Protocols
-  - Discrete Mathematics & Theory of Computation
-
----
-
-### 🛡️ Schooling: Sainik School Kalikiri (SSKAL)
-• **Institution**: Sainik School Kalikiri, Andhra Pradesh (Under the Ministry of Defence)
-• **Timeline**: 2016 – 2023 (Class 6 through Class 12, CBSE Board)
-• **Class XII (2023)**: MBiPC (Mathematics, Biology, Physics and Chemistry), 91.8%
-• **Class X (2021)**: 94.6%
-• **Foundation**: Seven years of military boarding school education fostering extreme self-discipline, teamwork, and composure under pressure alongside top-tier academic scores.
-
-👉 *Where would you like to explore next?*
-1. **Problem Solving**: See how academic CS theory translates to my daily C++ practice.
-2. **Flagship Work**: Dive into **StudyLM**, built during my college engineering journey.`;
+The subjects I use most in my projects are databases, operating systems and computer networks. A database transaction gets a lot more interesting when two workers try to claim the same job at once. That’s the kind of problem I explored in Revora.`;
       }
 
       // -----------------------------------------------------------------------
@@ -1019,17 +867,9 @@ Here is the deep engineering breakdown:
       // -----------------------------------------------------------------------
       case 'CONTACT_RESUME': {
         this.sessionContext.lastTopic = 'contact';
-        return `I'd love to connect with you! Here is how you can easily reach me and review my credentials:
+        return `You can [email me](mailto:23211a0599@gmail.com) or [message me on LinkedIn](https://www.linkedin.com/in/golladharmateja/). I’m based in Hyderabad and open to internships and entry-level roles.
 
-• **📧 Email**: [23211a0599@gmail.com](mailto:23211a0599@gmail.com) (I check this multiple times daily)
-• **💼 LinkedIn**: [linkedin.com/in/golladharmateja](https://www.linkedin.com/in/golladharmateja/) (Feel free to connect or send a message)
-• **💻 GitHub**: [github.com/Dharmateja249](https://github.com/Dharmateja249) (Explore all 6 repositories, commits, and daily C++ DSA solutions)
-• **📄 Complete Resume**: You can view and download my official PDF resume directly using the **"Download Resume"** button in the header at the top of this page!
-• **📍 Location**: Hyderabad, Telangana, India (Fully open to relocate anywhere or work remotely).
-
-👉 *What would you like to check out while you're here?*
-1. **Flagship Work**: Inspect the code and architecture of **StudyLM**.
-2. **Career opportunities**: Review my role preferences and timeline.`;
+Here’s [my résumé](https://dharmateja249.github.io/Dharmateja249-portfolio/resume.pdf) if you’d like the details in one place.`;
       }
 
       // -----------------------------------------------------------------------
@@ -1037,42 +877,9 @@ Here is the deep engineering breakdown:
       // -----------------------------------------------------------------------
       case 'CERTIFICATIONS_AND_CREDENTIALS': {
         this.sessionContext.lastTopic = 'certifications';
-        return `I hold technical and national academic certifications across **AWS Cloud**, **DevOps Engineering**, **NPTEL (IIT Madras & IIT Roorkee)**, and **Leadership**:
+        return `I’m an **AWS Certified Cloud Practitioner**. That covers how cloud services work, who’s responsible for security, and how pricing changes with usage.
 
-• **AWS Certified Cloud Practitioner** — Amazon Web Services, issued December 19, 2026 and valid through December 19, 2029. Covers foundational cloud concepts, core AWS services, security and pricing. [Verify on Credly](https://www.credly.com/badges/a64d935d-5501-4903-9353-da8e90982830/public_url).
-
-### 🛠️ Technical & DevOps Engineering
-1. **AI - DevOps Engineer Certificate Programme**
-   • *Issuer*: **Reliance Foundation Skilling Academy** (Sep 2026) • *Credential ID*: \`RFSA000629610\`
-   • *Scope*: AI-integrated DevOps methodologies, continuous integration & continuous deployment (CI/CD) pipelines, cloud automation, containerization, and modern release engineering.
-2. **AI - DevOps Engineer Foundation Course**
-   • *Issuer*: **Reliance Foundation Skilling Academy** (Sep 2026) • *Credential ID*: \`RFSA000629590\`
-   • *Scope*: Foundational DevOps practices, distributed version control workflows, automated build scripts, Linux systems, and AI developer tooling.
-
----
-
-### 🏅 NPTEL Online Certifications (Ministry of Education & IITs)
-3. **English Language for Competitive Exams — Elite + Gold Medal (90%)**
-   • *Administered by*: **IIT Madras** (Jan — Apr 2026, 12-week course) • *Roll No*: \`NPTEL26HS74S356203713\`
-   • *Achievement*: Top-tier **Elite + Gold Medalist** with a **90%** consolidated score (perfect 25/25 on assignments).
-4. **Developing Soft Skills and Leadership Through Indian Knowledge System — Elite (88%)**
-   • *Administered by*: **IIT Roorkee** (Jul — Oct 2026, 12-week course) • *Roll No*: \`NPTEL26HS133S868104940\`
-   • *Achievement*: **Elite (88%)** consolidated score (perfect 25/25 assignments, 63/75 proctored exam) among 6,627 registered candidates.
-5. **Soft Skills — Elite (70%)**
-   • *Administered by*: **IIT Roorkee** (Jul — Oct 2025, 12-week course) • *Roll No*: \`NPTEL25HS159S458212615\`
-   • *Achievement*: **Elite (70%)** consolidated score covering interpersonal workplace communication and cross-functional team collaboration.
-
----
-
-### 🛡️ Defense & Leadership Certifications
-6. **NCC Cadet 'A' & 'B' Certificates**
-   • *Issuer*: National Cadet Corps & Ministry of Defence (2016–2023, Sainik School Kalikiri).
-
-💡 *Tip: You can inspect and view the official certificate documents directly in the **"Certifications & Achievements"** section on this page!*
-
-👉 *Where would you like to explore next?*
-1. **Flagship Work**: See how DevOps and backend architecture power **StudyLM**.
-2. **Core Capabilities**: Review my technical stack and C++ problem solving.`;
+I’ve also completed the AI and DevOps engineer programme and NPTEL courses in communication and leadership. You can [view my certificates](https://dharmateja249.github.io/Dharmateja249-portfolio/#achievements) here.`;
       }
 
       // -----------------------------------------------------------------------
@@ -1080,26 +887,9 @@ Here is the deep engineering breakdown:
       // -----------------------------------------------------------------------
       case 'WEAKNESSES': {
         this.sessionContext.lastTopic = 'weaknesses';
-        return `I believe any engineer who claims they have zero weaknesses is either pretending or hasn't shipped real code yet! Here are three genuine areas I keep on a short leash:
+        return `I can overengineer a first version. Give me a small API to build and I’ll be tempted to start designing its future infrastructure before the first request works.
 
-1. **Over-engineering simple projects early on**:
-   • *What happens*: When starting a project, my brain naturally wants to plan for a million users right away. If someone asks for a simple utility, I immediately start architecting distributed worker queues and complicated policy checks before version 1 even works.
-   • *Why it's a problem*: It can delay getting the first working version into user hands.
-   • *How I fix it*: I enforce a strict **"3-Day MVP Rule"**. I build the simplest working prototype in 2 to 3 days using the most straightforward tools possible. Only after real users test it and ask for improvements do I layer on heavier architecture.
-
-2. **Getting distracted by shiny new tools ("Tool Hopping")**:
-   • *What happens*: Because I love exploring how software works under the hood, whenever a cool new C++ feature, vector search trick, or web framework drops, I have a strong urge to start tinkering with it right away.
-   • *Why it's a problem*: It creates context switching and delays core milestones.
-   • *How I fix it*: I follow a strict **"One Deep-Dive Rule"**. I only adopt a new tool if it directly resolves an active performance or scaling bottleneck in my core project.
-
-3. **Hesitation to delegate tasks (early college days)**:
-   • *What happens*: Coming from military boarding school self-reliance, during my first college hackathons I tried to write every single module myself so nothing could slip.
-   • *Why it's a problem*: It causes burnout, slows down delivery, and leaves teammates feeling sidelined.
-   • *How I fix it*: When I built **CollabX**, I deliberately changed my approach. I spent the first two hours designing clean API contracts and database schemas with my team, and then handed full ownership of specific features to teammates. We shipped over 15 modules together—far faster than any solo effort could.
-
-👉 *Where would you like to go from here?*
-1. **Flagship Work**: Take a look at **StudyLM** and its multimodal RAG architecture.
-2. **Teamwork Story**: Hear how I resolved technical conflict during a hackathon sprint.`;
+I’ve been working on that by setting a short deadline for a working prototype. First I want one request to go through, one useful result to come back, and a test for the most obvious failure. Then I can point to a specific problem before I add another tool.`;
       }
 
       // -----------------------------------------------------------------------
@@ -1107,29 +897,11 @@ Here is the deep engineering breakdown:
       // -----------------------------------------------------------------------
       case 'DSA_LEETCODE': {
         this.sessionContext.lastTopic = 'dsa';
-        return `I treat Data Structures and Algorithms as a daily craft, with **C++** as my weapon of choice:
+        return `I practice algorithms in **C++**. I like to work through a small example by hand, then look for a way to avoid repeating work.
 
-• **Pattern-First Thinking Over Memorization**:
-  Instead of trying to memorize 500 isolated problems, I focus on mastering core problem-solving templates:
-  1. *Two Pointers & Sliding Window*: For contiguous arrays and linear string searches ($O(N)$).
-  2. *Monotonic Stacks*: For next-greater-element and histogram optimization ($O(N)$).
-  3. *Binary Search Variations*: Searching rotated arrays and finding boundary conditions ($O(\\log N)$).
-  4. *Graph BFS/DFS & Topo Sort*: Cycle detection and dependency resolution.
-  5. *Dynamic Programming*: Breaking complex decisions into memoized subproblems.
-  Once you master the pattern, you can solve any unseen interview variation with confidence!
+Take [Group Anagrams](https://github.com/Dharmateja249/DSA_NEETCODE250/blob/main/Data%20Structures%20%26%20Algorithms/anagram-groups/submission-0.cpp). Sort the letters in “eat”, “tea” and “ate” and all three become “aet”. That gives me one key for the group, so I can put each original word in the right bucket without comparing every pair.
 
-• **Why C++?**:
-  In high-level languages like Python or JavaScript, computer memory and pointers are hidden behind garbage collectors. In C++, you have to understand how memory works, how arrays sit in CPU cache, and how references function. That low-level understanding makes me write faster, cleaner code in every other language too.
-
-• **LeetCode Practice**:
-  I actively solve, optimize, and document problems on my coding profile [LeetCode](https://leetcode.com/u/Teja249/).
-
-• **Academic Theory**:
-  At BVRIT Narsapur, I maintain an **8.69 GPA** with top grades in core theoretical computer science: Data Structures, Analysis of Algorithms, and OOP.
-
-👉 *Where should we head next?*
-1. **Systems Thinking**: Hear why C++ fundamentals improve my high-level web code.
-2. **Flagship Work**: Dive into **StudyLM** to see applied algorithms in action.`;
+Here’s my [practice repository](https://github.com/Dharmateja249/DSA_NEETCODE250) for more solutions.`;
       }
 
       // -----------------------------------------------------------------------
@@ -1137,23 +909,9 @@ Here is the deep engineering breakdown:
       // -----------------------------------------------------------------------
       case 'INTERNSHIP_DETAILS': {
         this.sessionContext.lastTopic = 'internship';
-        return `Yes! I am actively preparing and seeking entry-level roles and internships, with expected graduation in 2027:
+        return `I’m looking for **software engineering and GenAI internships** and entry-level roles. I expect to graduate in 2027.
 
-• **Target Role & Technical Priorities**:
-  1. **Primary Focus — Applied AI / GenAI Engineer**: Production RAG, intelligent agents, deterministic guardrails, and retrieval pipelines (like StudyLM and Revora).
-  2. **Secondary Focus — Full-Stack Software Engineer**: Next.js 16/React 19 frontends, FastAPI/Express backends, and databases.
-  3. **Tertiary Focus — Backend & Systems Engineer**: High-throughput microservices, C++ systems, and distributed queues.
-  • **Environment**: Open and flexible to any high-growth engineering team with strong technical mentorship and challenging problems to solve.
-
-• **Location Flexibility**:
-  Fully open to **In-Person**, **Hybrid**, or **Remote** roles. I am 100% willing to relocate anywhere for the right team!
-
-• **Let's Connect**:
-  Reach out directly at [23211a0599@gmail.com](mailto:23211a0599@gmail.com) or connect on [LinkedIn](https://www.linkedin.com/in/golladharmateja/).
-
-👉 *What would you like to explore next?*
-1. **Flagship Work**: Check out the architecture of **StudyLM**.
-2. **Why Hire Me?**: Review my 4 core strengths and engineering mindset.`;
+I’d love to work on a backend team where I can build APIs, write tests, and learn how people keep a service running after it ships. For GenAI roles, I’m especially interested in search and source verification. [Message me on LinkedIn](https://www.linkedin.com/in/golladharmateja/) to discuss timing.`;
       }
 
       // -----------------------------------------------------------------------
@@ -1170,29 +928,13 @@ Here is the deep engineering breakdown:
       // -----------------------------------------------------------------------
       case 'ALL_PROJECTS_OVERVIEW': {
         this.sessionContext.lastTopic = 'projects_overview';
-        return `Across my GitHub profile (**@Dharmateja249**), I've built 6 featured engineering systems that solve real-world problems:
+        return `I’d start with two projects, depending on what you’re curious about.
 
-1. 🌟 **StudyLM (Flagship Project)** (FastAPI, Next.js 15, Qdrant):
-   • A citation-grounded study assistant that answers questions from textbooks and highlights the exact sentence in bright yellow inside a custom PDF viewer. Built with background worker queues and dual-collection blue/green swap to smoothly handle 500+ page books.
+**StudyLM** answers questions about PDFs and lectures. Click a citation and you can check the highlighted source yourself.
 
-2. **Revora** (FastAPI, Razorpay API):
-   • An AI revenue recovery agent that safely retries failed payments using smart timing while strictly enforcing banking compliance rules so customers are never double-charged.
+**Revora** explores what an AI agent should be allowed to do after a payment fails. The model suggests a recovery step, and the backend checks whether it’s allowed.
 
-3. **CollabX** (React, Express, Socket.io, MongoDB):
-   • A team-matching platform for hackathons that pairs students using compatibility algorithms and provides live chat and a shared Kanban board.
-
-4. **Student Mental Health Prediction** (Python, Scikit-learn, SHAP):
-   • A machine learning system that spots depression risk in college students and uses SHAP explainability to highlight lifestyle factors like sleep loss.
-
-5. **LibrisAI** (Next.js 16, React 19, Clerk):
-   • A conversational reading companion where you can upload digital books and discuss themes and characters through natural voice and text.
-
-6. **QuoteGen** (Node.js, Express, MongoDB, JWT):
-   • A clean REST API that generates quotes using AI, featuring JWT authentication and token-bucket rate limiting to stop web scraping.
-
-👉 *Which project should we inspect deeper?*
-1. **StudyLM**: See the citation highlighter and async scaling queue.
-2. **Revora**: See the deterministic financial safety state machine.`;
+For full-stack work, **CollabX** helps hackathon participants find teammates and chat. You can [browse the code](https://github.com/Dharmateja249) for all three.`;
       }
 
       // -----------------------------------------------------------------------
@@ -1201,20 +943,9 @@ Here is the deep engineering breakdown:
       case 'IDEOLOGY_AND_SAINIK':
       case 'IDEOLOGY_PHILOSOPHY': {
         this.sessionContext.lastTopic = 'sainik_ideology';
-        return `My engineering philosophy is built on three practical principles born from my 7 years at **Sainik School Kalikiri**:
+        return `I like to ask what happens on the second try. The first request is usually the one we rehearse for the demo. The second one might arrive because the user lost their connection or hit the button twice.
 
-1. **Discipline over motivation**:
-   • Motivation is what gets you excited on Sunday night. But discipline is what sits with you at 3 AM when you are tracking down a difficult bug or memory leak in C++. Sainik School taught me that showing up consistently every single day beats sporadic bursts of energy every time.
-
-2. **The "Anti-Toy" standard**:
-   • Anyone can write three lines of Python to call an AI model and call it an "AI startup". But real engineering begins when things fail: proper user authentication, persistent databases, rate limiting, and defensive error boundaries. If your gear failed during a military exercise, there were real consequences; I hold my code to that same zero-excuses standard.
-
-3. **Deterministic code must hold the steering wheel**:
-   • AI models are creative and great for natural language, but they are probabilistic (they can make mistakes). For critical things like payments, banking, or medical advice, AI should only make suggestions. Strict, rule-based code must always make the final decision.
-
-👉 *Where would you like to explore next?*
-1. **Personal Journey**: Hear about the daily military routine that built this mindset.
-2. **Flagship Work**: See how these principles formed **StudyLM**.`;
+That question led me to keep a record of recovery attempts in Revora. If the same request comes back, the backend can check whether the action is still running or already finished before it decides what to do.`;
       }
 
       // -----------------------------------------------------------------------
@@ -1316,24 +1047,9 @@ Here is the deep engineering breakdown:
       // -----------------------------------------------------------------------
       case 'TOUGH_BUG_CHALLENGES': {
         this.sessionContext.lastTopic = 'tough_bugs';
-        return `One of the most challenging engineering bottlenecks I tackled was in **StudyLM**:
+        return `One tricky problem in **StudyLM** was handling large PDFs. A reader can upload a textbook in seconds, but extracting the text and preparing it for search takes longer. Keeping the request open for all that work makes a temporary failure painful.
 
-• **The Problem**:
-  During testing, I tried uploading a dense 400-page computer science textbook PDF. Almost immediately, the server ran out of memory. Background workers locked up, and vector indexing in Qdrant froze halfway through, making the server unresponsive to other users.
-
-• **The Investigation**:
-  Synchronously extracting text, chunking sentences, and generating vector embeddings for hundreds of pages at once was exhausting RAM and creating unhandled race conditions with user search requests.
-
-• **The Solution**:
-  1. **Background Queue Pipeline**: Redesigned ingestion into an asynchronous PostgreSQL worker queue with automatic retry backoffs, slicing books into small batches processed in the background.
-  2. **Zero-Downtime Blue/Green Swap**: Set up dual collections in Qdrant. While the new textbook indexed in the background collection, users continued searching the active collection. Once complete, pointers swapped instantly.
-
-• **The Result**:
-  StudyLM now smoothly ingests 500+ page documents with sub-second search times and zero server crashes!
-
-👉 *What would you like to explore next?*
-1. **Flagship Work**: See the visual yellow highlighter in **StudyLM**.
-2. **Mistake Story**: Hear about a failure in Revora and how it was fixed.`;
+I moved processing into a background queue backed by PostgreSQL. A worker picks up the job and retries after a delay if something goes wrong. The job survives a worker restart, so the student doesn’t have to upload the same textbook all over again.`;
       }
 
       // -----------------------------------------------------------------------
@@ -1341,22 +1057,11 @@ Here is the deep engineering breakdown:
       // -----------------------------------------------------------------------
       case 'FAILURE_AND_MISTAKES': {
         this.sessionContext.lastTopic = 'failure';
-        return `In military school, if you trip on the obstacle course or drop your gear during drill, you don't make excuses—you stand back up, figure out why your footing slipped, and train harder.
+        return `One design mistake I had to rethink in **Revora** was giving the AI too much say over payment retries. A suggestion can sound perfectly reasonable even when the last attempt was a minute ago.
 
-In software engineering, I treat mistakes as valuable telemetry pointing to where a system needs hardening:
+I moved the final decision into backend code. Now the model proposes an action, and the backend checks the waiting period and how many retries are left before anything can proceed.
 
-• **A Real Mistake I Made in Revora**:
-  Early on, I gave an AI model too much freedom to propose payment retries for failed card charges. During testing, the model hallucinated and suggested retrying a failed card 5 times in 10 minutes with a 30% discount! In real life, retrying a card 5 times that fast violates Reserve Bank of India (RBI) velocity cooling rules and gets a merchant's payment gateway account suspended immediately.
-
-• **How I Fixed It**:
-  That failure catalyzed my biggest architectural rule: *"The AI Recommends ➔ The Policy Layer Governs ➔ Approved Actions Execute."* I built a deterministic **PolicyValidator** state machine. Now, the AI can only suggest friendly timing, but strict rule-based code validates cooldown timers and transaction limits before any payment API can be called.
-
-• **My Takeaway**:
-  Never let an AI hold unchecked authority in financial or mission-critical workflows. When a bug happens, write a regression test, put clear guardrails in place, and ship the fix.
-
-👉 *Where should we head next?*
-1. **Flagship Work**: Dive into **StudyLM**.
-2. **Composure**: Hear how military school built my calmness under pressure.`;
+The lesson I took away was simple. If a rule has to hold every time, I want a test for it and a clear place in the code where it’s enforced.`;
       }
 
       // -----------------------------------------------------------------------
@@ -1364,17 +1069,9 @@ In software engineering, I treat mistakes as valuable telemetry pointing to wher
       // -----------------------------------------------------------------------
       case 'TEAMWORK_AND_CONFLICT': {
         this.sessionContext.lastTopic = 'teamwork';
-        return `Having lived in a dormitory with 100 cadets for seven years at Sainik School, I am very comfortable working with people of all personalities and backgrounds.
+        return `When teammates disagree, I try to turn the debate into something we can check together. It’s easier to agree on what a chat app should do after a dropped connection than on everyone’s favorite library.
 
-When disagreements happen on an engineering team, here is my playbook:
-• **Drop the ego**: Disagreements shouldn't be about who talks louder, who is older, or who has more seniority. The only question that matters is: *What provides the best experience for the user and keeps the code maintainable?*
-• **Let data make the decision (CollabX Story)**:
-  During a 24-hour hackathon, two teammates were locked in an intense debate about real-time chat. One teammate wanted raw WebSockets with a custom binary protocol; the other wanted basic HTTP long-polling. 
-  Instead of letting the team argue for hours, I built a quick 30-minute benchmark testing both under throttled mobile network conditions. Socket.io clearly showed the best balance of automatic reconnection fallback and room management without tons of extra maintenance. We looked at the numbers together, agreed, and got back to shipping.
-
-👉 *What would you like to explore next?*
-1. **Weaknesses**: Hear how CollabX cured my hesitation to delegate.
-2. **Flagship Work**: Inspect **StudyLM**.`;
+Take **CollabX**, my hackathon team-building project. For its chat, I’d want the team to check two things: can a teammate reconnect, and can someone outside the team join the conversation? Those questions give us a practical way to compare approaches.`;
       }
 
       // -----------------------------------------------------------------------
@@ -1382,20 +1079,9 @@ When disagreements happen on an engineering team, here is my playbook:
       // -----------------------------------------------------------------------
       case 'PRESSURE_AND_DEADLINES': {
         this.sessionContext.lastTopic = 'pressure';
-        return `Tight deadlines and high-pressure situations are where my military boarding school background really pays off:
+        return `When a deadline gets tight, I start by asking what absolutely has to work by demo time. Then I split that into smaller tasks, agree on who owns each one, and leave time to test the main flow.
 
-1. **Rule #1: Never panic**:
-   • Rushing around in a panic only produces buggy code and missed details. Taking a breath and assessing the situation calmly saves hours of rework.
-2. **Ruthless prioritization (The Core Path)**:
-   • When the clock is ticking, you can't build twenty features. I identify the one or two core user flows that *must* work flawlessly and protect them at all costs.
-3. **Clean interfaces before code**:
-   • Even in a rush, spending 15 minutes locking down clear API contracts and data models prevents teammates from stepping on each other's toes.
-4. **Deep work sprints**:
-   • I turn off notifications, work in focused 90-minute blocks, test each piece as I build it, and commit clean code.
-
-👉 *Where should we head next?*
-1. **Personal Journey**: Hear about the daily military routine that built this composure.
-2. **Flagship Work**: See **StudyLM** in action.`;
+Seven years at Sainik School taught me that a schedule is much more useful before you’re running late. If I’m stuck, I try to flag it while the team still has time to adjust.`;
       }
 
       // -----------------------------------------------------------------------
@@ -1403,21 +1089,9 @@ When disagreements happen on an engineering team, here is my playbook:
       // -----------------------------------------------------------------------
       case 'CPP_AND_SYSTEMS': {
         this.sessionContext.lastTopic = 'cpp_systems';
-        return `People often ask me: *"Why do you spend so much time writing C++ when modern web startups build everything in Python and TypeScript?"*
+        return `I like **C++** because it makes the cost of a design choice visible. Passing a large vector by value can copy the whole thing. Passing it by const reference lets me read it without making that copy.
 
-Here is why:
-1. **Understanding what the computer is actually doing**:
-   • In C++, there is no magic. You can't ignore stack vs heap memory, pointers, or cache locality. Understanding how data physically lives in computer memory gives you a deep, low-level intuition for performance.
-2. **It makes you a better programmer in every other language**:
-   • Once you understand memory management and data layouts in C++, you automatically write better Python, Go, and JavaScript. You avoid copying large objects unnecessarily, you choose more efficient data structures, and you know how to write fast backend APIs.
-3. **The joy of high performance**:
-   • C++ runs directly on the machine with zero garbage collection pauses. When you write an algorithm in C++ that executes in sub-millisecond time, it feels like building a finely tuned sports car engine!
-4. **LeetCode in C++**:
-   • I solve all my coding interview problems in C++ on my coding profile ([LeetCode](https://leetcode.com/u/Teja249/)).
-
-👉 *What would you like to explore next?*
-1. **DSA Patterns**: See the pattern-first templates I focus on.
-2. **Flagship Work**: Dive into **StudyLM**.`;
+That’s a small detail in a function signature, but it matters when the function runs repeatedly. I use [C++ for algorithm practice](https://github.com/Dharmateja249/DSA_NEETCODE250) because it keeps me thinking about memory as well as runtime.`;
       }
 
       // -----------------------------------------------------------------------
@@ -1425,18 +1099,9 @@ Here is why:
       // -----------------------------------------------------------------------
       case 'CAREER_GOALS': {
         this.sessionContext.lastTopic = 'career_goals';
-        return `Here is where I'm headed and what drives me:
+        return `I’m targeting **backend software engineering and GenAI roles**. I graduate in 2027, and I’m open to internships and entry-level work.
 
-• **Immediate Goal (entry-level roles and internships)**:
-  Secure an intensive **Software Development Engineer (SDE) Internship** where I can contribute to mission-critical backend systems, high-scale APIs, or production AI infrastructure alongside experienced engineering mentors.
-• **Next 3 to 5 Years**:
-  Grow into a high-ownership Software Engineer leading end-to-end service architectures, driving API scaling, and maintaining high engineering standards with clean code and reliable tests.
-• **Long-Term Vision**:
-  Evolve into a **Principal / Systems Architect**, designing foundational distributed infrastructure that reliably powers millions of daily user requests with high speed and zero downtime.
-
-👉 *What would you like to explore next?*
-1. **Career opportunities**: Review my role preferences and availability.
-2. **Flagship Work**: Explore **StudyLM**.`;
+Over the next few years I’d like to own a service from the first API design through deployment and maintenance. I’m especially interested in learning how teams measure whether an AI feature actually helps users, and how they catch regressions when the model changes.`;
       }
 
       // -----------------------------------------------------------------------
@@ -1444,50 +1109,17 @@ Here is why:
       // -----------------------------------------------------------------------
       case 'OFF_DUTY_HOBBIES': {
         this.sessionContext.lastTopic = 'hobbies';
-        return `Outside of writing code and building projects, here is how I spend my time:
+        return `I like running and playing chess. A run helps me clear my head after a long stretch at the keyboard. Chess usually gives me a fresh problem within five minutes.
 
-• **Long-Distance Running & Fitness**:
-  Running is my favorite mental reset. Coming from military school cross-country runs, going for a 5K or 10K run clears away screen fatigue, builds stamina, and keeps my mind sharp.
-• **Tactical Chess**:
-  I love playing chess because it trains you to evaluate trade-offs, look for hidden threats, and think two or three moves ahead—just like designing software architectures!
-• **Reading Engineering Outage Post-Mortems**:
-  I genuinely enjoy reading detailed post-mortems from companies like Cloudflare, AWS, and Stripe to understand how large-scale distributed systems break and how engineers fixed them.
-• **Community Service (NSS Volunteer)**:
-  I actively volunteer with the **National Service Scheme (NSS)** at BVRIT, helping organize blood donation drives and digital literacy workshops for local communities.
-
-👉 *Where should we head next?*
-1. **Personal Journey**: Hear about my 7 years at Sainik School Kalikiri.
-2. **Flagship Work**: Take a look at **StudyLM**.`;
+I also enjoy reading engineering incident reports. The most interesting part is often the perfectly reasonable decision someone made earlier that turned out to have a surprising side effect.`;
       }
 
       // -----------------------------------------------------------------------
       // DIMENSION: CONTEXTUAL FOLLOW-UP
       // -----------------------------------------------------------------------
       case 'CONTEXTUAL_FOLLOWUP': {
-        const lastTopic = this.sessionContext.lastTopic;
-        if (lastTopic === 'sainik_school' || lastTopic === 'sainik_ideology') {
-          return `To add a bit more on my time at **Sainik School Kalikiri**: what made the biggest difference was how it stripped away procrastination. When your entire day from 5:30 AM to 10:00 PM is budgeted down to 15-minute blocks for seven years, you develop an internal clock. That stamina is what allows me to dive into an ambiguous coding problem or a legacy codebase without getting distracted or fatigued.
-
-👉 *Would you like to see how I applied this discipline to **StudyLM**, or look into my daily **C++ problem-solving patterns**?*`;
-        }
-        if (lastTopic === 'weaknesses') {
-          return `Expanding on that: the key to managing weaknesses is treating them like system bugs. You don't ignore them or make excuses; you put simple constraints in place. For instance, with over-engineering, if I can't build and test a basic prototype in 3 days, I force myself to strip away features until it fits the time limit.
-
-👉 *Would you like to hear about my **flagship project StudyLM**, or explore my **availability for entry-level roles and internships**?*`;
-        }
-        if (lastTopic === 'revora') {
-          return `To add more context on **Revora**: what surprised other engineers was that my deterministic safety checks had more code than the AI prompt layer itself. But that's the whole point—the AI is great at drafting polite reminder messages, while deterministic code is great at saying: "No, this exceeds the RBI velocity limit."
-
-👉 *Would you like to compare Revora with **StudyLM (flagship)**, or hear about my **Sainik School background**?*`;
-        }
-        if (lastTopic === 'studylm') {
-          return `More on **StudyLM**: another neat architectural part was the coordinate mapping. Extracting text bounding boxes from PDF.js and calculating exact coordinates on dynamic zoom levels required careful math in TypeScript so the yellow highlight snaps directly over the exact words being cited.
-
-👉 *Would you like to see the **scaling worker queues** in StudyLM, or check out my **strengths & value proposition**?*`;
-        }
-        return `Happy to share more! Is there a particular project architecture, technical decision, or life story you'd like to explore next?
-
-👉 *Try asking about **StudyLM (flagship)** or my **7 years at Sainik School Kalikiri**!*`;
+        this.sessionContext.lastTopic = null;
+        return `Which part would you like me to unpack? I can walk through an example, explain a design choice, or point you to the code.`;
       }
 
       // -----------------------------------------------------------------------
@@ -1513,7 +1145,7 @@ Here is why:
           }
         }
 
-        return `That's a thoughtful question! I don't have that specific detail in my notes right now, but I'd love to chat about it. Feel free to shoot me an email at [23211a0599@gmail.com](mailto:23211a0599@gmail.com) or connect on [LinkedIn](https://www.linkedin.com/in/golladharmateja/)!`;
+        return `I don’t have that detail in my portfolio. You can [ask me directly on LinkedIn](https://www.linkedin.com/in/golladharmateja/).`;
       }
     }
   }
@@ -1545,11 +1177,11 @@ Here is why:
   }
 
   revoraWorkflowAnswer() {
-    return `**Revora** is a project about what to do after a payment fails. It retrieves payment context and similar past cases so the LLM can recommend a recovery action, such as a retry or a payment reminder. The model stops at the recommendation.
+    return `**Revora** explores what to do after a payment fails. The AI gets a vote. The backend gets a veto.
 
-A deterministic policy validator then checks whether the recommendation can proceed, including the retry budget and cooldown. An approved action can reach the Razorpay integration. Idempotency controls are designed to prevent a repeated request from executing the same action twice.
+First, Revora looks up the payment history and similar cases. The model suggests a next step, such as trying again or sending a reminder. The backend checks how many retries are left and whether enough time has passed. Only an approved action can reach the payment gateway, and repeat requests share the same execution record.
 
-The portfolio documents the implementation and automated tests. It does not establish that Revora processed live payments. [Revora source](https://github.com/Dharmateja249/Revora).`;
+I tested this with a mock gateway. I don’t have a live payment deployment to report. [See the code](https://github.com/Dharmateja249/Revora).`;
   }
 
   answerSpecificQuestion(query) {
@@ -1558,7 +1190,7 @@ The portfolio documents the implementation and automated tests. It does not esta
     this.sessionContext.focusedProject = null;
     const [college, school] = this.resumeData.education || [];
     if (college && /\b(?:cgpa|gpa)\b/.test(q) && !/\b(?:project|prediction|model)\b/.test(q)) {
-      return `My current **${college.gpa}** at ${college.institution}.`;
+      return `My CGPA at BVRIT is **${college.gpa.replace(/^CGPA:\s*/i, "")}**. I expect to graduate in 2027.`;
     }
     if (school && /\b(?:class\s*(?:xii|x|12|10)|mbipc|10th|12th)\b/.test(q)) {
       return `At **${school.institution}**, my results were ${school.gpa}. MBiPC stands for Mathematics, Biology, Physics and Chemistry.`;
@@ -1574,15 +1206,13 @@ The portfolio documents the implementation and automated tests. It does not esta
       const revora = projects.find(project => project.title.startsWith('Revora'));
       const quotes = projects.find(project => project.title.startsWith('QuoteGen'));
       if (study && revora && quotes) {
-        return `My projects prepared me for backend engineering by giving me practice with three parts of the job: designing APIs, handling failures, and enforcing rules around sensitive operations.
+        return `I’ve worked on three backend problems that come up even in a small app.
 
-**StudyLM — Background processing and recovery.** Document ingestion can take longer than a normal API request. StudyLM uses a FastAPI backend and a PostgreSQL-backed worker queue to move ingestion out of the request path. The queue persists jobs and retries failed work with backoff, so a transient failure does not require the user to start over. It gave me experience thinking through what happens to work in progress when a service fails. [StudyLM source](${study.github})
+**[StudyLM](${study.github})** keeps long PDF jobs in a database queue. That way a worker can restart without making the student upload the textbook again.
 
-**Revora — Validation and safe retries.** In a payment workflow, the same action may be attempted again after a timeout. Revora uses idempotency controls to prevent duplicate execution and a policy validator to decide whether an action can proceed. The AI recommends an action, while code enforces the rules before the gateway is called. This taught me to make critical rules explicit and test failure paths alongside successful ones. [Revora source](${revora.github})
+**[Revora](${revora.github})** checks whether another worker has already claimed a recovery attempt before calling the gateway.
 
-**QuoteGen — API contracts and access control.** I built Express REST endpoints with JWT authentication, MongoDB persistence, and rate-limiting middleware. That gave me practice defining what a request can do, separating access checks from application logic, and limiting repeated requests before they overload the service. [QuoteGen source](${quotes.github})
-
-In an entry-level backend role, I can bring that same approach to a new endpoint or workflow: define the data and API contract, decide what can fail or be retried, and write tests for those cases before shipping.`;
+**[QuoteGen](${quotes.github})** checks who’s calling an API and limits how often they can use it. I like working on the details that keep an ordinary retry from turning into a second job.`;
       }
     }
 
@@ -1598,7 +1228,14 @@ In an entry-level backend role, I can bring that same approach to a new endpoint
     this.sessionContext.focusedProject = project;
 
     const source = `[Project source](${project.github})`;
-    if (names(project) === 'revora' && /\b(?:live|production|real money|real payments|customers|workflow|how|explain)\b/.test(q)) {
+    if (names(project) === 'studylm' && /\b(?:citations?|references?)\b/.test(q) && /\b(?:verify|check|validate|work|verified)\b/.test(q) && !facet.test(q)) {
+      return this.quickPromptAnswer('How does StudyLM verify citations?');
+    }
+    const livePayment = /\b(?:live|production|real money|real payments|customers)\b/.test(q);
+    if (names(project) === 'revora' && /\b(?:twice|duplicate|double.click|concurrent)\b/.test(q) && !facet.test(q) && !livePayment) {
+      return this.quickPromptAnswer('What happens if Revora receives the same payment twice?');
+    }
+    if (names(project) === 'revora' && (livePayment || (!facet.test(q) && /\b(?:workflow|how|explain)\b/.test(q)))) {
       return this.revoraWorkflowAnswer();
     }
     if (/\b(?:users?|latency|deploy\w*|live demo|production traffic)\b/.test(q)) {
@@ -1618,7 +1255,8 @@ In an entry-level backend role, I can bring that same approach to a new endpoint
     const terms = this.searchTerms(q.replace(names(project), ''));
     const highlights = (project.highlights || []).map(text => ({ text, score: this.searchTerms(text).filter(token => terms.includes(token)).length }));
     const relevant = highlights.sort((a, b) => b.score - a.score)[0];
-    return `**${project.title}**: ${relevant?.score ? relevant.text : project.description} ${source}.`;
+    const detail = relevant?.score ? relevant.text : project.description;
+    return `**${project.title.split(' — ')[0]}**: ${detail} ${source}.`;
   }
 
   async askGemini(message) {
@@ -1654,14 +1292,45 @@ In an entry-level backend role, I can bring that same approach to a new endpoint
     return null;
   }
 
-  quickPromptAnswer(question) {
+  quickPromptAnswer(question, intent = this.classifyIntent(question)) {
     const prompts = {
-      'How does StudyLM verify citations?': 'StudyLM asks the model to return sentence IDs. The backend checks those IDs against retrieved passages and looks up the source coordinates so you can see the exact sentence highlighted in the document. The grounding tests also cover invented citation markers and unsupported questions. [Read the grounding tests](https://github.com/Dharmateja249/StudyLM-Citation-Grounded-RAG-Study-Assistant/blob/main/backend/tests/test_grounding.py).',
-      'What happens if Revora receives the same payment twice?': 'Revora checks whether the recovery action already has an execution record. If one worker has reserved it, the second request gets the in-progress status without another gateway call. A replay of a completed attempt reuses its result. The [concurrency test](https://github.com/Dharmateja249/Revora/blob/main/backend/tests/test_execution_idempotency.py#L141-L220) checks this with a mock gateway.',
-      'Where can I see your C++ code?': 'My [C++ practice repository](https://github.com/Dharmateja249/DSA_NEETCODE250) has my data structures and algorithms solutions. Try [Group Anagrams](https://github.com/Dharmateja249/DSA_NEETCODE250/blob/main/Data%20Structures%20%26%20Algorithms/anagram-groups/submission-0.cpp) to see how I use sorted strings as hash keys.',
-      'When are you available to start?': 'I’m open to software engineering and GenAI internships and entry-level roles. I expect to graduate in 2027. My exact start date depends on the role and academic schedule. [Contact me](https://www.linkedin.com/in/golladharmateja/) to discuss your timeline.'
+      'how does studylm verify citations': "Think of each sentence in your PDF as having a seat number. **StudyLM** asks the model to cite those numbers, then checks that each one belongs to a passage it retrieved.\n\nClick a citation and the PDF viewer highlights the original sentence. A valid number tells you the passage exists. You still get to decide whether it backs up the answer. The [grounding tests](https://github.com/Dharmateja249/StudyLM-Citation-Grounded-RAG-Study-Assistant/blob/main/backend/tests/test_grounding.py) cover made-up citations and questions the material can’t answer.",
+      'what happens if revora receives the same payment twice': "If two workers try to recover the same failed payment at once, **only one gets to make the gateway call**. The second gets a status update. One double-click is quite enough.\n\nRevora keeps a record of each recovery attempt. While the first worker is busy, the second sees “in progress”. Once the attempt finishes, a repeat request gets the saved result. I checked this in a [concurrency test](https://github.com/Dharmateja249/Revora/blob/main/backend/tests/test_execution_idempotency.py#L141-L220) with a mock gateway.",
+      'where can i see your c++ code': "Start with [Group Anagrams](https://github.com/Dharmateja249/DSA_NEETCODE250/blob/main/Data%20Structures%20%26%20Algorithms/anagram-groups/submission-0.cpp) in my [C++ repository](https://github.com/Dharmateja249/DSA_NEETCODE250). It’s a good example of how I use a hash map.\n\nSort the letters in “eat”, “tea” and “ate” and you get “aet” every time. I use that as the key and store the original words together. One little sorting trick saves me from comparing every word with every other word.",
+      'when are you available to start': "I’m open to **software engineering and GenAI internships and entry-level roles**. I expect to graduate in 2027.\n\nMy start date depends on the role and my academic schedule. [Send me your timeline](https://www.linkedin.com/in/golladharmateja/) and I can confirm a date that works.",
     };
-    return Object.hasOwn(prompts, question) ? prompts[question] : null;
+    const q = question.trim().toLowerCase().replace(/[?!.,]+$/, '').replaceAll('’', "'").replace(/\s+/g, ' ');
+    if (Object.hasOwn(prompts, q)) return prompts[q];
+    if (/^(?:what(?:'s| is) your (?:start date|availability)|when can you (?:start|join)|when are you available)$/.test(q)) {
+      return prompts['when are you available to start'];
+    }
+    // Keep common interview openers fast. Leave compound questions to the model.
+    if (/^(?:hi|hey|hello|who are you|introduce yourself|tell me about yourself|tell me about your (?:school|background|projects|skills|certifications|strengths|weaknesses)|what(?:'s| is) your name|why (?:should (?:we|i) hire you|hire you)|what makes you different|what are your (?:skills|strengths|weaknesses|projects|career goals)|what(?:'s| is) your (?:tech stack|biggest weakness|greatest strength)|what are you looking for)$/.test(q)) {
+      if (intent.type !== 'KNOWLEDGE_RETRIEVAL') return this.synthesizeConversationalAnswer(intent, question, []);
+    }
+    if (/^why (?:do you (?:prefer|like|enjoy)|did you choose) (?:the )?back.?end(?: development| engineering)?$/.test(q) || q === 'why backend') {
+      return 'I like figuring out what happens between clicking a button and getting a result. Especially when somebody clicks twice.\n\nIn Revora, two workers can try to recover the same failed payment. I use a shared record so one worker claims the action and the other gets its status. I enjoy that kind of problem because a small decision in the database changes what the user experiences.';
+    }
+    if (/^(?:studylm|study lm|(?:how does|tell me about|explain|describe|what is|what's|walk me through|what does) (?:your )?study ?lm(?: work| do| project)?)$/.test(q)) {
+      return this.synthesizeConversationalAnswer({ type: 'PROJECT_STUDYLM' }, question, []);
+    }
+    if (/^(?:what languages do you (?:use|know)|what programming languages do you (?:use|know)|what(?:'s| is) your (?:main|primary|favorite|favourite) (?:programming )?language)$/.test(q)) {
+      return 'I use **C++** most for algorithms, **Python** for AI and backend work, and **JavaScript and TypeScript** for web apps.\n\nFor example, in StudyLM I use Python to find the right passage and TypeScript to show you where it appears in the PDF. C++ is where I go when I want to think carefully about what a solution costs in time and memory.';
+    }
+    if (/^(?:how (?:does|did) (?:your )?revora work|tell me about revora|what is revora|explain revora)$/.test(q)) return this.revoraWorkflowAnswer();
+    if (/^(?:what is|what's|explain|how does) (?:rag|retrieval.augmented generation)(?: work)?$/.test(q)) {
+      return 'RAG stands for **retrieval-augmented generation**. Imagine giving an AI an open-book exam. The app first finds useful passages, and the model reads them to answer your question.\n\nIn StudyLM, I made the sources clickable. You can open the original sentence and check the answer yourself. Even in an open-book exam, it’s possible to misread the book.';
+    }
+    if (/^(?:why (?:genai|generative ai|ai)|why (?:are you interested in|did you choose) (?:genai|generative ai|ai))$/.test(q)) {
+      return 'I like that two people can ask the same question in completely different words and still find the right paragraph. That’s useful when you’re revising a lecture and the one thing you’ve forgotten is the technical term.\n\nWhat keeps me interested is the engineering around the answer. In StudyLM, I get to work on how to find that paragraph and how to let the reader check it.';
+    }
+    if (/^(?:what(?:'s| is) your (?:best|biggest|favorite|favourite|flagship) project|tell me about your biggest project|what (?:project )?are you (?:most )?proud of|which project are you most proud of)$/.test(q)) {
+      return 'I’d pick **StudyLM**. My favorite part is what happens after you get an answer. Click a citation and the PDF opens at the highlighted sentence.\n\nTo make that work, I had to keep track of where each sentence came from, check the references the model returned, and connect them to the right spot on the page. It’s a lot of backend work for one click, which is exactly why I like it.';
+    }
+    if (/^(?:tell me about |describe |what is |what was )?(?:your |the )?(?:ieee (?:paper|publication|research)|research paper|publication)$/.test(q)) {
+      return 'I co-authored a [paper on diabetic retinopathy](https://ieeexplore.ieee.org/document/11118373). We studied how deep learning can identify early signs of the condition in images of the back of the eye.\n\nOne useful question to ask about a screening model is how often it misses a positive case. Overall accuracy alone can hide that detail.';
+    }
+    return null;
   }
 
   async askQuestion(query) {
@@ -1672,19 +1341,38 @@ In an entry-level backend role, I can bring that same approach to a new endpoint
     const previousQuestion = history.findLast(turn => turn.role === 'user')?.text || '';
     const followUp = Boolean(previousQuestion) && /^(?:and|what about|how about|tell me more|(?:can|could|would) you (?:give|share|show|elaborate)|go deeper|give me|share an? example|(?:a |an )?(?:concrete |specific )?example)\b/i.test(cleanQuery);
     const intent = this.classifyIntent(cleanQuery);
-    const quickAnswer = this.quickPromptAnswer(cleanQuery);
+    const quickAnswer = this.quickPromptAnswer(cleanQuery, intent);
+    const previousProject = this.sessionContext.focusedProject;
+    const exampleRequest = /^(?:tell me more|go deeper|give me (?:an? )?example|(?:can|could) you give (?:me )?an example|how does that work|why is that important)[?.!]*$/i;
+    const moreDetail = exampleRequest.test(cleanQuery);
     const specific = quickAnswer || this.schoolWorkAnswer(cleanQuery, previousQuestion, followUp) || this.answerSpecificQuestion(cleanQuery);
     const asksForDepth = /\b(?:compare|trade.?offs?|why|how|explain|relate|apply|design decision|tell me|walk me|describe|what did you learn)\b/i.test(cleanQuery) || followUp;
     const factualIntent = ['CONTACT_RESUME', 'CERTIFICATIONS_AND_CREDENTIALS'].includes(intent.type);
     const knownFact = /\b(?:cgpa|gpa|class xii|class x|mbipc|cloud practitioner|aws badge)\b/i.test(cleanQuery);
     const directFact = !asksForDepth && (factualIntent || knownFact);
-    const blocked = this.isOutOfDomain(cleanQuery) && !specific && !followUp && intent.type === 'KNOWLEDGE_RETRIEVAL';
-    const modelAnswer = !quickAnswer && !blocked && !directFact && (asksForDepth || !specific)
+    const blocked = this.isOutOfDomain(cleanQuery) && !specific && !followUp && !(moreDetail && previousProject) && intent.type === 'KNOWLEDGE_RETRIEVAL';
+    const projectName = previousProject?.title.split(' — ')[0];
+    const useExample = moreDetail && ['StudyLM', 'Revora'].includes(projectName) && !exampleRequest.test(previousQuestion);
+    const needsModel = !useExample && !quickAnswer && !blocked && !directFact && (asksForDepth || !specific);
+    const modelAnswer = needsModel
       ? await this.askGemini(cleanQuery)
       : null;
-    if (specific) this.sessionContext.lastTopic = null;
+    if (specific && !quickAnswer) this.sessionContext.lastTopic = null;
+    if (quickAnswer) {
+      const projects = this.resumeData.projects || [];
+      const mentioned = projects.filter(project => quickAnswer.includes(project.title.split(' — ')[0]));
+      this.sessionContext.focusedProject = mentioned.length === 1 ? mentioned[0] : null;
+    }
 
     let response = modelAnswer || specific;
+    if (moreDetail && previousProject) this.sessionContext.focusedProject = previousProject;
+    if (!response && useExample) {
+      if (projectName === 'StudyLM') {
+        response = 'Imagine you ask, “When is the assignment due?” and the PDF says “Submit by Friday.” A search for the word “due” could miss it. Searching by meaning helps find that sentence.\n\nNow suppose the model says Thursday and cites the Friday sentence. The citation points to a real passage, but the date is still wrong. That’s why I let you open the exact source and check it.';
+      } else if (projectName === 'Revora') {
+        response = 'Say the model suggests retrying a payment right away. The backend checks when the last attempt happened. If the waiting period is still running, the retry stops there.\n\nThat’s one decision I want to be predictable. The same payment history and the same rule should give the same result, however persuasively the AI makes its case.';
+      }
+    }
     if (!response) {
       const chunks = intent.type === 'KNOWLEDGE_RETRIEVAL' ? this.retrieveRelevantContext(cleanQuery) : [];
       if (!followUp && this.isOutOfDomain(cleanQuery) && !chunks.length && intent.type === 'KNOWLEDGE_RETRIEVAL') {
