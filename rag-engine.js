@@ -1320,6 +1320,10 @@ To handle that race, a worker has to claim the attempt before acting. A second r
     const configuredEndpoint = document.querySelector('meta[name="teja-chat-endpoint"]')?.content.trim();
     const isPages = window.location.hostname.endsWith('.github.io');
     const endpoint = isPages ? configuredEndpoint : (/^https?:$/.test(window.location.protocol) ? '/api/chat' : '');
+    // Resolve relative references before the model sees the most recent project.
+    if (target && !this.sessionContext.thread.mentioned(message).length) {
+      message = message.replace(/\b(?:the |that )?(?:previous|earlier|other|first|second) (?:project|app|one)\b|\bthe (?:former|latter)\b/i, () => target.name);
+    }
     if (!endpoint || message.length > 1000) return null;
 
     try {

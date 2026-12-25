@@ -203,3 +203,24 @@ test('Word caps preserve the active project and detailed defaults', async () => 
     else assert(words <= (i < 4 ? 40 : 45));
   });
 });
+
+test('Gemini receives the resolved project while the original prompt stays intact', async () => {
+  await offline([['Tell me about CollabX', /CollabX/], ['Tell me about LibrisAI', /LibrisAI/]]);
+  const q = 'How would you describe the previous project to a nontechnical founder? In 25 words.';
+  const original = global.fetch;
+  const location = window.location;
+  try {
+    window.location = {hostname:'localhost', protocol:'https:'};
+    let sent;
+    global.fetch = async (_, options) => {
+      sent = JSON.parse(options.body);
+      return {ok:true, json:async () => ({answer:'CollabX'})};
+    };
+    await engine.askGemini(q, engine.sessionContext.thread.resolve(q.toLowerCase()));
+    assert.equal(sent.message, q.replace('the previous project', 'CollabX'));
+    assert.match(sent.history.at(-1).text, /LibrisAI/);
+  } finally {
+    global.fetch = original;
+    window.location = location;
+  }
+});
