@@ -591,6 +591,36 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
 
+  const walkthroughs = {
+    1: {
+      heading: 'From an answer to its source',
+      steps: [
+        'Illustrative source passage: “The operating system saves the current process state before loading the next process.”',
+        'Question: What does the OS save during a context switch? Answer: The state of the current process. The model returns a sentence ID, and the backend checks the ID against retrieved text before the viewer highlights the passage.',
+        'Ask how many milliseconds the switch takes and the passage supplies no timing. The assistant should say it has insufficient evidence. A valid sentence ID alone cannot prove the answer is correct.'
+      ],
+      links: [['Citation service', 'backend/app/services/citation_service.py'], ['Grounding tests', 'backend/tests/test_grounding.py']]
+    },
+    4: {
+      heading: 'What if two recovery requests arrive together?',
+      steps: [
+        'For an expired card, the agent might propose a retry. The policy validator blocks that proposal and selects a change of payment method instead.',
+        'For an allowed payment link, the first worker reserves the attempt. A second request for the same action sees the in-progress state and returns it without calling the gateway again.',
+        'The concurrency test simulates an existing reservation and checks that the second request makes zero calls to the mock gateway. The replay test checks that repeating a completed request keeps the call count at one.'
+      ],
+      links: [['Expired-card rule', 'backend/tests/test_policy_validator.py#L81'], ['Concurrent request test', 'backend/tests/test_execution_idempotency.py#L141-L220'], ['Replay test', 'backend/tests/test_execution_idempotency.py#L126-L138']]
+    },
+    2: {
+      heading: 'From a match score to a team conversation',
+      steps: [
+        'Suppose a candidate shares three of your four skills and one of your two interests. Skills contribute 60 × 3/4 = 45 points. Interests contribute 40 × 1/2 = 20 points. The match score is 65/100.',
+        'A match is a recommendation. The team controller checks existing membership and team capacity before adding a member. It also checks membership before returning chat history.',
+        'Socket.io broadcasts messages to a team room. Room access needs its own membership check because the HTTP history check covers only the history request.'
+      ],
+      links: [['Matching code', 'backend/controllers/userController.js'], ['Chat history access', 'backend/controllers/teamController.js#L206'], ['Socket rooms', 'backend/server.js#L51']]
+    }
+  };
+
   const projectSpotlight = document.getElementById('projectSpotlight');
   const spotlightCard = document.getElementById('spotlightCard');
   const spotlightCloseBtn = document.getElementById('spotlightCloseBtn');
@@ -635,6 +665,29 @@ document.addEventListener('DOMContentLoaded', () => {
     spotlightTag.textContent = data.tag;
     spotlightTitle.textContent = data.title;
     spotlightGithub.href = data.github;
+    const panel = document.getElementById('spotlightWalkthrough');
+    const example = walkthroughs[projectId];
+    panel.replaceChildren();
+    panel.hidden = !example;
+    if (example) {
+      const heading = document.createElement('h4');
+      heading.className = 'spotlight-section-heading';
+      heading.textContent = example.heading;
+      panel.append(heading);
+      for (const step of example.steps) {
+        const paragraph = document.createElement('p');
+        paragraph.textContent = step;
+        panel.append(paragraph);
+      }
+      for (const [label, path] of example.links) {
+        const link = document.createElement('a');
+        link.href = `${data.github}/blob/main/${path}`;
+        link.textContent = label;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        panel.append(link);
+      }
+    }
 
 
     // 1. Detailed Summary (Multi-paragraph)
@@ -716,7 +769,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (projectSpotlight) {
       projectSpotlight.classList.remove('active');
       projectSpotlight.setAttribute('aria-hidden', 'true');
-      document.querySelector(`.portfolio-item[data-project-id="${currentSpotlightId}"]`)?.focus();
+      document.querySelector(`.portfolio-item[data-project-id="${currentSpotlightId}"] .click-inspect-cue`)?.focus({ preventScroll: true });
     }
     document.body.style.overflow = '';
   }
@@ -725,16 +778,8 @@ document.addEventListener('DOMContentLoaded', () => {
   projectCards.forEach(card => {
     const id = card.getAttribute('data-project-id');
 
-    card.addEventListener('click', (e) => {
-      e.preventDefault();
-      openSpotlight(id);
-    });
-
-    card.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        openSpotlight(id);
-      }
+    card.addEventListener('click', event => {
+      if (!event.target.closest('a')) openSpotlight(id);
     });
   });
 

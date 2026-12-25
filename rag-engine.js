@@ -1654,6 +1654,16 @@ In an entry-level backend role, I can bring that same approach to a new endpoint
     return null;
   }
 
+  quickPromptAnswer(question) {
+    const prompts = {
+      'How does StudyLM verify citations?': 'StudyLM asks the model to return sentence IDs. The backend checks those IDs against retrieved passages and looks up the source coordinates so you can see the exact sentence highlighted in the document. The grounding tests also cover invented citation markers and unsupported questions. [Read the grounding tests](https://github.com/Dharmateja249/StudyLM-Citation-Grounded-RAG-Study-Assistant/blob/main/backend/tests/test_grounding.py).',
+      'What happens if Revora receives the same payment twice?': 'Revora checks whether the recovery action already has an execution record. If one worker has reserved it, the second request gets the in-progress status without another gateway call. A replay of a completed attempt reuses its result. The [concurrency test](https://github.com/Dharmateja249/Revora/blob/main/backend/tests/test_execution_idempotency.py#L141-L220) checks this with a mock gateway.',
+      'Where can I see your C++ code?': 'My [C++ practice repository](https://github.com/Dharmateja249/DSA_NEETCODE250) has my data structures and algorithms solutions. Try [Group Anagrams](https://github.com/Dharmateja249/DSA_NEETCODE250/blob/main/Data%20Structures%20%26%20Algorithms/anagram-groups/submission-0.cpp) to see how I use sorted strings as hash keys.',
+      'When are you available to start?': 'I’m open to software engineering and GenAI internships and entry-level roles. I expect to graduate in 2027. My exact start date depends on the role and academic schedule. [Contact me](https://www.linkedin.com/in/golladharmateja/) to discuss your timeline.'
+    };
+    return Object.hasOwn(prompts, question) ? prompts[question] : null;
+  }
+
   async askQuestion(query) {
     if (!query || !query.trim()) return '';
 
@@ -1662,13 +1672,14 @@ In an entry-level backend role, I can bring that same approach to a new endpoint
     const previousQuestion = history.findLast(turn => turn.role === 'user')?.text || '';
     const followUp = Boolean(previousQuestion) && /^(?:and|what about|how about|tell me more|(?:can|could|would) you (?:give|share|show|elaborate)|go deeper|give me|share an? example|(?:a |an )?(?:concrete |specific )?example)\b/i.test(cleanQuery);
     const intent = this.classifyIntent(cleanQuery);
-    const specific = this.schoolWorkAnswer(cleanQuery, previousQuestion, followUp) || this.answerSpecificQuestion(cleanQuery);
+    const quickAnswer = this.quickPromptAnswer(cleanQuery);
+    const specific = quickAnswer || this.schoolWorkAnswer(cleanQuery, previousQuestion, followUp) || this.answerSpecificQuestion(cleanQuery);
     const asksForDepth = /\b(?:compare|trade.?offs?|why|how|explain|relate|apply|design decision|tell me|walk me|describe|what did you learn)\b/i.test(cleanQuery) || followUp;
     const factualIntent = ['CONTACT_RESUME', 'CERTIFICATIONS_AND_CREDENTIALS'].includes(intent.type);
     const knownFact = /\b(?:cgpa|gpa|class xii|class x|mbipc|cloud practitioner|aws badge)\b/i.test(cleanQuery);
     const directFact = !asksForDepth && (factualIntent || knownFact);
     const blocked = this.isOutOfDomain(cleanQuery) && !specific && !followUp && intent.type === 'KNOWLEDGE_RETRIEVAL';
-    const modelAnswer = !blocked && !directFact && (asksForDepth || !specific)
+    const modelAnswer = !quickAnswer && !blocked && !directFact && (asksForDepth || !specific)
       ? await this.askGemini(cleanQuery)
       : null;
     if (specific) this.sessionContext.lastTopic = null;

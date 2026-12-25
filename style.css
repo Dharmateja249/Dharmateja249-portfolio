@@ -4236,3 +4236,46 @@ main > section {
 .aws-credential .cert-view-btn {
   text-decoration: none;
 }
+
+/* Keep engineering examples and source links usable at narrow widths. */
+.hero-name { text-transform: none; }
+.hero-focus-badges .badge-available { white-space: normal; text-align: left; line-height: 1.45; }
+.quick-prompts, .chatbot-quick-prompts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  overflow: visible;
+}
+.prompt-chip, .chat-chip {
+  white-space: normal;
+  text-align: left;
+  border-radius: 8px;
+  padding: 8px 10px;
+  line-height: 1.4;
+}
+.portfolio-item .project-summary { display: block; overflow: visible; }
+.card-footer-action { flex-wrap: wrap; gap: 8px; }
+.card-footer-action button, .project-code-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 0;
+  background: transparent;
+  border: 0;
+  font: inherit;
+  font-size: .82rem;
+  font-weight: 600;
+  color: var(--text-main);
+  cursor: pointer;
+}
+.project-code-link, #spotlightWalkthrough a { color: #e9c671; text-decoration: underline; text-underline-offset: 4px; }
+#spotlightWalkthrough p, .practice-notes p { color: var(--text-secondary); line-height: 1.65; margin-bottom: 12px; font-size: .92rem; }
+#spotlightWalkthrough a { display: inline-block; margin: 6px 14px 6px 0; font-size: .88rem; }
+.coding-practice > a { display: inline-block; margin: 4px 10px 5px 0; }
+.practice-notes { margin-top: 10px; }
+.practice-notes summary { color: var(--text-main); cursor: pointer; font-size: .85rem; }
+.practice-notes p { margin-top: 12px; }
+@media (max-width: 420px) {
+  .quick-prompts, .chatbot-quick-prompts { grid-template-columns: 1fr; }
+  .hero-focus-badges .badge-available { width: 100%; border-radius: 12px; }
+}
