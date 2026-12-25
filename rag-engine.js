@@ -2207,7 +2207,10 @@ function recruiterFollowUp(q, history) {
     };
     return {
       reply: 'StudyLM checks that the sentence ID points to text it retrieved. Then I’d read that sentence myself. Can I actually back up every claim with what’s on the page?',
-      accept: a => /sentence|reference|citation/i.test(a) && /I’d (?:read|compare|check|open)|I would (?:read|compare|check|open)|manually|reader|yourself/i.test(a) && !/automatically|validation check catches|guarantees/i.test(a)
+      accept: a => /StudyLM.{0,45}(?:checks?|verifies|validates|matches|resolves).{0,30}(?:sentence|citation|reference) IDs?\b/i.test(a) &&
+        /\bI(?:’d|'d| would)? (?:then )?(?:read|compare|check|open|review)\b/i.test(a) &&
+        /claim|support|back[s]? up|actually says|matches the answer/i.test(a) &&
+        !/validation check catches|guarantees|automatically (?:flags|detects|catches)/i.test(a)
     };
   }
 }

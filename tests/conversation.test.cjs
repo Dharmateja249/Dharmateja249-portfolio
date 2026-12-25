@@ -236,3 +236,14 @@ test('Recruiter follow-ups preserve lost replies and distinguish citation checks
   ]);
   for (const i of [1,2,4,5]) assert(replies[i].split(/\s+/).length <= 30);
 });
+
+test('Citation review accepts conversational first person but rejects automated proof', async t => {
+  const q = 'How would you catch that mistake in StudyLM? In 30 words.';
+  const good = 'StudyLM checks sentence IDs against retrieved text. I read the passage myself to see whether it supports the claim.';
+  const fake = t.mock.method(engine, 'askGemini', async () => good);
+  engine.resetConversation();
+  assert.equal(await engine.askQuestion(q), good);
+  engine.resetConversation();
+  fake.mock.mockImplementation(async () => 'StudyLM checks sentence IDs and automatically catches unsupported claims.');
+  assert.match(await engine.askQuestion(q), /read that sentence myself/);
+});

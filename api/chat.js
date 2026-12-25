@@ -114,7 +114,7 @@ function recruiterVoice(message, history) {
     return 'Propose a new simulated test. Have the mock gateway accept the charge and drop its reply, then retry and assert only one charge. Keep this hypothetical. Skip retry timers and the earlier explanation.'
   }
   if (/catch that mistake|verify citations/i.test(message) && /StudyLM|citation/i.test(message + last)) {
-    return 'StudyLM verifies sentence IDs against retrieved text. Explain in first person how you would then read the passage to check the claim yourself. No automated semantic verification. Save the date example for the next turn.'
+    return 'Use two short sentences. Start with “StudyLM checks sentence IDs against retrieved text.” Then say in first person how you read the passage yourself to see whether it supports the claim. Only the ID check is automated. Skip examples.'
   }
   if (/give me an example/i.test(message) && /StudyLM|citation/i.test(previous) && /sentence|citation|passage/i.test(last)) {
     return 'Show the mismatch directly. A real line says registration closes Friday, the model says the exam is Friday. End with the exact words “I’d flag that myself.” Only describe human review. Never credit validation, the system or software with noticing this error. Skip the previous explanation.'
