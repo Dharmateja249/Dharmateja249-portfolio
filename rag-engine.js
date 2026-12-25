@@ -773,7 +773,9 @@ class PortfolioRAGEngine {
 
 For example, when a study assistant gives me a convincing answer, I want to know, “Which sentence in my notes says that?” That’s why I built **StudyLM** to highlight the passage behind a citation. With **Revora**, I wanted to know who gets the final say when an AI suggests retrying a payment. I gave that job to the backend.
 
-I’m looking for software engineering and GenAI internships and entry-level roles.`;
+I’m looking for software engineering and GenAI internships and entry-level roles.
+
+C++ is where I practice algorithms. When I’m building an app, I usually reach for Python or JavaScript. A problem I particularly enjoyed was making sure a student could upload a textbook, close the tab, and come back without losing the processing job. Working on that taught me how a database and a background worker can cooperate when a request takes longer than anyone wants to stare at a spinner.`;
       }
 
       // -----------------------------------------------------------------------
@@ -815,7 +817,11 @@ Living away from home taught me to plan my day and look out for the people aroun
 
 It searches your notes and lectures using both keywords and meaning. That helps when you remember the idea but forgot the exact wording. The model then answers using the passages it found.
 
-For PDFs, you can click a citation and see the sentence highlighted on the page. That saves you from hunting through an entire chapter to check one claim.`;
+For PDFs, you can click a citation and see the sentence highlighted on the page. That saves you from hunting through an entire chapter to check one claim.
+
+Imagine the lecture notes say “Submit by Friday” and you ask, “When’s the deadline?” A keyword search is useful for a course number like CS101, but it might miss that sentence. A second search looks for similar meanings. StudyLM ranks the combined matches and gives the model the passages most likely to help.
+
+I also wanted to make it easy to catch mistakes. The backend checks that each reference points to a sentence it found. A model can still quote the right line and give you the wrong day, so I keep the original text one click away. That distinction shaped how I test the app: I check for invented references and for questions the uploaded material can’t answer.`;
       }
 
       // -----------------------------------------------------------------------
@@ -827,7 +833,9 @@ For PDFs, you can click a citation and see the sentence highlighted on the page.
 
 In **Revora**, I designed the recovery flow so two requests for the same attempt can’t both start the action. One worker reserves it. The other gets a status update. I tested that with a mock payment gateway.
 
-That’s what I’d bring to a backend team: I like building the feature, then figuring out what happens when someone clicks twice, loses their connection, or tries again.`;
+That’s what I’d bring to a backend team: I like building the feature, then figuring out what happens when someone clicks twice, loses their connection, or tries again.
+
+The useful part of that test is deciding what to count. If I only checked that both requests got a response, the test could pass even if the payment service received two calls. I count the calls to the simulated service as well. It’s a small change to the test, but it checks the exact thing the person clicking the button cares about.`;
       }
 
       // -----------------------------------------------------------------------
@@ -839,7 +847,11 @@ That’s what I’d bring to a backend team: I like building the feature, then f
 
 For backend work, I use **Python with FastAPI** and **JavaScript with Node.js and Express**. In StudyLM, PostgreSQL keeps track of document processing jobs, while Qdrant helps find passages with a similar meaning to the question.
 
-On the frontend, I use React and Next.js. That’s where the retrieval work becomes visible to the reader as a highlighted sentence in a PDF.`;
+On the frontend, I use React and Next.js. That’s where the retrieval work becomes visible to the reader as a highlighted sentence in a PDF.
+
+Here’s how those pieces fit together. Suppose you ask about a definition in a textbook. An exact search can find the name, and a search by meaning can find a paragraph that explains it in different words. The backend combines the results and checks which sentences the answer cites. The browser then draws the highlight on the page.
+
+That last step is a useful test of the whole design. If I lose the page location while processing the document, even an excellent answer leaves the reader hunting for the source.`;
       }
 
       // -----------------------------------------------------------------------
@@ -859,7 +871,11 @@ For example, if I’m learning about search, I’ll try a question that uses com
         this.sessionContext.lastTopic = 'education';
         return `I’m studying **Computer Science and Engineering at BVRIT**, and I expect to graduate in 2027. My CGPA is **8.69/10**.
 
-The subjects I use most in my projects are databases, operating systems and computer networks. A database transaction gets a lot more interesting when two workers try to claim the same job at once. That’s the kind of problem I explored in Revora.`;
+The subjects I use most in my projects are databases, operating systems and computer networks. A database transaction gets a lot more interesting when two workers try to claim the same job at once. That’s the kind of problem I explored in Revora.
+
+For example, imagine two classmates checking a shared spreadsheet to see if a lab slot is free. Both could read “available” before either writes a name. A database lets me combine the check and the booking into one operation that only one person can complete.
+
+Seeing the same problem in a payment retry helped me understand why a transaction matters. I also use C++ to practice data structures and algorithms, particularly when I want to compare how much work a solution does as the input grows.`;
       }
 
       // -----------------------------------------------------------------------
@@ -889,7 +905,11 @@ I’ve also completed the AI and DevOps engineer programme and NPTEL courses in 
         this.sessionContext.lastTopic = 'weaknesses';
         return `I can overengineer a first version. Give me a small API to build and I’ll be tempted to start designing its future infrastructure before the first request works.
 
-I’ve been working on that by setting a short deadline for a working prototype. First I want one request to go through, one useful result to come back, and a test for the most obvious failure. Then I can point to a specific problem before I add another tool.`;
+I’ve been working on that by setting a short deadline for a working prototype. First I want one request to go through, one useful result to come back, and a test for the most obvious failure. Then I can point to a specific problem before I add another tool.
+
+For example, if I were starting a document search feature today, I’d begin with one small PDF, a question I know the answer to and another that the PDF can’t answer. I’d check whether I could find the relevant passage and show it to the reader. Only then would I work on processing a whole library in the background.
+
+That gives me a concrete reason to add complexity. I can point to the part that’s too slow or unreliable and explain what the extra code buys us.`;
       }
 
       // -----------------------------------------------------------------------
@@ -934,7 +954,11 @@ I’d love to work on a backend team where I can build APIs, write tests, and le
 
 **Revora** explores what an AI agent should be allowed to do after a payment fails. The model suggests a recovery step, and the backend checks whether it’s allowed.
 
-For full-stack work, **CollabX** helps hackathon participants find teammates and chat. You can [browse the code](https://github.com/Dharmateja249) for all three.`;
+For full-stack work, **CollabX** helps hackathon participants find teammates and chat. You can [browse the code](https://github.com/Dharmateja249) for all three.
+
+The engineering decisions I’d show you are a little different in each project. In StudyLM, a citation has to survive the journey from the original PDF through search and back to the right spot on the screen. In Revora, a repeat request has to find the result of an earlier attempt before it can trigger another action. I used a simulated gateway to check that behavior.
+
+In CollabX, I combined skills and interests to suggest teammates. A strong technical match is a useful starting point, but the team still needs a shared idea worth spending a weekend on. That’s why I included interests in the score and gave teammates a place to talk.`;
       }
 
       // -----------------------------------------------------------------------
@@ -1049,7 +1073,11 @@ That question led me to keep a record of recovery attempts in Revora. If the sam
         this.sessionContext.lastTopic = 'tough_bugs';
         return `One tricky problem in **StudyLM** was handling large PDFs. A reader can upload a textbook in seconds, but extracting the text and preparing it for search takes longer. Keeping the request open for all that work makes a temporary failure painful.
 
-I moved processing into a background queue backed by PostgreSQL. A worker picks up the job and retries after a delay if something goes wrong. The job survives a worker restart, so the student doesn’t have to upload the same textbook all over again.`;
+I moved processing into a background queue backed by PostgreSQL. A worker picks up the job and retries after a delay if something goes wrong. The job survives a worker restart, so the student doesn’t have to upload the same textbook all over again.
+
+There’s a second problem once you add retries. Imagine the worker has finished preparing the pages and crashes before saving its final status. A new worker may see an unfinished job even though some of the work is already there.
+
+I’d test that by interrupting processing at different stages and checking the document after each retry. Can I still search it? Did the same paragraph show up twice? Can I open the right sentence from a citation? Those are the things a student notices, even if the database cheerfully says “completed”.`;
       }
 
       // -----------------------------------------------------------------------
@@ -1061,7 +1089,11 @@ I moved processing into a background queue backed by PostgreSQL. A worker picks 
 
 I moved the final decision into backend code. Now the model proposes an action, and the backend checks the waiting period and how many retries are left before anything can proceed.
 
-The lesson I took away was simple. If a rule has to hold every time, I want a test for it and a clear place in the code where it’s enforced.`;
+The lesson I took away was simple. If a rule has to hold every time, I want a test for it and a clear place in the code where it’s enforced.
+
+The question I’d ask in a code review now is, “What’s the worst valid-looking suggestion this model could make?” One example would be a polite, well-written reminder sent much too soon after the last one. Reviewing the wording alone would miss the issue completely.
+
+I’d put that exact situation into a test and check that the waiting rule stops the message before it reaches the payment service. That gives the next person editing the prompt a way to check that the rule still holds.`;
       }
 
       // -----------------------------------------------------------------------
@@ -1071,7 +1103,11 @@ The lesson I took away was simple. If a rule has to hold every time, I want a te
         this.sessionContext.lastTopic = 'teamwork';
         return `When teammates disagree, I try to turn the debate into something we can check together. It’s easier to agree on what a chat app should do after a dropped connection than on everyone’s favorite library.
 
-Take **CollabX**, my hackathon team-building project. For its chat, I’d want the team to check two things: can a teammate reconnect, and can someone outside the team join the conversation? Those questions give us a practical way to compare approaches.`;
+Take **CollabX**, my hackathon team-building project. For its chat, I’d want the team to check two things: can a teammate reconnect, and can someone outside the team join the conversation? Those questions give us a practical way to compare approaches.
+
+Suppose one person wants to build a new chat feature for the demo and another wants to spend the afternoon fixing reconnections. I’d ask both to walk through what a judge would actually see if the network dropped. Then I’d suggest trying the existing build on two devices and switching one offline for a minute.
+
+If messages disappear, I’d prioritize recovery. If the conversation survives and we have time left, we can revisit the feature. I find it much easier to change my mind when we’re both looking at the same screen.`;
       }
 
       // -----------------------------------------------------------------------
@@ -1081,7 +1117,11 @@ Take **CollabX**, my hackathon team-building project. For its chat, I’d want t
         this.sessionContext.lastTopic = 'pressure';
         return `When a deadline gets tight, I start by asking what absolutely has to work by demo time. Then I split that into smaller tasks, agree on who owns each one, and leave time to test the main flow.
 
-Seven years at Sainik School taught me that a schedule is much more useful before you’re running late. If I’m stuck, I try to flag it while the team still has time to adjust.`;
+Seven years at Sainik School taught me that a schedule is much more useful before you’re running late. If I’m stuck, I try to flag it while the team still has time to adjust.
+
+If I had to demo StudyLM tomorrow, I’d protect one complete path first. A student should be able to upload a PDF, ask a question and click through to the right sentence. I’d test that with one known document and one question the document can’t answer.
+
+If we were running behind, I’d postpone work on another input format before cutting the citation check. A PDF-only demo can still show a student why the app is useful. A confident answer with a broken reference takes away the main reason to use it.`;
       }
 
       // -----------------------------------------------------------------------
@@ -1101,7 +1141,11 @@ That’s a small detail in a function signature, but it matters when the functio
         this.sessionContext.lastTopic = 'career_goals';
         return `I’m targeting **backend software engineering and GenAI roles**. I graduate in 2027, and I’m open to internships and entry-level work.
 
-Over the next few years I’d like to own a service from the first API design through deployment and maintenance. I’m especially interested in learning how teams measure whether an AI feature actually helps users, and how they catch regressions when the model changes.`;
+Over the next few years I’d like to own a service from the first API design through deployment and maintenance. I’m especially interested in learning how teams measure whether an AI feature actually helps users, and how they catch regressions when the model changes.
+
+One skill I want to develop is deciding when a change is worth shipping. Take search in StudyLM. Adding a second search method might help a student who remembers the concept but forgot the exact phrase. It can also make every query more expensive.
+
+I’d want to compare both versions on questions with known answers, check how quickly the correct passage appears and look at the questions each version misses. Learning how an experienced team weighs those results against response time and cost is a big reason I’m interested in this work.`;
       }
 
       // -----------------------------------------------------------------------
@@ -1181,7 +1225,11 @@ I also enjoy reading engineering incident reports. The most interesting part is 
 
 First, Revora looks up the payment history and similar cases. The model suggests a next step, such as trying again or sending a reminder. The backend checks how many retries are left and whether enough time has passed. Only an approved action can reach the payment gateway, and repeat requests share the same execution record.
 
-I tested this with a mock gateway. I don’t have a live payment deployment to report. [See the code](https://github.com/Dharmateja249/Revora).`;
+I tested this with a mock gateway. I don’t have a live payment deployment to report. [See the code](https://github.com/Dharmateja249/Revora).
+
+Imagine the gateway is slow and the user presses “Retry” twice. Both requests can look legitimate. If each one simply checks for a previous attempt and then starts work, both could pass the check before either saves its result.
+
+To handle that race, a worker has to claim the attempt before acting. A second request sees the existing status. Once the work is finished, a repeat request can reuse the result. The important test is how many times the simulated gateway was called, because two perfectly polite “success” messages can hide a duplicate action.`;
   }
 
   answerSpecificQuestion(query) {
@@ -1253,6 +1301,14 @@ I tested this with a mock gateway. I don’t have a live payment deployment to r
       return requested.test(project.metrics || '') ? `**${project.title}**: ${project.metrics}. ${source}.` : `I don't have that metric documented for **${project.title}**. ${source}.`;
     }
 
+    // Preserve the walkthrough offline when a visitor asks for an overview.
+    const overview = /^(?:can you |could you )?(?:tell me about|describe|walk me through|explain|how does|what is|give me an overview of) (?:your )?(?:study ?lm|revora)(?: project| work)?[.?!]*$/;
+    if (overview.test(q)) {
+      return names(project) === 'revora'
+        ? this.revoraWorkflowAnswer()
+        : this.synthesizeConversationalAnswer({ type: 'PROJECT_STUDYLM' }, query, []);
+    }
+
     const terms = this.searchTerms(q.replace(names(project), ''));
     const highlights = (project.highlights || []).map(text => ({ text, score: this.searchTerms(text).filter(token => terms.includes(token)).length }));
     const relevant = highlights.sort((a, b) => b.score - a.score)[0];
@@ -1271,7 +1327,7 @@ I tested this with a mock gateway. I don’t have a live payment deployment to r
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message, history: this.sessionContext.dialogueHistory.slice(-4) }),
-        signal: AbortSignal.timeout(14500)
+        signal: AbortSignal.timeout(22000)
       });
       if (!response.ok) return null;
       const result = await response.json();
@@ -1295,13 +1351,28 @@ I tested this with a mock gateway. I don’t have a live payment deployment to r
 
   quickPromptAnswer(question, intent = this.classifyIntent(question)) {
     const prompts = {
-      'how does studylm verify citations': "Think of each sentence in your PDF as having a seat number. **StudyLM** asks the model to cite those numbers, then checks that each one belongs to a passage it retrieved.\n\nClick a citation and the PDF viewer highlights the original sentence. A valid number tells you the passage exists. You still get to decide whether it backs up the answer. The [grounding tests](https://github.com/Dharmateja249/StudyLM-Citation-Grounded-RAG-Study-Assistant/blob/main/backend/tests/test_grounding.py) cover made-up citations and questions the material can’t answer.",
-      'what happens if revora receives the same payment twice': "If two workers try to recover the same failed payment at once, **only one gets to make the gateway call**. The second gets a status update. One double-click is quite enough.\n\nRevora keeps a record of each recovery attempt. While the first worker is busy, the second sees “in progress”. Once the attempt finishes, a repeat request gets the saved result. I checked this in a [concurrency test](https://github.com/Dharmateja249/Revora/blob/main/backend/tests/test_execution_idempotency.py#L141-L220) with a mock gateway.",
-      'where can i see your c++ code': "Start with [Group Anagrams](https://github.com/Dharmateja249/DSA_NEETCODE250/blob/main/Data%20Structures%20%26%20Algorithms/anagram-groups/submission-0.cpp) in my [C++ repository](https://github.com/Dharmateja249/DSA_NEETCODE250). It’s a good example of how I use a hash map.\n\nSort the letters in “eat”, “tea” and “ate” and you get “aet” every time. I use that as the key and store the original words together. One little sorting trick saves me from comparing every word with every other word.",
+      'how does studylm verify citations': "Think of each sentence in your PDF as having a seat number. **StudyLM** asks the model to cite those numbers, then checks that each one belongs to a passage it retrieved.\n\nClick a citation and the PDF viewer highlights the original sentence. A valid number tells you the passage exists. You still get to decide whether it backs up the answer. The [grounding tests](https://github.com/Dharmateja249/StudyLM-Citation-Grounded-RAG-Study-Assistant/blob/main/backend/tests/test_grounding.py) cover made-up citations and questions the material can’t answer.\n\nFor example, imagine a lecturer changes a deadline from Monday to Wednesday. The old and new dates might both appear in the notes. A model can cite a perfectly real sentence from the earlier announcement and still send you to class two days early.\n\nThat’s why I separate two checks. The software can verify that the reference belongs to the material it found. The reader can inspect the highlighted passage and see whether the answer took the correction into account. To evaluate answer quality, I’d also put questions like this into a set with known answers and check the dates separately from the citations.",
+      'what happens if revora receives the same payment twice': "If two workers try to recover the same failed payment at once, **only one gets to make the gateway call**. The second gets a status update. One double-click is quite enough.\n\nRevora keeps a record of each recovery attempt. While the first worker is busy, the second sees “in progress”. Once the attempt finishes, a repeat request gets the saved result. I checked this in a [concurrency test](https://github.com/Dharmateja249/Revora/blob/main/backend/tests/test_execution_idempotency.py#L141-L220) with a mock gateway.\n\nThe tricky part is the tiny gap between checking for a record and creating it. If two workers both check before either writes, both could think they have permission. Claiming the attempt has to be one operation that only one worker can win. Engineers call the ability to repeat the same request safely **idempotency**.\n\nThere’s also a separate decision before execution. Revora looks up the payment context, the AI suggests a recovery action, and the backend checks whether the waiting period and retry limits allow it. Even the first worker can only act after those checks pass.",
+      'where can i see your c++ code': "Start with [Group Anagrams](https://github.com/Dharmateja249/DSA_NEETCODE250/blob/main/Data%20Structures%20%26%20Algorithms/anagram-groups/submission-0.cpp) in my [C++ repository](https://github.com/Dharmateja249/DSA_NEETCODE250). It’s a good example of how I use a hash map.\n\nSort the letters in “eat”, “tea” and “ate” and you get “aet” every time. I use that as the key and store the original words together. One little sorting trick saves me from comparing every word with every other word.\n\nThere’s a cost to that shortcut. For n words of at most k letters, sorting each word takes up to O(n × k log k) time overall, assuming the map handles lookups efficiently. The groups store the original words, so the output still preserves duplicates.\n\nI’d test it with two empty strings, a repeated word and an unrelated word. The empty strings belong together, both copies of the repeated word should survive, and the unrelated word gets a group of its own. Those small cases tell you a lot about the solution before you throw a dictionary at it.",
       'when are you available to start': "I’m open to **software engineering and GenAI internships and entry-level roles**. I expect to graduate in 2027.\n\nMy start date depends on the role and my academic schedule. [Send me your timeline](https://www.linkedin.com/in/golladharmateja/) and I can confirm a date that works.",
     };
     const q = question.trim().toLowerCase().replace(/[?!.,]+$/, '').replaceAll('’', "'").replace(/\s+/g, ' ');
     if (Object.hasOwn(prompts, q)) return prompts[q];
+    if (/^(?:tell me about your work experience|what experience do you have as a developer|what is your background in software engineering)$/.test(q)) {
+      return 'My experience so far comes from projects and research. I haven’t listed a past employer or a completed internship.\n\n' + this.synthesizeConversationalAnswer({ type: 'ALL_PROJECTS_OVERVIEW' }, question, []);
+    }
+    if (/^(?:can you |could you )?(?:elaborate on|tell me more about|give me a detailed explanation of|give me a detailed overview of) (?:your )?(?:study ?lm|revora|rag)$/.test(q)) {
+      return this.quickPromptAnswer('Explain ' + q.split(' ').at(-1).replace(/^lm$/, 'StudyLM'));
+    }
+    if (/^(?:tell me more about your experience|walk me through your experience|what experience do you have|describe your experience)$/.test(q)) {
+      return this.synthesizeConversationalAnswer({ type: 'ALL_PROJECTS_OVERVIEW' }, question, []);
+    }
+    if (/^(?:what was the (?:toughest|hardest|most challenging) bug you faced|what was your biggest technical challenge)$/.test(q)) {
+      return this.synthesizeConversationalAnswer({ type: 'TOUGH_BUG_CHALLENGES' }, question, []);
+    }
+    if (/^(?:tell me about your (?:favorite|favourite|best|flagship) project|which project would you (?:pick|choose))$/.test(q)) {
+      return this.quickPromptAnswer('What is your favorite project?');
+    }
     const recruiter = this.recruiterAnswer(q);
     if (recruiter) return recruiter;
     if (/^(?:what(?:'s| is) your (?:start date|availability)|when can you (?:start|join)|when are you available)$/.test(q)) {
@@ -1312,7 +1383,7 @@ I tested this with a mock gateway. I don’t have a live payment deployment to r
       if (intent.type !== 'KNOWLEDGE_RETRIEVAL') return this.synthesizeConversationalAnswer(intent, question, []);
     }
     if (/^why (?:do you (?:prefer|like|enjoy)|did you choose) (?:the )?back.?end(?: development| engineering)?$/.test(q) || q === 'why backend') {
-      return 'I like figuring out what happens between clicking a button and getting a result. Especially when somebody clicks twice.\n\nIn Revora, two workers can try to recover the same failed payment. I use a shared record so one worker claims the action and the other gets its status. I enjoy that kind of problem because a small decision in the database changes what the user experiences.';
+      return 'I like figuring out what happens between clicking a button and getting a result. Especially when somebody clicks twice.\n\nIn Revora, two workers can try to recover the same failed payment. I use a shared record so one worker claims the action and the other gets its status. I enjoy that kind of problem because a small decision in the database changes what the user experiences.\n\nThink about a timeout. A browser might give up waiting even though the server has already made the call. If I start over every time I see a timeout, I could repeat an action the first request already completed.\n\nI’d rather record the attempt before making the call and look it up on a retry. That comes with a cost. I have to decide how long to keep the record and what to do if the payment service never confirms the outcome. Those questions keep me interested long after the button works.';
     }
     if (/^(?:studylm|study lm|(?:how does|tell me about|explain|describe|what is|what's|walk me through|what does) (?:your )?study ?lm(?: work| do| project)?)$/.test(q)) {
       return this.synthesizeConversationalAnswer({ type: 'PROJECT_STUDYLM' }, question, []);
@@ -1322,13 +1393,14 @@ I tested this with a mock gateway. I don’t have a live payment deployment to r
     }
     if (/^(?:how (?:does|did) (?:your )?revora work|tell me about revora|what is revora|explain revora)$/.test(q)) return this.revoraWorkflowAnswer();
     if (/^(?:what is|what's|explain|how does) (?:rag|retrieval.augmented generation)(?: work)?$/.test(q)) {
-      return 'RAG stands for **retrieval-augmented generation**. Imagine giving an AI an open-book exam. The app first finds useful passages, and the model reads them to answer your question.\n\nIn StudyLM, I made the sources clickable. You can open the original sentence and check the answer yourself. Even in an open-book exam, it’s possible to misread the book.';
+      return 'RAG stands for **retrieval-augmented generation**. Imagine giving an AI an open-book exam. The app first finds useful passages, and the model reads them to answer your question.\n\nIn StudyLM, I made the sources clickable. You can open the original sentence and check the answer yourself. Even in an open-book exam, it’s possible to misread the book.\n\nSuppose you ask when a lab report is due. The search step finds the course schedule and a later announcement moving the deadline. The model has to read both, work out which date applies and point you to the announcement. If the search only found the old schedule, the model could produce a beautifully written answer that’s a week out of date.\n\nThat’s why I look at the search and the answer separately. First I check whether the right material was available. Then I check whether the answer actually used it correctly.';
     }
+    if (q === 'why do you want to work in genai') return this.quickPromptAnswer('Why GenAI?');
     if (/^(?:why (?:genai|generative ai|ai)|why (?:are you interested in|did you choose) (?:genai|generative ai|ai))$/.test(q)) {
-      return 'I like that two people can ask the same question in completely different words and still find the right paragraph. That’s useful when you’re revising a lecture and the one thing you’ve forgotten is the technical term.\n\nWhat keeps me interested is the engineering around the answer. In StudyLM, I get to work on how to find that paragraph and how to let the reader check it.';
+      return 'I like that two people can ask the same question in completely different words and still find the right paragraph. That’s useful when you’re revising a lecture and the one thing you’ve forgotten is the technical term.\n\nWhat keeps me interested is the engineering around the answer. In StudyLM, I get to work on how to find that paragraph and how to let the reader check it.\n\nThere’s a particularly interesting case where the notes contain the right answer, the search finds it, and the model still misunderstands it. A lecture might describe two approaches and say the second one works only for small inputs. If the assistant drops that last condition, the advice changes completely.\n\nI’d want to catch that by checking the actual claims against the source, especially the exceptions. That’s where my interest in backend work and GenAI comes together. I enjoy tracing a bad answer back to the step that caused it and figuring out which part of the system I’d change first.';
     }
     if (/^(?:what(?:'s| is) your (?:best|biggest|favorite|favourite|flagship) project|tell me about your biggest project|what (?:project )?are you (?:most )?proud of|which project are you most proud of)$/.test(q)) {
-      return 'I’d pick **StudyLM**. My favorite part is what happens after you get an answer. Click a citation and the PDF opens at the highlighted sentence.\n\nTo make that work, I had to keep track of where each sentence came from, check the references the model returned, and connect them to the right spot on the page. It’s a lot of backend work for one click, which is exactly why I like it.';
+      return 'I’d pick **StudyLM**. My favorite part is what happens after you get an answer. Click a citation and the PDF opens at the highlighted sentence.\n\nTo make that work, I had to keep track of where each sentence came from, check the references the model returned, and connect them to the right spot on the page. It’s a lot of backend work for one click, which is exactly why I like it.\n\nImagine a student using a lecture transcript and two different editions of a book. Both editions have a page 42. Just saving “page 42” would make for a very optimistic citation system. The answer needs enough information to distinguish the source, the page and the sentence within it.\n\nThe design choice I care about most is how much checking the software can do automatically. It can catch a reference to a sentence that was never retrieved. It can still miss an answer that quotes a real sentence and gets the conclusion wrong. Giving the reader that final click makes the limitation visible.';
     }
     if (/^(?:tell me about |describe |what is |what was )?(?:your |the )?(?:ieee (?:paper|publication|research)|research paper|publication)$/.test(q)) {
       return 'I co-authored a [paper on diabetic retinopathy](https://ieeexplore.ieee.org/document/11118373). We studied how deep learning can identify early signs of the condition in images of the back of the eye.\n\nOne useful question to ask about a screening model is how often it misses a positive case. Overall accuracy alone can hide that detail.';
@@ -1347,17 +1419,17 @@ I tested this with a mock gateway. I don’t have a live payment deployment to r
       return name !== 'studylm' && name !== 'revora' && q.includes(name);
     });
     if (study && !payment && !otherProject && /\b(?:hybrid search|keyword and vector|bm25)\b/.test(q) && !/\b(?:metrics?|latency|measured|benchmarks?|stack|repo|github)\b/.test(q) && /\b(?:why|trade.offs?|compare|advantages?|disadvantages?)\b/.test(q)) {
-      return 'I use keyword search for exact terms like a course code and vector search for paraphrases. If your notes say “late submission penalty” and you ask about a “late fee”, the second search can find the connection.\n\nThe trade-off is that **StudyLM** has to run two searches and rank their combined results. That adds work to each question. I’d compare both approaches on the same questions and measure how often the right passage lands in the first five results, along with response time. I haven’t published that comparison.';
+      return 'I use keyword search for exact terms like a course code and vector search for paraphrases. If your notes say “late submission penalty” and you ask about a “late fee”, the second search can find the connection.\n\nThe trade-off is that **StudyLM** has to run two searches and rank their combined results. That adds work to each question. I’d compare both approaches on the same questions and measure how often the right passage lands in the first five results, along with response time. I haven’t published that comparison.\n\nOne experiment I’d run is to divide the questions into exact identifiers, paraphrases and mixed questions. I’d use the same source documents and answer key for each search method. That would tell me whether I’m gaining anything on paraphrases at the expense of exact matches.\n\nThen I’d inspect the cases where the right passage was retrieved but got pushed out of the final results. That’s a ranking problem. Swapping the embedding model might add a lot of cost without fixing it.';
     }
     if (otherProject || technical || (study && payment) || /\b(?:compare|versus|trade.offs?|write code|show me the code)\b/.test(q)) return null;
     // Explicit project names take precedence over the previous turn.
     const currentStudy = study || (!payment && project === 'StudyLM');
     const currentPayment = payment || (!study && project === 'Revora');
     if (/\bhybrid search\b/.test(q) && plain && !payment && !/\b(?:compare|metrics?|performance|accuracy|speed|code|costs?)\b/.test(q)) {
-      return 'Hybrid search lets me look for the exact words you typed and for passages that mean the same thing.\n\nIn **StudyLM**, imagine asking about a “late fee” when the document calls it a “penalty for missing the deadline”. Searching by meaning can find that connection. If you remember a precise course code like CS101, matching the letters and numbers helps. Combining the two gives me another chance to find the right page. I can still miss it.';
+      return 'Hybrid search lets me look for the exact words you typed and for passages that mean the same thing.\n\nIn **StudyLM**, imagine asking about a “late fee” when the document calls it a “penalty for missing the deadline”. Searching by meaning can find that connection. If you remember a precise course code like CS101, matching the letters and numbers helps. Combining the two gives me another chance to find the right page. I can still miss it.\n\nFor example, suppose the handbook has a university-wide late policy and an exception for the course you’re taking. The course code helps narrow it down. Searching for the idea of a penalty helps find the relevant rule inside that course. The app then has to decide which passage to put first.\n\nI’d check the result by opening the highlighted section and reading the exception. If it belongs to last year’s handbook, a very good match could still lead to the wrong advice.';
     }
     if (/^(?:how (?:would|do) you (?:handle|resolve) (?:a )?(?:disagreement|conflict) (?:about|over) (?:which|what) database to use|how would you settle a database disagreement)$/.test(q)) {
-      return 'I’d ask what each person is worried about. One teammate might care about finding results quickly, while another wants to avoid losing work if a server restarts. Those are two different questions.\n\nFor **StudyLM**, I’d suggest a small test with the same textbook in both setups. We could restart a worker during an upload, then time a few searches. I’d agree with the team on what counts as a good result before we see the numbers.';
+      return 'I’d ask what each person is worried about. One teammate might care about finding results quickly, while another wants to avoid losing work if a server restarts. Those are two different questions.\n\nFor **StudyLM**, I’d suggest a small test with the same textbook in both setups. We could restart a worker during an upload, then time a few searches. I’d agree with the team on what counts as a good result before we see the numbers.\n\nI’d write down the options, what we tried and the reason we chose one. I’d also record what would make us reconsider. A solution that works for a class of thirty might deserve another look if we later needed to serve a whole university.\n\nI find that last step helps the teammate whose suggestion we didn’t choose. Their concern stays visible, and the team knows when to revisit it without starting the same debate from scratch.';
     }
     const testing = /^(?:how (?:do|did|would) you (?:know (?:that )?(?:it|this|that) works?|(?:test|check) (?:it|that|this|studylm|revora))|how was (?:it|that) tested|what about (?:the )?tests?|how many tests (?:does it have|did you write))$/.test(q);
     if (testing && currentStudy) {
@@ -1397,24 +1469,25 @@ I tested this with a mock gateway. I don’t have a live payment deployment to r
     }
     if (/^(?:what makes you (?:a )?(?:good |strong |great )?fit|why (?:should (?:we|i) hire you|are you (?:a )?(?:good |strong )?fit)|what (?:can|would) you bring|why you)\b/.test(q) && !/\b(?:and|but|given|specifically|instead|despite)\b/.test(q)) {
       if (/\b(?:gen ?ai|generative ai|applied ai|ai engineer|llm)\b/.test(q)) {
-        return 'I build tools that make it easy to catch a confident wrong answer. In **StudyLM**, I made it easy to open the sentence behind an answer and read it for yourself.\n\nThat’s the kind of work I’d bring to a GenAI team. I’d work on finding useful passages and helping the app say “I couldn’t find that” when the source doesn’t answer the question.';
+        return 'I build tools that make it easy to catch a confident wrong answer. In **StudyLM**, I made it easy to open the sentence behind an answer and read it for yourself.\n\nThat’s the kind of work I’d bring to a GenAI team. I’d work on finding useful passages and helping the app say “I couldn’t find that” when the source doesn’t answer the question.\n\nFor example, I’d take one question whose answer is in a lecture, rephrase it without using the lecturer’s exact words, then ask a similar question the lecture never covered. I’d check which passages came back for each, whether the answer actually followed from them, and whether a reader could open the right source.\n\nThat helps me decide what to fix. If the right paragraph never reached the model, I’d start with search. If the paragraph was there and the answer still got the date wrong, I’d examine how the model used it. Those failures can look identical to a user.';
       }
       if (/\b(?:sde|swe|software (?:developer|engineer|engineering|development)|backend|back-end)\b/.test(q)) {
-        return 'I’m good at working out how a feature should recover when something breaks. Imagine uploading a 400-page textbook to **StudyLM** and having the server restart while it processes the file. Nobody wants to upload that book twice.\n\nI save the processing job in a database so a worker can pick it up again after a restart. That’s the kind of backend work I enjoy, and I’d like to learn how a team handles those failures at a larger scale.';
+        return 'I’m good at working out how a feature should recover when something breaks. Imagine uploading a 400-page textbook to **StudyLM** and having the server restart while it processes the file. Nobody wants to upload that book twice.\n\nI save the processing job in a database so a worker can pick it up again after a restart. That’s the kind of backend work I enjoy, and I’d like to learn how a team handles those failures at a larger scale.\n\nThe important decision is when to tell the reader that the upload was accepted. I want the job safely recorded before the browser moves on. Processing can run separately, and a temporary failure can trigger another attempt after a delay.\n\nI’d test that by stopping a worker while it’s processing a document, bringing it back and checking the saved job. I’d also try a damaged file. Retrying a temporary outage makes sense. Asking the same broken PDF to behave itself for the tenth time probably won’t help.';
       }
     }
+    if (q === 'why do you want to work here') return this.recruiterAnswer('why do you want to join our company');
     if (/^why (?:do you want to (?:join|work (?:at|for|with))|are you interested in) (?:us|our (?:company|team)|this company|working here)$/.test(q)) {
-      return 'I’d want to know what your team is building before I give you a company-specific answer. I’m especially interested in teams working on backend reliability or AI search. A problem I’d enjoy tackling is how to help users check an AI answer without reading a whole document.';
+      return 'I’d want to know what your team is building before I give you a company-specific answer. I’m especially interested in teams working on backend reliability or AI search. A problem I’d enjoy tackling is how to help users check an AI answer without reading a whole document.\n\nA good example is what happens in StudyLM after someone clicks a citation. The system needs to remember the document, page and sentence throughout processing. If it loses any one of those details, the student ends up opening a long PDF and searching for the answer all over again.\n\nI’d be interested in how your engineers notice problems like that once a feature is in use, and how a junior engineer can help investigate them. I’d also like to understand the first feature I’d be responsible for and how the team reviews those decisions.';
     }
     if (/^(?:why (?:do you )?(?:choose |prefer )?back.?end (?:over|instead of) front.?end|why (?:sde|swe|software engineering|software development))$/.test(q)) {
-      return 'I like the part of an app you only notice when it goes wrong. If a page times out after you press “Retry”, can you click again safely?\n\nIn **Revora**, the backend remembers which recovery attempt is already running. A second request can check its status without starting the same work again. That’s what draws me to backend engineering.';
+      return 'I like the part of an app you only notice when it goes wrong. If a page times out after you press “Retry”, can you click again safely?\n\nIn **Revora**, the backend remembers which recovery attempt is already running. A second request can check its status without starting the same work again. That’s what draws me to backend engineering.\n\nThe first solution you might think of is disabling the button after a click. That helps on one screen. It doesn’t help if the network retries the request or a second browser sends the same action.\n\nI’d put the final check where both requests meet. In Revora, a worker reserves the attempt before contacting the payment service. Another worker can read that record and return the status. I used a simulated gateway to test that both requests together result in a single call. I like that a detail in the database can make a retry feel uneventful to the person using the app.\n\nFor instance, disabling the button in the browser can stop a quick double-click on one screen. It won’t stop a delayed request from arriving after the page reloads. That’s why I check for a shared record on the server, where both requests meet.\n\nI used a simulated payment service to test what happens when requests overlap. The thing I check is the number of calls that reach the payment service. Even if both requests get a sensible response, a duplicate call would still be a bug.';
     }
     if (/^(?:how do you test (?:your )?(?:code|projects|software)|what(?:'s| is) your (?:approach to testing|testing strategy))$/.test(q)) {
-      return 'I start with what the user should see, then try to break that expectation. In **Revora**, two requests for the same recovery attempt should lead to one call to the payment service.\n\nI run those requests together against a simulated gateway and check how many calls it receives. Two successful responses can still hide a duplicate action, so I check the call count too.';
+      return 'I start with what the user should see, then try to break that expectation. In **Revora**, two requests for the same recovery attempt should lead to one call to the payment service.\n\nI run those requests together against a simulated gateway and check how many calls it receives. Two successful responses can still hide a duplicate action, so I check the call count too.\n\nI also want to know what happens before and after that moment. If a request arrives while the first worker is still busy, the caller should see that work is in progress. If it arrives after completion, the saved result should come back. I’d check both cases because timing can change which bug you see.\n\nFor an AI feature like StudyLM, I try a different failure. I give it a question that the uploaded notes can’t answer. A useful test checks whether the app recognizes the gap and avoids inventing a reference just to fill the space.';
     }
     const accuracyQuestion = /\b(?:hallucinat\w*|made.up answers?|prevent wrong answers|answers? (?:are |is )?(?:correct|accurate|reliable)|trust (?:it|the answers?|its answers?)|evaluate (?:your |the )?(?:rag|genai|ai|studylm)|how (?:accurate|reliable) is studylm)\b/.test(q);
     if (accuracyQuestion && (!project || currentStudy || /\b(?:rag|genai)\b/.test(q)) && !payment) {
-      return 'I check whether **StudyLM** cites real passages. The answer can still be wrong.\n\nSay the notes say “Friday” and the answer says “Thursday”. The model could cite a real sentence and still get the date wrong. My backend checks that the cited sentence was among the passages it found, and the reader can open the highlight to catch that mismatch.\n\nI also test made-up references and questions the notes can’t answer. I don’t have a measured accuracy percentage for the answers.';
+      return 'I check whether **StudyLM** cites real passages. The answer can still be wrong.\n\nSay the notes say “Friday” and the answer says “Thursday”. The model could cite a real sentence and still get the date wrong. My backend checks that the cited sentence was among the passages it found, and the reader can open the highlight to catch that mismatch.\n\nI also test made-up references and questions the notes can’t answer. I don’t have a measured accuracy percentage for the answers.\n\nFor a fuller evaluation, I’d prepare questions with known answers and mark the passages that support them. I’d check how often the right passage appears in the first five results, then review each claim against the passage it cites. I’d include questions with no answer in the material so I can see how often the system guesses.\n\nThat separation matters because improving search won’t fix a model that already had the right paragraph and misread it. It also gives me a way to compare changes without treating one impressive demo as a benchmark.';
     }
     if (currentPayment && /\b(?:hallucinat\w*|wrong recommendation|makes a mistake|gives bad advice)\b/.test(q)) {
       return 'In **Revora**, I assume the model can make a bad suggestion. Say it recommends another payment attempt a minute after the last one. The backend checks whether the waiting period has passed and how many tries are left. If either check fails, the suggestion stops there.\n\nThose checks limit what the AI can do. It can still give poor advice within the allowed choices.';
@@ -1424,14 +1497,14 @@ I tested this with a mock gateway. I don’t have a live payment deployment to r
     }
     if (plain && /\b(?:explain|describe|pitch|tell me about|what is|how does|simplify|put that)\b/.test(q)) {
       if (currentStudy) {
-        return 'Think of **StudyLM** as a study partner who always brings the page number. You upload your notes or a lecture and ask a question in your own words.\n\nSay you ask, “When’s the assignment due?” StudyLM can find “Submit by Friday” and show you that sentence in the PDF. You can check the date yourself before making Thursday night plans.';
+        return 'Think of **StudyLM** as a study partner who always brings the page number. You upload your notes or a lecture and ask a question in your own words.\n\nSay you ask, “When’s the assignment due?” StudyLM can find “Submit by Friday” and show you that sentence in the PDF. You can check the date yourself before making Thursday night plans.\n\nThe tricky part is that lecturers and students rarely use exactly the same words. StudyLM looks for matching words and similar ideas. That’s useful if you remember a topic as “late fees” but the course handbook calls it a “penalty for delayed submission”.\n\nI also wanted to make checking a claim as easy as reading it. The app checks whether the sentence the model points to exists in the notes it found. You can still get an incorrect date with a perfectly real reference, so you can open the page and decide whether the answer holds up.';
       }
       if (currentPayment) {
-        return 'I built **Revora** to explore what should happen after a payment fails. Imagine an AI suggesting, “Let’s try again.” The app checks when the last attempt happened and whether another try is allowed.\n\nIf two requests come in together, only one can start the same action. I tested that with a simulated payment service.';
+        return 'I built **Revora** to explore what should happen after a payment fails. Imagine an AI suggesting, “Let’s try again.” The app checks when the last attempt happened and whether another try is allowed.\n\nIf two requests come in together, only one can start the same action. I tested that with a simulated payment service.\n\nFor example, suppose a customer has already tried twice and the AI suggests another attempt immediately. Revora first looks at the payment history and similar cases. The suggestion then has to pass a set of rules. If the customer has no retries left or the waiting period is still running, the app stops before reaching the payment service.\n\nThat lets me test two separate questions. Did the system choose a sensible next step? If the step was allowed, could two requests accidentally carry it out twice? The second question is particularly useful because even a good suggestion can cause trouble if it runs twice.';
       }
     }
     if (/^(?:what(?:'s| is) your (?:biggest|greatest|most impressive) (?:accomplishment|achievement)|what achievement are you most proud of|tell me about your proudest achievement|what are you most proud of professionally)$/.test(q)) {
-      return 'I’m proud of co-authoring an [IEEE paper on diabetic retinopathy](https://ieeexplore.ieee.org/document/11118373). We explored how deep learning could spot early signs of eye disease in retinal images.\n\nOne question that makes the problem interesting is how many affected patients a model misses. A high overall score can make that surprisingly hard to see.';
+      return 'I’m proud of co-authoring an [IEEE paper on diabetic retinopathy](https://ieeexplore.ieee.org/document/11118373). We explored how deep learning could spot early signs of eye disease in retinal images.\n\nOne question that makes the problem interesting is how many affected patients a model misses. A high overall score can make that surprisingly hard to see.\n\nImagine a hypothetical set of 100 scans where only five show early disease. A system that says “healthy” for every image would get 95 of them right. It would also miss every single case the screening was meant to find. Those are illustrative numbers, separate from the paper’s results.\n\nThat’s why I’d look at the fraction of affected cases the model catches, then check how many healthy cases get flagged for further review. Those errors have different consequences. The same question comes up when I evaluate other AI systems: which mistakes matter most to the person using the result?';
     }
     return null;
   }
@@ -1443,20 +1516,27 @@ I tested this with a mock gateway. I don’t have a live payment deployment to r
     const history = this.sessionContext.dialogueHistory;
     const previousQuestion = history.findLast(turn => turn.role === 'user')?.text || '';
     const followUp = Boolean(previousQuestion) && /^(?:and|what about|how about|tell me more|(?:can|could|would) you (?:give|share|show|elaborate)|go deeper|give me|share an? example|(?:a |an )?(?:concrete |specific )?example)\b/i.test(cleanQuery);
-    const intent = this.classifyIntent(cleanQuery);
-    const quickAnswer = this.quickPromptAnswer(cleanQuery, intent);
+    // Apply length preferences without losing the original question in chat history.
+    const shortRequest = /^(?:briefly|in short|in one sentence|in a nutshell)[,:]?\s+|[, ]+(?:briefly|in short|in one sentence|in a nutshell)[.?!]*$/i;
+    const depthRequest = /^(?:in detail|in depth|in more detail|in depth please)[,:]?\s+|[, ]+(?:in detail|in depth|in more detail|step by step|in full detail)[.?!]*$/i;
+    const wantsDepth = depthRequest.test(cleanQuery) || /\b(?:elaborate on|deep dive|detailed (?:explanation|overview|walkthrough)|go into detail)\b/i.test(cleanQuery);
+    const opener = cleanQuery.replace(shortRequest, '').replace(depthRequest, '').trim() || cleanQuery;
+    const intent = this.classifyIntent(opener);
+    const quickAnswer = this.quickPromptAnswer(opener, intent);
     const previousProject = this.sessionContext.focusedProject;
-    const exampleRequest = /^(?:tell me more|go deeper|give me (?:an? )?example|(?:can|could) you give (?:me )?an example|how does that work|why is that important)[?.!]*$/i;
-    const moreDetail = exampleRequest.test(cleanQuery);
-    const specific = quickAnswer || this.schoolWorkAnswer(cleanQuery, previousQuestion, followUp) || this.answerSpecificQuestion(cleanQuery);
-    const asksForDepth = /\b(?:compare|trade.?offs?|why|how|explain|relate|apply|design decision|tell me|walk me|describe|what did you learn)\b/i.test(cleanQuery) || followUp;
+    const exampleRequest = /^(?:tell me more|go deeper|elaborate|expand on that|explain further|explain that in detail|give me (?:an? )?example|(?:can|could) you give (?:me )?an example|how does that work|why is that important)[?.!]*$/i;
+    const moreDetail = exampleRequest.test(opener);
+    const specific = quickAnswer || this.schoolWorkAnswer(opener, previousQuestion, followUp) ||
+      this.answerSpecificQuestion(opener);
+    const asksForDepth = wantsDepth || /\b(?:compare|trade.?offs?|why|how|explain|relate|apply|design decision|tell me|walk me|describe|what did you learn)\b/i.test(cleanQuery) || followUp;
     const factualIntent = ['CONTACT_RESUME', 'CERTIFICATIONS_AND_CREDENTIALS'].includes(intent.type);
     const knownFact = /\b(?:cgpa|gpa|class xii|class x|mbipc|cloud practitioner|aws badge)\b/i.test(cleanQuery);
     const directFact = !asksForDepth && (factualIntent || knownFact);
     const blocked = this.isOutOfDomain(cleanQuery) && !specific && !followUp && !(moreDetail && previousProject) && intent.type === 'KNOWLEDGE_RETRIEVAL';
     const projectName = previousProject?.title.split(' — ')[0];
     const useExample = moreDetail && ['StudyLM', 'Revora'].includes(projectName) && !exampleRequest.test(previousQuestion);
-    const needsModel = !useExample && !quickAnswer && !blocked && !directFact && (asksForDepth || !specific);
+    const needsModel = !blocked && !directFact &&
+      (wantsDepth || (!useExample && !quickAnswer && (asksForDepth || !specific)));
     const modelAnswer = needsModel
       ? await this.askGemini(cleanQuery)
       : null;
@@ -1471,9 +1551,9 @@ I tested this with a mock gateway. I don’t have a live payment deployment to r
     if (moreDetail && previousProject) this.sessionContext.focusedProject = previousProject;
     if (!response && useExample) {
       if (projectName === 'StudyLM') {
-        response = 'Imagine you ask, “When is the assignment due?” and the PDF says “Submit by Friday.” A search for the word “due” could miss it. Searching by meaning helps find that sentence.\n\nNow suppose the model says Thursday and cites the Friday sentence. The citation points to a real passage, but the date is still wrong. That’s why I let you open the exact source and check it.';
+        response = 'Imagine you ask, “When is the assignment due?” and the PDF says “Submit by Friday.” A search for the word “due” could miss it. Searching by meaning helps find that sentence.\n\nNow suppose the model says Thursday and cites the Friday sentence. The citation points to a real passage, but the date is still wrong. That’s why I let you open the exact source and check it.\n\nTo track down the cause, I’d read the passages that reached the model. If the Friday sentence was missing, I’d try the same question with “submit” instead of “due” and compare what search found. If Friday was already visible, I’d look at the wording of the answer and how it chose between dates.\n\nA useful extra test is to remove the deadline from the notes entirely. I’d expect the assistant to say it couldn’t find a date. In that case a blank calendar is a better result than an invented Thursday.';
       } else if (projectName === 'Revora') {
-        response = 'Say the model suggests retrying a payment right away. The backend checks when the last attempt happened. If the waiting period is still running, the retry stops there.\n\nThat’s one decision I want to be predictable. The same payment history and the same rule should give the same result, however persuasively the AI makes its case.';
+        response = 'Say the model suggests retrying a payment right away. The backend checks when the last attempt happened. If the waiting period is still running, the retry stops there.\n\nThat’s one decision I want to be predictable. The same payment history and the same rule should give the same result, however persuasively the AI makes its case.\n\nNow imagine the waiting period has ended and two requests arrive together. Both might satisfy the timing rule. Revora still needs to know which request owns that attempt. One worker reserves it and the other can read the status. If the first finishes and the same request arrives again, the saved result can be returned.\n\nI test those situations separately with a simulated payment service. I want to see no calls during the waiting period and one call for the approved attempt, even when two workers are competing for it.';
       }
     }
     if (!response) {
@@ -1482,6 +1562,13 @@ I tested this with a mock gateway. I don’t have a live payment deployment to r
         response = 'I can answer questions about Dharmateja’s projects, education, skills and credentials.';
       } else {
         response = this.synthesizeConversationalAnswer(intent, cleanQuery, chunks);
+      }
+    }
+
+    if (shortRequest.test(cleanQuery) && !modelAnswer && !directFact) {
+      response = response.split('\n\n')[0];
+      if (/in one sentence/i.test(cleanQuery)) {
+        response = response.split(/(?<=[.!?])\s+/)[0];
       }
     }
 
