@@ -823,7 +823,7 @@ For PDFs, you can click a citation and see the sentence highlighted on the page.
       // -----------------------------------------------------------------------
       case 'STRENGTHS': {
         this.sessionContext.lastTopic = 'strengths';
-        return `I’m good at spotting the awkward cases that a demo can miss. My favorite one is the double-click. It takes a fraction of a second to do and can give a backend quite a lot to think about.
+        return `I like testing the things people do when an app feels slow. My favorite is the double-click. It takes half a second and can give a backend quite a lot to think about.
 
 In **Revora**, I designed the recovery flow so two requests for the same attempt can’t both start the action. One worker reserves it. The other gets a status update. I tested that with a mock payment gateway.
 
@@ -1301,6 +1301,8 @@ I tested this with a mock gateway. I don’t have a live payment deployment to r
     };
     const q = question.trim().toLowerCase().replace(/[?!.,]+$/, '').replaceAll('’', "'").replace(/\s+/g, ' ');
     if (Object.hasOwn(prompts, q)) return prompts[q];
+    const recruiter = this.recruiterAnswer(q);
+    if (recruiter) return recruiter;
     if (/^(?:what(?:'s| is) your (?:start date|availability)|when can you (?:start|join)|when are you available)$/.test(q)) {
       return prompts['when are you available to start'];
     }
@@ -1329,6 +1331,97 @@ I tested this with a mock gateway. I don’t have a live payment deployment to r
     }
     if (/^(?:tell me about |describe |what is |what was )?(?:your |the )?(?:ieee (?:paper|publication|research)|research paper|publication)$/.test(q)) {
       return 'I co-authored a [paper on diabetic retinopathy](https://ieeexplore.ieee.org/document/11118373). We studied how deep learning can identify early signs of the condition in images of the back of the eye.\n\nOne useful question to ask about a screening model is how often it misses a positive case. Overall accuracy alone can hide that detail.';
+    }
+    return null;
+  }
+
+  recruiterAnswer(q) {
+    const project = this.sessionContext.focusedProject?.title.split(' — ')[0];
+    const study = /\bstudy ?lm\b/.test(q);
+    const payment = /\brevora\b/.test(q);
+    const plain = /\b(?:non[ -]?technical|plain (?:english|language)|simple (?:terms|words)|layman|recruiter|without jargon)\b/.test(q);
+    const technical = /\b(?:deep dive|implementation details|pseudocode|complexity|architecture|benchmark|walk me through the code)\b/.test(q);
+    const otherProject = this.resumeData?.projects?.some(item => {
+      const name = item.title.split(' — ')[0].toLowerCase();
+      return name !== 'studylm' && name !== 'revora' && q.includes(name);
+    });
+    if (otherProject || technical || (study && payment) || /\b(?:compare|versus|trade.offs?|write code|show me the code)\b/.test(q)) return null;
+    // Explicit project names take precedence over the previous turn.
+    const currentStudy = study || (!payment && project === 'StudyLM');
+    const currentPayment = payment || (!study && project === 'Revora');
+    const testing = /^(?:how (?:do|did|would) you (?:know (?:that )?(?:it|this|that) works?|(?:test|check) (?:it|that|this|studylm|revora))|how was (?:it|that) tested|what about (?:the )?tests?|how many tests (?:does it have|did you write))$/.test(q);
+    if (testing && currentStudy) {
+      return 'I check what happens when **StudyLM** gets a question it can’t answer. One of the 450+ automated tests checks for a made-up reference. The backend should reject the reference before it can turn into a clickable link.\n\nI’d measure answer quality separately by comparing answers with a set of known examples. The test count alone can’t tell you how often the AI gets the answer right.';
+    }
+    if (testing && currentPayment) {
+      return 'There are **898 automated tests** in Revora. One sends two requests for the same recovery attempt at the same time. I count how many times the simulated payment service gets called. If both workers say “success” but the service got two calls, that’s a failed test in my book.';
+    }
+
+    if (/\b(?:salary|compensation|expected ctc|stipend expectations?)\b/.test(q) && /\b(?:you|your|expect|expectations?|range|ctc)\b/.test(q)) {
+      return 'I haven’t listed a salary figure here. Could you share the range for this role, the location and whether it’s an internship or a full-time position? That gives me enough context to discuss it with you directly.';
+    }
+    if (/^(?:are you (?:open|willing|ready) to (?:relocate|relocation|move)|would you relocate|can you relocate|do you (?:prefer|accept) (?:remote|hybrid|on.site) work)(?: for (?:this |an? )?(?:role|internship))?$/.test(q)) {
+      return 'Yes, I’m open to relocating. I’m based in Hyderabad and can work on-site, remotely or in a hybrid setup. My start date depends on my academic schedule.';
+    }
+    const experience = /^(?:do you have|have you had|tell me about|describe|what(?:'s| is)) (?:any |your |previous |prior |professional |full.time |work |industry |internship )+(?:experience|internships?|employment)(?: so far)?$/;
+    const employer = /^have you (?:worked (?:at|for) a company|worked professionally|(?:completed|done) (?:an|any) internships?)(?: before)?$/;
+    if (experience.test(q) || employer.test(q)) {
+      return 'My experience so far is best illustrated by my projects and research. I haven’t listed a previous employer or a completed internship.\n\nFor a sample of my backend work, I’d start with **StudyLM**. It keeps track of document uploads so processing can resume after an interruption. Having to upload a whole textbook twice is a pretty good way to lose a reader.';
+    }
+    if (/\b(?:production|real users|real customers|live payments|real money|paying customers)\b/.test(q) && /\b(?:have you|did you|do you|was it|is it|has it|does it|have any|did it|how many|is revora|has revora|does revora|did revora)\b/.test(q) && !/\b(?:would|design|prepare|hypothetical|if you)\b/.test(q)) {
+      if (currentPayment || /payments|real money/.test(q)) {
+        return 'I tested **Revora** with a simulated payment gateway. I can show you what happens when two requests arrive together, but I don’t have evidence of live payments or paying customers to share.\n\nIn the test, one worker claims the job. The other sees that work has started and leaves the gateway alone.';
+      }
+      if (currentStudy) return 'I can show you **StudyLM’s** code and automated tests. I don’t have verified numbers for production traffic or active users. One test checks whether the app catches a made-up citation before a reader clicks it.';
+      return 'This portfolio is live, including the chat you’re using right now. My project work includes automated tests and integrations, but I don’t have verified production traffic or customer numbers for those apps.\n\nFor example, I tested **Revora** with a simulated payment gateway to see what happens when the same request arrives twice.';
+    }
+    const ownership = /\b(?:what part of .+ did you (?:build|write|own)|how many (?:people|developers) (?:were on|worked on)|did you (?:build|write) (?:it|that|studylm|revora) (?:alone|yourself)|personally (?:build|built|implement|own|contribute|work on)|what did you contribute|what part did you build|how large was (?:the|your) team|your (?:individual |personal )?(?:contribution|contributions|responsibilities|role)|which parts? did you|what did you (?:do yourself|own)|team size|solo project|work alone)\b/.test(q);
+    if (ownership && !/\b(?:looking for|ideal role|preferred role|current role|role model)\b/.test(q)) {
+      if (currentStudy) {
+        return 'The part of **StudyLM** I can walk you through is how an answer links back to a sentence in a PDF. The backend checks the model’s references and finds where the sentence sits on the page. That lets a student open the source with one click.\n\nI haven’t listed the team split here, so I’d want to confirm the exact division of work with you directly.';
+      }
+      if (currentPayment) {
+        return 'In **Revora**, I can explain how I tested two requests arriving together. One worker gets permission to try the action, and the other gets a status update.\n\nThe portfolio doesn’t break down individual contributions, so I can’t give you a reliable team split.';
+      }
+      return 'Which project do you mean? I can explain the citation checks in StudyLM or the retry tests in Revora. I haven’t listed the team size or a breakdown of who wrote each part.';
+    }
+    if (/^(?:what makes you (?:a )?(?:good |strong |great )?fit|why (?:should (?:we|i) hire you|are you (?:a )?(?:good |strong )?fit)|what (?:can|would) you bring|why you)\b/.test(q) && !/\b(?:and|but|given|specifically|instead|despite)\b/.test(q)) {
+      if (/\b(?:gen ?ai|generative ai|applied ai|ai engineer|llm)\b/.test(q)) {
+        return 'I build tools that make it easy to catch a confident wrong answer. In **StudyLM**, I made it easy to open the sentence behind an answer and read it for yourself.\n\nThat’s the kind of work I’d bring to a GenAI team. I’d work on finding useful passages and helping the app say “I couldn’t find that” when the source doesn’t answer the question.';
+      }
+      if (/\b(?:sde|swe|software (?:developer|engineer|engineering|development)|backend|back-end)\b/.test(q)) {
+        return 'I’m good at working out how a feature should recover when something breaks. Imagine uploading a 400-page textbook to **StudyLM** and having the server restart while it processes the file. Nobody wants to upload that book twice.\n\nI save the processing job in a database so a worker can pick it up again after a restart. That’s the kind of backend work I enjoy, and I’d like to learn how a team handles those failures at a larger scale.';
+      }
+    }
+    if (/^why (?:do you want to (?:join|work (?:at|for|with))|are you interested in) (?:us|our (?:company|team)|this company|working here)$/.test(q)) {
+      return 'I’d want to know what your team is building before I give you a company-specific answer. I’m especially interested in teams working on backend reliability or AI search. A problem I’d enjoy tackling is how to help users check an AI answer without reading a whole document.';
+    }
+    if (/^(?:why (?:do you )?(?:choose |prefer )?back.?end (?:over|instead of) front.?end|why (?:sde|swe|software engineering|software development))$/.test(q)) {
+      return 'I like the part of an app you only notice when it goes wrong. If a page times out after you press “Retry”, can you click again safely?\n\nIn **Revora**, the backend remembers which recovery attempt is already running. A second request can check its status without starting the same work again. That’s what draws me to backend engineering.';
+    }
+    if (/^(?:how do you test (?:your )?(?:code|projects|software)|what(?:'s| is) your (?:approach to testing|testing strategy))$/.test(q)) {
+      return 'I start with what the user should see, then try to break that expectation. In **Revora**, two requests for the same recovery attempt should lead to one call to the payment service.\n\nI run those requests together against a simulated gateway and check how many calls it receives. Two successful responses can still hide a duplicate action, so I check the call count too.';
+    }
+    const accuracyQuestion = /\b(?:hallucinat\w*|made.up answers?|prevent wrong answers|answers? (?:are |is )?(?:correct|accurate|reliable)|trust (?:it|the answers?|its answers?)|evaluate (?:your |the )?(?:rag|genai|ai|studylm)|how (?:accurate|reliable) is studylm)\b/.test(q);
+    if (accuracyQuestion && (!project || currentStudy || /\b(?:rag|genai)\b/.test(q)) && !payment) {
+      return 'I check whether **StudyLM** cites real passages. The answer can still be wrong.\n\nSay the notes say “Friday” and the answer says “Thursday”. The model could cite a real sentence and still get the date wrong. My backend checks that the cited sentence was among the passages it found, and the reader can open the highlight to catch that mismatch.\n\nI also test made-up references and questions the notes can’t answer. I don’t have a measured accuracy percentage for the answers.';
+    }
+    if (currentPayment && /\b(?:hallucinat\w*|wrong recommendation|makes a mistake|gives bad advice)\b/.test(q)) {
+      return 'In **Revora**, I assume the model can make a bad suggestion. Say it recommends another payment attempt a minute after the last one. The backend checks whether the waiting period has passed and how many tries are left. If either check fails, the suggestion stops there.\n\nThose checks limit what the AI can do. It can still give poor advice within the allowed choices.';
+    }
+    if (/^(?:can you |could you )?(?:explain|what is|what's|how does|describe) (?:rag|retrieval.augmented generation)(?: work)?\b/.test(q) && plain) {
+      return this.quickPromptAnswer('What is RAG?');
+    }
+    if (plain && /\b(?:explain|describe|pitch|tell me about|what is|how does|simplify|put that)\b/.test(q)) {
+      if (currentStudy) {
+        return 'Think of **StudyLM** as a study partner who always brings the page number. You upload your notes or a lecture and ask a question in your own words.\n\nSay you ask, “When’s the assignment due?” StudyLM can find “Submit by Friday” and show you that sentence in the PDF. You can check the date yourself before making Thursday night plans.';
+      }
+      if (currentPayment) {
+        return 'I built **Revora** to explore what should happen after a payment fails. Imagine an AI suggesting, “Let’s try again.” The app checks when the last attempt happened and whether another try is allowed.\n\nIf two requests come in together, only one can start the same action. I tested that with a simulated payment service.';
+      }
+    }
+    if (/^(?:what(?:'s| is) your (?:biggest|greatest|most impressive) (?:accomplishment|achievement)|what achievement are you most proud of|tell me about your proudest achievement|what are you most proud of professionally)$/.test(q)) {
+      return 'I’m proud of co-authoring an [IEEE paper on diabetic retinopathy](https://ieeexplore.ieee.org/document/11118373). We explored how deep learning could spot early signs of eye disease in retinal images.\n\nOne question that makes the problem interesting is how many affected patients a model misses. A high overall score can make that surprisingly hard to see.';
     }
     return null;
   }
