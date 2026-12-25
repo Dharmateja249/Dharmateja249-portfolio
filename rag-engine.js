@@ -1548,7 +1548,7 @@ To handle that race, a worker has to claim the attempt before acting. A second r
     const contextual = !recruiter && turn.target && !turn.answer && !repeatAllowed && !directFact && !blocked;
     const useScenario = turn.useLocal && (!quickAnswer || turn.preferred === 'test');
     const prepared = contextual && (replay || useScenario) && !shortRequest.test(cleanQuery) && !wantsDepth;
-    const needsModel = !turn.answer && !prepared && !blocked && !directFact &&
+    const needsModel = Boolean(scenario) || !turn.answer && !prepared && !blocked && !directFact &&
       (wantsDepth || (!quickAnswer && (asksForDepth || !specific)));
     const candidate = needsModel ? await this.askGemini(cleanQuery, turn.target) : null;
     const modelAnswer = candidate && scenario &&
@@ -2203,7 +2203,7 @@ function recruiterFollowUp(q, history) {
       (example && citation && /catch|spot|detect|trustworthy/i.test(previous))) {
     if (example) return {
       reply: 'Say the book says registration closes Friday. The answer says the exam is Friday and links to that sentence. Right page, wrong event. I’d flag the exam date as unsupported.',
-      accept: a => /friday|monday|exam|registration|deadline/i.test(a) && !/automatically|always catches/i.test(a)
+      accept: a => /friday|monday|exam|registration|deadline/i.test(a) && /myself|manually|I’d flag|I would flag/i.test(a) && !/automatically|always catches|(?:validation|validator|system|StudyLM|backend|app|check).{0,25}(?:catches|detects|flags|rejects|blocks|prevents)/i.test(a)
     };
     return {
       reply: 'StudyLM checks that the sentence ID points to text it retrieved. Then I’d read that sentence myself. Can I actually back up every claim with what’s on the page?',

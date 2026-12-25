@@ -105,7 +105,7 @@ function recruiterVoice(message, history) {
     return 'StudyLM verifies sentence IDs against retrieved text. Explain in first person how you would then read the passage to check the claim yourself. No automated semantic verification. Save the date example for the next turn.'
   }
   if (/give me an example/i.test(message) && /StudyLM|citation/i.test(previous) && /sentence|citation|passage/i.test(last)) {
-    return 'Show the mismatch directly. A real line says registration closes Friday, the model says the exam is Friday. Say how you would notice the different event. No automatic detection. Skip the previous explanation.'
+    return 'Show the mismatch directly. A real line says registration closes Friday, the model says the exam is Friday. End with the exact words “I’d flag that myself.” Only describe human review. Never credit validation, the system or software with noticing this error. Skip the previous explanation.'
   }
   if (/hire you|good fit|choose you/i.test(message) && /sde|software engineer/i.test(message)) {
     return 'For this hiring question, use your own words to explain one habit. I like tracing a bug back to the decision that caused it. What if the payment went through and the reply got lost? Explain what you would check in Revora before retrying. Omit test counts, school, slogans, other projects and claims of production experience. Speak as a student.'
