@@ -224,3 +224,15 @@ test('Gemini receives the resolved project while the original prompt stays intac
     window.location = location;
   }
 });
+
+test('Recruiter follow-ups preserve lost replies and distinguish citation checks from support', async () => {
+  const replies = await offline([
+    ['Why should we hire you for an SDE internship? In 45 words.', /payment/],
+    ['What would you check before retrying that payment? In 30 words.', /pending/],
+    ['How would you test that? In 30 words.', /drop the reply/],
+    ['Why are you interested in GenAI roles? In 45 words.', /StudyLM/],
+    ['How would you catch that mistake in StudyLM? In 30 words.', /read that sentence myself/],
+    ['Can you give me an example? In 30 words.', /registration closes Friday/]
+  ]);
+  for (const i of [1,2,4,5]) assert(replies[i].split(/\s+/).length <= 30);
+});

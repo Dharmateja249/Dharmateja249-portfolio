@@ -1523,7 +1523,8 @@ To handle that race, a worker has to claim the attempt before acting. A second r
     const cleanQuery = query.trim().replace(/^an you\b/i, 'Can you');
     const session = this.sessionContext;
     const { thread, dialogueHistory: history } = session;
-    const recruiter = recruiterReply(cleanQuery.toLowerCase());
+    const scenario = recruiterFollowUp(cleanQuery.toLowerCase(), history);
+    const recruiter = scenario?.reply || recruiterReply(cleanQuery.toLowerCase());
     const turn = recruiter ? { target: thread.active } : thread.plan(cleanQuery, history);
     const previousQuestion = history.at(-2)?.text || '';
     const followUp = turn.followUp || Boolean(previousQuestion) && /^(?:and|what about|how about|tell me more|(?:can|could|would) you (?:give|share|show|elaborate)|go deeper|give me|share an? example|(?:a |an )?(?:concrete |specific )?example)\b/i.test(cleanQuery);
@@ -1549,7 +1550,9 @@ To handle that race, a worker has to claim the attempt before acting. A second r
     const prepared = contextual && (replay || useScenario) && !shortRequest.test(cleanQuery) && !wantsDepth;
     const needsModel = !turn.answer && !prepared && !blocked && !directFact &&
       (wantsDepth || (!quickAnswer && (asksForDepth || !specific)));
-    const modelAnswer = needsModel ? await this.askGemini(cleanQuery, turn.target) : null;
+    const candidate = needsModel ? await this.askGemini(cleanQuery, turn.target) : null;
+    const modelAnswer = candidate && scenario &&
+      (thread.repeated(candidate, history) || !scenario.accept(candidate)) ? null : candidate;
     // A reset may have happened during the network request.
     if (session !== this.sessionContext) return '';
     if (specific && !quickAnswer) session.lastTopic = null;
@@ -2174,6 +2177,39 @@ function fitLocalAnswer(answer, limit, turn) {
   if (selected.length) return selected.join(' ');
   const words = answer.replaceAll('**', '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').split(/\s+/);
   return words.slice(0, limit).join(' ').replace(/[,.:;]+$/, '') + '…';
+}
+
+// Bind short interview follow-ups to the failure in the immediately preceding exchange.
+function recruiterFollowUp(q, history) {
+  const previous = history.at(-2)?.text || '';
+  const last = history.at(-1)?.text || '';
+  const payment = /lost|missing|dropped|timed? out|timeout|no reply|no response/i.test(last) && /payment|gateway|charge/i.test(last);
+  const retry = /before (?:you )?retrying|before (?:a |you )?retry|before trying again/.test(q);
+  const testing = /how (?:would|could|do) you test (?:that|this|it)\b/.test(q);
+  if ((retry && (payment || /that payment/.test(q))) ||
+      (testing && /retry|before trying again/i.test(previous) && /payment|gateway|charge|pending/i.test(last))) {
+    if (testing) return {
+      reply: 'I’d have a mock gateway accept the payment and drop the reply. Then I’d trigger a retry and check that the gateway saw just one charge.',
+      accept: a => /drop|lost|lose|timeout|time out|suppress|withhold/i.test(a) && /once|one charge|single|duplicate|second|twice|one call/i.test(a)
+    };
+    return {
+      reply: 'I’d look up the original payment with the gateway using its reference. If the status is unclear, I’d leave it pending. A timeout only tells me I missed the reply.',
+      accept: a => /gateway|provider/i.test(a) && /status|lookup|look up|query|confirm|ask|check with/i.test(a) && !/database lock|transaction log/i.test(a)
+    };
+  }
+  const example = /(?:give me|share|show me) (?:an? |another )?(?:concrete |specific )?example/.test(q);
+  const citation = /cited|citation|passage|sentence id|source text/i.test(last);
+  if ((/catch|spot|detect|check that mistake/.test(q) && /studylm|that mistake|that error/.test(q) && (citation || /studylm/.test(q))) ||
+      (example && citation && /catch|spot|detect|trustworthy/i.test(previous))) {
+    if (example) return {
+      reply: 'Say the book says registration closes Friday. The answer says the exam is Friday and links to that sentence. Right page, wrong event. I’d flag the exam date as unsupported.',
+      accept: a => /friday|monday|exam|registration|deadline/i.test(a) && !/automatically|always catches/i.test(a)
+    };
+    return {
+      reply: 'StudyLM checks that the sentence ID points to text it retrieved. Then I’d read that sentence myself. Can I actually back up every claim with what’s on the page?',
+      accept: a => /sentence|reference|citation/i.test(a) && /I’d (?:read|compare|check|open)|I would (?:read|compare|check|open)|manually|reader|yourself/i.test(a) && !/automatically|validation check catches|guarantees/i.test(a)
+    };
+  }
 }
 
 function recruiterReply(q) {
