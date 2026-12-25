@@ -1627,6 +1627,7 @@ class InterviewThread {
     if (/\b(?:first|second|earlier|previous|other|former|latter) (?:one|project|app|example)\b/.test(q)) {
       if (/\bfirst\b/.test(q)) return this.order[0];
       if (/\bsecond\b/.test(q)) return this.order[1];
+      if (q.includes('previous project') && this.order.length === 1) return this.active;
       return this.order.findLast(entry => entry !== this.active);
     }
     for (const [name, label] of this.nicknames) {
@@ -2123,6 +2124,16 @@ function guidedAnswer(thread, target, q, explicit, generic, preferred, history) 
   if (/\b(?:how many users|active users|real users|production traffic|paying users|production users)\b/.test(q)) {
     return {target, answer: 'I don’t have verified usage figures for **' + target.name + '**. You can review the [implementation](' + target.project.github + ') directly.'};
   }
+  const experiment = /\b(?:onboarding|product value|first.time experience)\b/.test(q);
+  const demo = /\b(?:demo|pitch|demonstrate|showcase|present)\b/.test(q);
+  if (experiment || demo) {
+    const options = projectDemos[target.name];
+    const order = experiment ? ['experiment', 'demo'] : ['demo', 'alternate', 'capacity', 'chat', 'experiment'];
+    for (const key of order) {
+      const answer = options[key];
+      if (answer && !history.some(entry => entry.text === answer)) return {target, topic: thread.topics.get(target.name), answer};
+    }
+  }
   const keys = Object.keys(guide.topics);
   const matched = keys.find(key => guide.topics[key].match.test(q));
   const follow = generic || preferred !== 'explain' || /\b(?:it|that|this|there|here|its|stack|technologies|trade.?offs?|challenges?|hardest|architecture|limitations?|learn|built|why|design decisions?)\b/.test(q);
@@ -2132,6 +2143,28 @@ function guidedAnswer(thread, target, q, explicit, generic, preferred, history) 
   turn.answer = thread.nextAnswer(turn, history);
   return turn;
 }
+
+const projectDemos = {
+  CollabX: {
+    capacity: 'I’d give the recruiter the last seat on a **CollabX** team to manage. Two candidates are waiting. I’d ask them to approve one, then try to approve the other from a tab we opened before the team filled up. That stale tab makes a great little backend interview.\n\nI’d show the capacity check in the team controller and explain why the server has to check again even when the button on a fresh screen is disabled. The old tab has no idea someone took the seat.\n\nIf the recruiter asks about two approvals arriving together, I’d propose an atomic database update and a concurrency test. That’s a change I’d make before relying on the check under heavy traffic.',
+    chat: 'I’d give **CollabX** a deliberately awkward demo. One teammate closes their laptop halfway through the hackathon. While they’re away, another teammate posts a change of plan in chat. When the first person comes back, I’d have the recruiter check whether they can find the update.\n\nI’d open the server code beside the chat and trace a single message from the team room to the saved conversation. The live broadcast gets it to people who are online. Fetching the team history helps the person who missed it.\n\nThat gives me a natural follow-up for a backend interview. What happens if the database save fails? I’d show where I’d simulate that failure and what feedback I’d want the sender to see.',
+    alternate: 'For a second **CollabX** demo, I’d bring three sample profiles and invite the recruiter to predict which person will rank highest. One candidate shares my programming skills, another shares my interests and a third has a little of both and is available today.\n\nI’d change just my availability as a candidate and show the score from the other person’s screen. That makes the ten-point boost easy to see. Then I’d reverse the search to show how the size of each person’s skill list affects the result.\n\nI’d close with a question. If everyone on the team already knows backend development, who’s going to design the interface? That’s where I’d introduce the idea of matching for missing roles.',
+    experiment: 'I’d run one small **CollabX** experiment at a mock hackathon. Give half the participants a blank profile and the other half a prompt to enter three skills, two interests and their availability. Give both groups the same ten minutes to find a teammate.\n\nI’d count how many people get a join request accepted before time runs out. That’s a much better sign of progress than counting how many profiles they opened. I’d also ask anyone still looking what got in the way.\n\nIf the guided group finishes profiles faster but still struggles to form teams, I’d look at the recommendations next. A polished sign-up screen is cold comfort when the hackathon clock is ticking.',
+    demo: 'I’d open **CollabX** in two windows and give the recruiter the team leader’s screen. On mine, I’d enter my skills and interests, pick a suggested teammate and request a spot. I’d ask the recruiter to accept me and watch the team update.\n\nThen I’d send “Who’s taking the demo?” in the team chat and refresh the page. That one refresh is my favourite part of the pitch. It shows why the project needs both instant updates through Socket.io and stored history in MongoDB.\n\nI’d finish by asking the recruiter which skill the team is missing. That’s a good opening to discuss where ranking by shared skills helps and where it can miss a useful teammate.'
+  },
+  LibrisAI: {
+    experiment: 'For **LibrisAI**, I’d give two groups the same short book and ask them to find one idea they could use at work. One group would see an empty chat box. The other would see a starter question about the opening chapter that they could edit or speak aloud.\n\nI’d measure how many readers ask a meaningful follow-up within two minutes and can point to the idea in the book. A click on a suggested prompt is easy. A second question in their own words tells me they’ve started exploring.\n\nI’d listen for where readers get stuck, too. If the microphone struggles with the author’s name, a better starter question won’t solve the problem.',
+    demo: 'I’d let the recruiter choose a familiar PDF for **LibrisAI**. Once the chapters are ready, I’d ask aloud, “What’s the opening chapter arguing?” Then I’d type, “Where might that advice backfire?” The fun part is watching the second question work without repeating the book title or the argument.\n\nI’d show how the app passes recent messages and chapter takeaways to Gemini, then play the reply aloud. A short spoken answer makes the experience feel like a conversation.\n\nI’d end by opening the original page and comparing it with the reply. That gives us a concrete way to talk about what the summary kept and which details a reader should double-check.'
+  },
+  QuoteGen: {
+    experiment: 'I’d compare two first visits to **QuoteGen**. One group starts with a blank topic field. The other sees a few editable suggestions such as “debugging at midnight.” Both groups can generate a quote and save it.\n\nI’d measure how many people come back the next day and reopen a favourite. Generating ten quotes might mean someone was delighted, or it might mean the first nine were terrible. Coming back for a particular line tells me more.\n\nI’d track failed generation requests separately so a Gemini outage doesn’t get mistaken for a confusing interface. That would help me decide whether to improve the starting prompts or the reliability of the request.',
+    demo: 'For **QuoteGen**, I’d ask the recruiter for a topic and send a signed-in generation request. I’d show the returned text and its database ID, save the quote to my favourites and open the list again in a fresh session.\n\nThen I’d switch accounts. The same quote still exists, but the second reader has a separate list. That’s a quick way to demonstrate why the backend takes the user identity from authentication and stores a reference to the quote.\n\nI’d finish by disconnecting the model in a test setup and opening the saved line again. Reading an existing record should still work when generating a new one fails.'
+  },
+  'Student Mental Health Prediction': {
+    experiment: 'For **Student Mental Health Prediction**, I’d test whether a first-time visitor understands the limits of the prototype. I’d use fictional rows and compare two versions of the screen. One shows the chart immediately. The other first gives a brief explanation of how some inputs were generated from the label.\n\nI’d ask visitors what the chart tells them and whether they would trust the reported score on new data. I’d count how many identify the risk of data leakage without prompting.\n\nThat’s the outcome I’d show a judge. A useful educational demo should help someone question a confident result, especially when the training data contains shortcuts.',
+    demo: 'I’d start the **Student Mental Health Prediction** demo with a fictional profile in Streamlit. I’d show the prediction, open the SHAP waterfall chart and ask the recruiter to pick one influential input. Then we’d trace that field back to the notebook together.\n\nIf we pick screen time, we can see how the target influenced the generated values. That helps explain why a model can look convincing even on held-out rows.\n\nI’d close by sketching a cleaner experiment using independent features and training-only resampling. The part I’d want a recruiter to remember is how I’d investigate a suspicious result before trusting the model.'
+  }
+};
 
 // Global instance
 window.PortfolioRAG = new PortfolioRAGEngine(

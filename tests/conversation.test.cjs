@@ -170,3 +170,17 @@ test('Project walkthroughs keep their subject when Gemini is unavailable', async
     ['How would you test that?', /accounts/]
   ]);
 });
+
+test('Offline recruiter prompts resolve the previous project and vary repeated demos', async () => {
+  const answers = await offline([
+    ['Tell me about CollabX', /CollabX/],
+    ['Which single onboarding experiment would best demonstrate product value to a skeptical judge?', /hackathon/],
+    ['How would you demo the previous project to a skeptical recruiter in thirty seconds?', /CollabX/],
+    ['How would you demo the project we just discussed to a skeptical recruiter in thirty seconds?', /CollabX/],
+    ['Tell me about LibrisAI', /LibrisAI/],
+    ['Which single onboarding experiment would best demonstrate product value to a skeptical judge?', /LibrisAI/],
+    ['How would you demo the previous project to a skeptical recruiter in thirty seconds?', /CollabX/],
+    ['How would you demo the project we just discussed to a skeptical recruiter in thirty seconds?', /CollabX/]
+  ]);
+  assert(answers.every(answer => answer.split(/\s+/).length > 100));
+});
