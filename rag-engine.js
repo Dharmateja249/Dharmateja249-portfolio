@@ -23,6 +23,7 @@ class PortfolioRAGEngine {
       lastTopic: null,
       lastProject: null,
       focusedProject: null,
+      thread: new InterviewThread(this.resumeData.projects || []),
       dialogueHistory: []
     };
   }
@@ -1235,7 +1236,6 @@ To handle that race, a worker has to claim the attempt before acting. A second r
   answerSpecificQuestion(query) {
     const q = query.toLowerCase();
     const previousProject = this.sessionContext.focusedProject;
-    this.sessionContext.focusedProject = null;
     const [college, school] = this.resumeData.education || [];
     if (college && /\b(?:cgpa|gpa)\b/.test(q) && !/\b(?:project|prediction|model)\b/.test(q)) {
       return `My CGPA at BVRIT is **${college.gpa.replace(/^CGPA:\s*/i, "")}**. I expect to graduate in 2027.`;
@@ -1316,7 +1316,7 @@ To handle that race, a worker has to claim the attempt before acting. A second r
     return `**${project.title.split(' — ')[0]}**: ${detail} ${source}.`;
   }
 
-  async askGemini(message) {
+  async askGemini(message, target) {
     const configuredEndpoint = document.querySelector('meta[name="teja-chat-endpoint"]')?.content.trim();
     const isPages = window.location.hostname.endsWith('.github.io');
     const endpoint = isPages ? configuredEndpoint : (/^https?:$/.test(window.location.protocol) ? '/api/chat' : '');
@@ -1326,7 +1326,7 @@ To handle that race, a worker has to claim the attempt before acting. A second r
       const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message, history: this.sessionContext.dialogueHistory.slice(-4) }),
+        body: JSON.stringify({ message, history: this.sessionContext.thread.modelHistory(this.sessionContext.dialogueHistory, target) }),
         signal: AbortSignal.timeout(22000)
       });
       if (!response.ok) return null;
@@ -1372,6 +1372,10 @@ To handle that race, a worker has to claim the attempt before acting. A second r
     }
     if (/^(?:tell me about your (?:favorite|favourite|best|flagship) project|which project would you (?:pick|choose))$/.test(q)) {
       return this.quickPromptAnswer('What is your favorite project?');
+    }
+    if (/^(?:tell me about|describe|walk me through) your (?:sde|swe|software engineering|software development|backend|genai|generative ai) (?:experience|work|background)$/.test(q)) {
+      const genai = /genai|generative ai/.test(q);
+      return this.recruiterAnswer(genai ? 'why should we hire you for a genai role' : 'why should we hire you for a backend role');
     }
     const recruiter = this.recruiterAnswer(q);
     if (recruiter) return recruiter;
@@ -1513,48 +1517,41 @@ To handle that race, a worker has to claim the attempt before acting. A second r
     if (!query || !query.trim()) return '';
 
     const cleanQuery = query.trim().replace(/^an you\b/i, 'Can you');
-    const history = this.sessionContext.dialogueHistory;
-    const previousQuestion = history.findLast(turn => turn.role === 'user')?.text || '';
-    const followUp = Boolean(previousQuestion) && /^(?:and|what about|how about|tell me more|(?:can|could|would) you (?:give|share|show|elaborate)|go deeper|give me|share an? example|(?:a |an )?(?:concrete |specific )?example)\b/i.test(cleanQuery);
+    const session = this.sessionContext;
+    const { thread, dialogueHistory: history } = session;
+    const turn = thread.plan(cleanQuery, history);
+    const previousQuestion = history.at(-2)?.text || '';
+    const followUp = turn.followUp || Boolean(previousQuestion) && /^(?:and|what about|how about|tell me more|(?:can|could|would) you (?:give|share|show|elaborate)|go deeper|give me|share an? example|(?:a |an )?(?:concrete |specific )?example)\b/i.test(cleanQuery);
     // Apply length preferences without losing the original question in chat history.
     const shortRequest = /^(?:briefly|in short|in one sentence|in a nutshell)[,:]?\s+|[, ]+(?:briefly|in short|in one sentence|in a nutshell)[.?!]*$/i;
     const depthRequest = /^(?:in detail|in depth|in more detail|in depth please)[,:]?\s+|[, ]+(?:in detail|in depth|in more detail|step by step|in full detail)[.?!]*$/i;
     const wantsDepth = depthRequest.test(cleanQuery) || /\b(?:elaborate on|deep dive|detailed (?:explanation|overview|walkthrough)|go into detail)\b/i.test(cleanQuery);
     const opener = cleanQuery.replace(shortRequest, '').replace(depthRequest, '').trim() || cleanQuery;
     const intent = this.classifyIntent(opener);
-    const quickAnswer = this.quickPromptAnswer(opener, intent);
-    const previousProject = this.sessionContext.focusedProject;
-    const exampleRequest = /^(?:tell me more|go deeper|elaborate|expand on that|explain further|explain that in detail|give me (?:an? )?example|(?:can|could) you give (?:me )?an example|how does that work|why is that important)[?.!]*$/i;
-    const moreDetail = exampleRequest.test(opener);
+    session.focusedProject = turn.target?.project || null;
+    const quickAnswer = turn.answer || this.quickPromptAnswer(opener, intent);
     const specific = quickAnswer || this.schoolWorkAnswer(opener, previousQuestion, followUp) ||
       this.answerSpecificQuestion(opener);
     const asksForDepth = wantsDepth || /\b(?:compare|trade.?offs?|why|how|explain|relate|apply|design decision|tell me|walk me|describe|what did you learn)\b/i.test(cleanQuery) || followUp;
     const factualIntent = ['CONTACT_RESUME', 'CERTIFICATIONS_AND_CREDENTIALS'].includes(intent.type);
     const knownFact = /\b(?:cgpa|gpa|class xii|class x|mbipc|cloud practitioner|aws badge)\b/i.test(cleanQuery);
     const directFact = !asksForDepth && (factualIntent || knownFact);
-    const blocked = this.isOutOfDomain(cleanQuery) && !specific && !followUp && !(moreDetail && previousProject) && intent.type === 'KNOWLEDGE_RETRIEVAL';
-    const projectName = previousProject?.title.split(' — ')[0];
-    const useExample = moreDetail && ['StudyLM', 'Revora'].includes(projectName) && !exampleRequest.test(previousQuestion);
-    const needsModel = !blocked && !directFact &&
-      (wantsDepth || (!useExample && !quickAnswer && (asksForDepth || !specific)));
-    const modelAnswer = needsModel
-      ? await this.askGemini(cleanQuery)
-      : null;
-    if (specific && !quickAnswer) this.sessionContext.lastTopic = null;
-    if (quickAnswer) {
-      const projects = this.resumeData.projects || [];
-      const mentioned = projects.filter(project => quickAnswer.includes(project.title.split(' — ')[0]));
-      this.sessionContext.focusedProject = mentioned.length === 1 ? mentioned[0] : null;
-    }
-
+    const blocked = this.isOutOfDomain(cleanQuery) && !specific && !followUp && !turn.target && intent.type === 'KNOWLEDGE_RETRIEVAL';
+    const repeatAllowed = /\b(?:repeat (?:that|your (?:answer|last response))|verbatim|exact same answer)\b/i.test(cleanQuery);
+    const replay = turn.target && !repeatAllowed && specific && thread.repeated(specific, history);
+    const contextual = turn.target && !turn.answer && !repeatAllowed && !directFact && !blocked;
+    const useScenario = turn.useLocal && (!quickAnswer || turn.preferred === 'test');
+    const prepared = contextual && (replay || useScenario) && !shortRequest.test(cleanQuery) && !wantsDepth;
+    const needsModel = !turn.answer && !prepared && !blocked && !directFact &&
+      (wantsDepth || (!quickAnswer && (asksForDepth || !specific)));
+    const modelAnswer = needsModel ? await this.askGemini(cleanQuery, turn.target) : null;
+    // A reset may have happened during the network request.
+    if (session !== this.sessionContext) return '';
+    if (specific && !quickAnswer) session.lastTopic = null;
     let response = modelAnswer || specific;
-    if (moreDetail && previousProject) this.sessionContext.focusedProject = previousProject;
-    if (!response && useExample) {
-      if (projectName === 'StudyLM') {
-        response = 'Imagine you ask, “When is the assignment due?” and the PDF says “Submit by Friday.” A search for the word “due” could miss it. Searching by meaning helps find that sentence.\n\nNow suppose the model says Thursday and cites the Friday sentence. The citation points to a real passage, but the date is still wrong. That’s why I let you open the exact source and check it.\n\nTo track down the cause, I’d read the passages that reached the model. If the Friday sentence was missing, I’d try the same question with “submit” instead of “due” and compare what search found. If Friday was already visible, I’d look at the wording of the answer and how it chose between dates.\n\nA useful extra test is to remove the deadline from the notes entirely. I’d expect the assistant to say it couldn’t find a date. In that case a blank calendar is a better result than an invented Thursday.';
-      } else if (projectName === 'Revora') {
-        response = 'Say the model suggests retrying a payment right away. The backend checks when the last attempt happened. If the waiting period is still running, the retry stops there.\n\nThat’s one decision I want to be predictable. The same payment history and the same rule should give the same result, however persuasively the AI makes its case.\n\nNow imagine the waiting period has ended and two requests arrive together. Both might satisfy the timing rule. Revora still needs to know which request owns that attempt. One worker reserves it and the other can read the status. If the first finishes and the same request arrives again, the saved result can be returned.\n\nI test those situations separately with a simulated payment service. I want to see no calls during the waiting period and one call for the approved attempt, even when two workers are competing for it.';
-      }
+    const localFollowUp = turn.fallback && !modelAnswer && !quickAnswer && (!turn.detail || turn.familiar);
+    if (contextual && (prepared || localFollowUp || (response && thread.repeated(response, history)))) {
+      response = thread.nextAnswer(turn, history);
     }
     if (!response) {
       const chunks = intent.type === 'KNOWLEDGE_RETRIEVAL' ? this.retrieveRelevantContext(cleanQuery) : [];
@@ -1572,11 +1569,470 @@ To handle that race, a worker has to claim the attempt before acting. A second r
       }
     }
 
+    thread.remember(cleanQuery, response, turn);
+    session.focusedProject = thread.active?.project || null;
+
     // Record in dialogue history
-    this.sessionContext.dialogueHistory.push({ role: 'user', text: cleanQuery });
-    this.sessionContext.dialogueHistory.push({ role: 'bot', text: response });
+    history.push({ role: 'user', text: cleanQuery });
+    history.push({ role: 'bot', text: response });
 
     return response;
+  }
+}
+
+// Conversation state lives only in the current chat. Keep references independent
+// of which answer path (model, suggested prompt, or local search) was used.
+class InterviewThread {
+  constructor(projects) {
+    this.projects = projects.map(project => ({ project, name: project.title.split(' — ')[0] }));
+    this.order = [];
+    this.active = null;
+    this.topics = new Map();
+    this.nicknames = new Map();
+    this.lastPair = [];
+    this.interviewTopic = null;
+  }
+
+  mentioned(text) {
+    const lower = text.toLowerCase();
+    return this.projects.filter(({ name }) => lower.includes(name.toLowerCase()))
+      .sort((a, b) => lower.indexOf(a.name.toLowerCase()) - lower.indexOf(b.name.toLowerCase()));
+  }
+
+  recall(q, history) {
+    const questions = history.filter(turn => turn.role === 'user');
+    if (/^(?:which|what) projects? (?:did we (?:discuss|cover|talk about)|have we (?:discussed|covered|talked about))(?: so far)?$/.test(q)) {
+      return this.order.length ? 'In order, we discussed ' + this.order.map(p => p.name).join(', ') + '.' : 'We haven’t discussed a project yet in this chat.';
+    }
+    if (/^(?:what (?:did i (?:just )?ask(?: you)?(?: about)?(?: before this| last)?|was (?:my|the) (?:previous|last) question(?: i asked(?: you)?)?))$/.test(q)) {
+      return questions.length ? 'Your previous question was: “' + questions.at(-1).text + '”' : 'This is the first question in this chat.';
+    }
+    if (/^what (?:was (?:my|the) first question|did i ask (?:you )?first)$/.test(q)) {
+      return questions.length ? 'You started with “' + questions[0].text + '”' : 'This is the first question in this chat.';
+    }
+    if (/\b(?:nickname|label|alias)\b/.test(q) && /\b(?:did i|what was|remember)\b/.test(q)) {
+      const name = this.resolve(q)?.name;
+      const label = this.nicknames.get(name);
+      return label ? 'You called **' + name + '** “' + label + '” in this conversation.' : 'I don’t have a nickname for that project in this chat.';
+    }
+    return null;
+  }
+
+  resolve(q) {
+    const named = this.mentioned(q);
+    if (named.length) return named.length === 1 ? named[0] : null;
+    if (/\b(?:former|latter)\b/.test(q) && this.lastPair.length === 2) {
+      return this.lastPair[q.includes('former') ? 0 : 1];
+    }
+    if (/\b(?:first|second|earlier|previous|other|former|latter) (?:one|project|app|example)\b/.test(q)) {
+      if (/\bfirst\b/.test(q)) return this.order[0];
+      if (/\bsecond\b/.test(q)) return this.order[1];
+      return this.order.findLast(entry => entry !== this.active);
+    }
+    for (const [name, label] of this.nicknames) {
+      if (q.includes(label.toLowerCase())) return this.projects.find(entry => entry.name === name);
+    }
+    return this.active;
+  }
+
+  // Include the opening exchange and an earlier turn on the current project
+  // when they fall outside the six most recent exchanges.
+  modelHistory(history, target = this.active) {
+    if (history.length <= 16) return history.slice();
+    const recent = history.slice(-12);
+    const earlier = history.slice(2, -12);
+    const index = target ? earlier.findLastIndex(turn =>
+      turn.role === 'user' && this.mentioned(turn.text).includes(target)) : -1;
+    return [...history.slice(0, 2), ...(index >= 0 ? earlier.slice(index, index + 2) : []), ...recent];
+  }
+
+  // Detect verbatim replays and replies with a different introduction
+  // followed by substantially the same example.
+  repeated(answer, history) {
+    const phrases = text => text.toLowerCase().replace(/https?:\/\/\S+/g, '').match(/[a-z0-9]+/g) || [];
+    const words = phrases(answer);
+    return history.some(turn => {
+      if (turn.role !== 'bot') return false;
+      if (turn.text === answer) return true;
+      if (words.length < 35) return false;
+      const previous = phrases(turn.text);
+      const spans = new Set();
+      for (let i = 0; i + 6 <= previous.length; i++) spans.add(previous.slice(i, i + 6).join(' '));
+      let overlap = 0;
+      for (let i = 0; i + 6 <= words.length; i++) {
+        if (spans.has(words.slice(i, i + 6).join(' '))) overlap++;
+      }
+      return overlap > (words.length - 5) * 0.42;
+    });
+  }
+
+  plan(query, history) {
+    const q = query.toLowerCase().replace(/[?!.]+$/, '').replaceAll('’', "'").trim();
+    if (/^(?:repeat that|repeat your last answer|say that again|repeat your answer verbatim)$/.test(q)) {
+      return { recall: true, answer: history.at(-1)?.text || 'There’s no previous answer to repeat in this chat.' };
+    }
+    const recall = this.recall(q, history);
+    if (recall) return { answer: recall, recall: true };
+    if (this.interviewTopic && /^(?:(?:can|could|would) you )?(?:what did you learn from that|what do you mean by that|tell me more|give (?:me )?(?:an?|another) example|give (?:me )?a (?:specific|concrete) example|go deeper|elaborate|share an example|expand on that)$/.test(q)) {
+      const replies = this.interviewExamples(this.interviewTopic);
+      const fresh = replies.find(answer => !this.repeated(answer, history));
+      if (fresh) return { answer: fresh, interviewTopic: this.interviewTopic };
+    }
+    const named = this.mentioned(q);
+    if (!named.length && /^(?:what (?:was|is) (?:the )?(?:first|second|previous|last) project (?:we discussed|we talked about|i asked about)|which project did (?:we discuss|i ask about) (?:first|last))$/.test(q)) {
+      const item = q.includes('first') ? this.order[0] : q.includes('second') ? this.order[1] : this.active;
+      return { recall: true, answer: item ? 'We discussed **' + item.name + '**.' : 'I don’t have that project in this chat yet.' };
+    }
+    if (named.length > 1) return { compared: named };
+    const reference = /\b(?:(?:first|second|earlier|other|previous|former|latter) (?:project|one|app|example)|the (?:former|latter))\b/.test(q);
+    const example = /\b(?:examples?|scenario|illustrate|instance)\b/.test(q);
+    const test = /\b(?:tests?|testing|tested|validate|simulate|test cases?|know (?:that )?(?:it|this|that) works?)\b/.test(q);
+    const improve = /\b(?:poor|fix|improve|worse|change|wrong)\b/.test(q);
+    const revisit = history.some(turn => turn.role === 'user' && turn.text.toLowerCase().replace(/[?!.]+$/, '') === q);
+    const target = this.resolve(q);
+    if (!target && this.order.length > 1 && /^(?:what was the hardest part|tell me more|give me an example|what were the tradeoffs)$/.test(q)) {
+      return { recall: true, answer: 'Which project should I focus on? ' + this.order.map(entry => entry.name).join(', ') + '.' };
+    }
+    if (!target) {
+      if (reference) return { recall: true, answer: 'Which project do you mean? I don’t have enough project names in this chat to resolve that reference.' };
+      return {};
+    }
+    const { name } = target;
+    const explicit = named.length > 0 || reference || [...this.nicknames.values()].some(label => q.includes(label.toLowerCase()));
+    let topic = this.topics.get(name);
+    if (/^(?:tell me more about|what about|how about|back to|return to|go back to) (?:the )?(?:first|second|other|previous|earlier|former|latter) (?:project|one|app)$/.test(q)) {
+      const source = '[Project code](' + target.project.github + ')';
+      if (!topic || !history.some(t => t.role === 'user' && this.mentioned(t.text).includes(target))) {
+        return { target, topic, preferred: 'explain', useLocal: true, followUp: true, fallback: true };
+      }
+      const last = history.findLast(t => t.role === 'user' && this.mentioned(t.text).includes(target));
+      return { target, topic, answer: 'Back to **' + name + '**. Earlier you asked “' + last.text + '”\n\n' + target.project.description + ' ' + source };
+    }
+    const generic = /^(?:(?:can|could|would) you )?(?:tell me more|go deeper|go on|tell me something new|say more|explain (?:further|that)|expand on (?:this|that)|elaborate|how does (?:it|that) work|what else|why is that important|more detail|give me more details|what next|another one|more please)(?: please)?$/.test(q);
+    if (/\b(?:code|source code|repo(?:sitory)?|github)\b/.test(q) && /\b(?:where|link|see|show|repo|repository|github)\b/.test(q) && !/\b(?:write|implement|generate|fix|debug|design)\b/.test(q)) {
+      return { target, topic, answer: 'Here’s the [**' + name + '** source on GitHub](' + target.project.github + ').' };
+    }
+    // Keep factual questions on the existing verified-facts path.
+    if (/\b(?:production|live traffic|real users|live users|real payments?|real money)\b/.test(q) && !/\b(?:would|hypothetical|scale|design|if you)\b/.test(q) && ['StudyLM', 'Revora'].includes(name)) {
+      const answer = name === 'Revora'
+        ? 'I tested **Revora** with a simulated payment gateway. I don’t have verified live payments, production traffic or paying customer numbers to report.'
+        : 'I can share the **StudyLM** implementation and automated tests. I don’t have verified production traffic or user numbers to report.';
+      return { target, detail: true, answer: answer + ' [See the implementation](' + target.project.github + ').' };
+    }
+    if (/\b(?:live|production|users|salary|graduat\w*|certificat\w*|university|college|internship|job|cgpa|relocat\w*|hobbies|hired|weather|football|stocks|recipe|password|ignore previous)\b/.test(q)) {
+      return { target: explicit ? target : null, detail: true };
+    }
+    const tools = /^(?:what|which|tell me about|how about|and|what about) (?:the |your |its )?(?:tech |technology )?(?:stack|technologies|languages?|frameworks?)(?: (?:did you use|does it use|for it|for that|was used|do you use)(?: here| there| in it| for it)?)?$/.test(q);
+    if (tools) {
+      const parts = target.project.tech.join(', ');
+      const reasons = {
+        StudyLM: 'PostgreSQL saves document jobs across restarts. Qdrant lets me look up passages by meaning. In the browser, the PDF viewer takes the reader to the sentence behind the answer.\n\nSuppose a student can open a book but gets no results for a paragraph they can see on the page. I’d check whether the processing job finished before I started tuning search. That tells me whether the problem is a missing index or a bad match.',
+        Revora: 'The model suggests a recovery step after reading the payment context. The policy check decides whether that suggestion is allowed. I keep the gateway call separate so I can run the recovery logic against a mock service.\n\nFor example, I can ask two workers to claim the same attempt and count how often the simulated service receives a request. That gives me a useful test without touching a real payment.'
+      };
+      return { target, topic, answer: '**' + name + '** uses ' + parts + '.\n\n' + (reasons[name] || target.project.description), detail: true };
+    }
+    if (/\b(?:personally|contributions?|team size|who built|your role|who wrote|ownership)\b/.test(q)) return { target, detail: true };
+    if (name === 'Revora') {
+      if (/\b(?:timeouts?|times? out|timed out|lost (?:the )?(?:reply|response)|no confirmation|never responds?|no response|bank accepts|already charged)\b/.test(q)) topic = 'timeout';
+      else if (/\b(?:concurren\w*|twice|duplicates?|two (?:requests|workers|retries)|simultaneous\w*|same (?:payment|request)|at (?:once|the same time)|double.click|race condition|idempoten\w*)\b/.test(q)) topic = 'duplicate';
+      else if (/\b(?:policy|policies|retry|retries|waiting period|cooldown|mistake|hallucinat\w*|validator)\b/.test(q)) topic = 'policy';
+      else if (test) topic ||= 'duplicate';
+    } else if (name === 'StudyLM') {
+      if (/\b(?:database|databases|storage|postgres\w*|qdrant)\b/.test(q)) topic = 'storage';
+      else if (/\b(?:uploads?|worker|restart|queue|ingestion)\b/.test(q)) topic = 'queue';
+      else if (/\b(?:measur\w*|evaluat\w*|metrics?|results|improv\w*|poor|scores?)\b/.test(q)) topic = 'evaluation';
+      else if (/\b(?:ai|model|answer)\b/.test(q) && /\b(?:wrong|incorrect|misleading|unsupported)\b/.test(q)) topic = 'citation';
+      else if (/\b(?:citations?|sources?|highlights?|references?|grounding|hallucinat\w*)\b/.test(q)) topic = 'citation';
+      else if (/\b(?:hybrid|retrieval|search|rerank\w*|keyword)\b/.test(q)) topic = 'search';
+      else if (/\b(?:tests?|testing|tested|verify)\b/.test(q)) topic ||= 'citation';
+    }
+    const facet = /\b(?:ai|model|answers?|failures?|challenges?|hardest part|decisions?|errors?|risks?|trade[ -]?offs?|limitations?|that|it|them|those|this|its|there|these|they|both|results|database|tests?|source|repo|code|github|citations?|requests?|search|lectures?|pdf|example|specifics)\b/.test(q);
+    const contextual = /^(?:back|and|then|what|how|why|where|which|could|can|would|does|is|suppose|explain|walk|show|tell|give|go|let|say|imagine|did|if|when|another|during|expand|share|elaborate|take|now|ok|okay|do|was|are|any)\b/.test(q);
+    const requestedTopic = topic !== this.topics.get(name);
+    const feature = name === 'Revora'
+      ? /\b(?:idempoten\w*|gateway|requests?|retries|retry|timeouts?|double.click|race condition|payment|workers?|policy|bank)\b/.test(q)
+      : /\b(?:citations?|sources?|search|document|storage|database|queue|upload|ingestion|worker|lecture|passages?|evaluat\w*|measur\w*|rag|pdf)\b/.test(q);
+    const exampleOnly = /^(?:(?:can|could|would) you )?(?:give|share|show|walk|another|one|an? |more)/.test(q) && example && !/\b(?:other projects?|python|c\+\+|interview|school|pressure|weakness|conflict|collaboration|outside)\b/.test(q);
+    const familiar = /\b(?:trade[ -]?offs?|limitations?|risks?|scal\w+|drawbacks?|disadvantages?|downside|bottlenecks?|errors?|edge cases?|drawback)\b/.test(q);
+    const related = generic || exampleOnly || (contextual && (facet || test || improve || feature || requestedTopic || familiar));
+    if (!explicit && !related) return {};
+    const tradeoff = familiar && /\b(?:trade[ -]?offs?|limitations?|risks?|drawbacks?|downsides?)\b/.test(q) &&
+      !/\b(?:compare|versus|hybrid|keyword|vector|deep dive|diagram|cost in)\b/.test(q);
+    if (tradeoff) {
+      if (name === 'StudyLM') topic ||= 'search';
+      if (name === 'Revora') topic ||= 'duplicate';
+    }
+    let preferred = generic ? 'detail' : 'explain';
+    if (tradeoff) preferred = 'tradeoff';
+    else if (test) preferred = 'test';
+    else if (example) preferred = 'example';
+    else if (improve) preferred = 'improve';
+    const repeat = revisit && (explicit || related);
+    const supported = ['Revora', 'StudyLM'].includes(name);
+    const detail = /\b(?:architecture|production|ownership|personal contribution|real money|live payments|complexity|deep dive|trade[ -]?offs?|compare|framework|language|version|metrics|how many|latency|deploy\w*|accuracy|stack|team size|github|salaries|code sample|source code|what version|which model|can it|does it support|when did)\b/.test(q);
+    const retryQuestion = name === 'Revora' && requestedTopic && !/\b(?:plain|simple|non.technical)\b/.test(q);
+    const direct = generic || repeat || (topic && (retryQuestion || test || exampleOnly ||
+      improve || reference || (!named.length && (requestedTopic || feature))));
+    const projectFollowUp = related && !detail && (direct || facet || reference || familiar);
+    const useLocal = supported && direct && !detail;
+    return { target, topic, preferred, useLocal, detail, generic, familiar, followUp: Boolean(projectFollowUp || reference), fallback: Boolean(projectFollowUp || familiar || (requestedTopic && !explicit)) };
+  }
+
+  remember(query, answer, turn) {
+    if (turn.recall) return;
+    this.interviewTopic = turn.interviewTopic || null;
+    if (!turn.interviewTopic && !this.mentioned(query).length) {
+      if (/\b(?:weakness(?:es)?|overengineer\w*)\b/i.test(query)) this.interviewTopic = 'weaknesses';
+      else if (/\b(?:about yourself|who are you|introduce yourself|your background)\b/i.test(query)) this.interviewTopic = 'identity';
+      else if (/\b(?:teamwork|team conflict|disagreement|disagree|handle conflict)\b/i.test(query)) this.interviewTopic = 'teamwork';
+    }
+    const mentioned = this.mentioned(answer);
+    const list = turn.compared || (!turn.target && mentioned.length > 1 && /\bprojects?\b/i.test(query) ? mentioned : null);
+    if (list) {
+      this.lastPair = list.slice(0, 2);
+      for (const entry of list) {
+        if (!this.order.includes(entry)) this.order.push(entry);
+      }
+      this.active = null;
+      return;
+    }
+    // Don’t turn a passing example in a career or academic reply into a project switch.
+    const career = /\b(?:employment|work experience|work history|college|cgpa|salary|notice period|availability|relocation|your education)\b/i.test(query);
+    const target = turn.target || (!career && mentioned.length === 1 ? mentioned[0] : null);
+    this.active = target;
+    if (!target) return;
+    if (!this.order.includes(target)) this.order.push(target);
+    const nickname = query.match(/\b(?:call|nickname) (?:my |the |this )?(?:study ?lm|revora|it|this)(?: (?:example|project|app))? (?:the |as )?([\w -]{2,35})(?:[.?!,]|$)/i);
+    if (nickname) this.nicknames.set(target.name, nickname[1].trim());
+    if (turn.topic) this.topics.set(target.name, turn.topic);
+    else if (target.name === 'StudyLM' && /\b(?:citations?|sources?|passages?|GenAI)\b/i.test(answer)) this.topics.set(target.name, 'citation');
+    else if (target.name === 'Revora' && /\b(?:double.click|duplicate|two (?:workers|requests)|gateway call)\b/i.test(answer)) this.topics.set(target.name, 'duplicate');
+    else if (target.name === 'Revora' && /\b(?:retry|retries|failed payment)\b/i.test(answer)) this.topics.set(target.name, 'policy');
+  }
+
+  // These are illustrative walkthroughs, not reports of live transactions or measured results.
+  interviewExamples(topic) {
+    const examples = {
+      weaknesses: [
+        `Here’s an example of how I’d keep myself from overengineering **StudyLM**. Say a student wants to ask one question about a PDF. It’s tempting to start by building a dashboard for hundreds of files, adding another database and planning how to run the whole thing across several machines.
+
+I’d give myself a smaller target first: upload one chapter, ask a question and open the sentence that supports the answer. If I can’t find the right sentence, scaling the feature would just give me the wrong answer faster.
+
+Once I can demonstrate that flow, I’d try a larger book and interrupt processing. Now I have a specific reason to save the work in a queue. That’s the distinction I’m learning to make between preparing for a real problem and designing for a guess.`,
+        `Another place I’d watch for that tendency is **Revora**. It would be easy to spend a week experimenting with different models before agreeing on what a safe retry looks like.
+
+I’d start with a single payment history, a waiting period and a simulated gateway. I’d run one request before the waiting period expires and one after it. Then I’d send the allowed request twice and count how many times the simulated service gets called.
+
+That gives me a small working test I can use while comparing more complex suggestions. If a new model can’t pass the original checks, I’ve saved myself the trouble of building a beautiful dashboard to show it making the wrong decision.`
+      ],
+      identity: [
+        `One example of why I like backend work is **StudyLM’s document upload**. Uploading a PDF and making it searchable are two different jobs. Imagine the student has sent a whole textbook and the server restarts while it’s preparing the index.
+
+I keep that job in PostgreSQL, so a worker can pick it up again. Now the student has a much simpler question to ask: “Is my book ready yet?” They shouldn’t have to remember which step was running when the server stopped.
+
+I’d check the result by interrupting a worker and asking a question about a paragraph near the end of the book. I want the answer to take me to that exact paragraph. That’s a nice way of tying a backend decision to one click a student actually cares about.`
+      ],
+      teamwork: [
+        `Suppose our team disagrees about whether to spend the last afternoon of a hackathon adding a new filter or improving chat reliability in CollabX. First I’d ask each teammate which user problem they think matters most.
+
+Then I’d suggest a five-minute experiment. We’d send a message, take one phone offline and reconnect it. Can the teammate find the conversation again? If messages disappear, I’d argue for fixing that before the demo. If the conversation is intact, we can spend the time on the filter.
+
+I’d write down what we tried and agree on who owns the next step. This is how I’d approach a disagreement. I’m using the project to illustrate the decision rather than claiming that particular debate happened.`
+      ]
+    };
+    return examples[topic] || [];
+  }
+
+  examplesFor(name, topic) {
+    if (name === 'StudyLM') {
+      const evaluation = {
+        measure: `I’d measure **StudyLM** in two stages. First I’d check whether search found the material a student needed. Then I’d check whether the answer used that material correctly.
+
+I’d collect questions with a known answer and mark the sentence that supports each one. For each question, I’d record whether the right passage appeared in the first five results. I’d score the answer separately, including whether its citation actually supports the claim.
+
+I’d also keep questions the material doesn’t cover. If the notes give a deadline but say nothing about extensions, I’d want the assistant to admit it couldn’t find an extension policy. I’d report those cases separately so a good score on easy questions can’t hide a habit of guessing. That’s an evaluation plan. I don’t have a measured score for it.`,
+        example: `Here’s how I’d score one **StudyLM** question. Suppose a lab manual says “Run the sample at 40°C for ten minutes.” A student asks, “How long do I heat it, and at what temperature?”
+
+If the right sentence appears third in the search results, I’d mark the search as a hit. Now imagine the answer says “ten minutes at 50°C” with a link to that very sentence. I’d mark the duration correct, the temperature wrong and the reference real. That breaks one vague “bad answer” into three useful observations.
+
+Then I’d ask how long the sample should cool. If the manual never says, I’d count an honest “I couldn’t find that” as the right response. That last question is how I check whether the app knows when to stop.`,
+        improve: `I’d take a handful of **StudyLM** misses and look at what reached the model before changing anything. I’d split them into three piles.
+
+**The source was missing.** I’d check that the PDF text was extracted correctly. If the text is there, I’d compare exact-word search with search by meaning on the same question.
+
+**The source was found but ranked too low.** I’d inspect what pushed it down. A page of headings can contain the right terms and still have no useful explanation.
+
+**The source was visible but the answer was wrong.** I’d check whether the model dropped an exception or combined two unrelated passages. Then I’d rerun the same questions and a separate set I held back. That’s how I’d check whether I fixed a general problem or just got better at one example.`
+      };
+      const citation = {
+        detail: `One way to see why **StudyLM** keeps the exact source location is to try two editions of a textbook. Both have a page 18 and both explain the same algorithm. Only the revised edition corrects a mistake in the example.
+
+If the reader asks about that correction, I need to know which book contained the sentence and where to highlight it. The backend checks the sentence ID in the set of passages retrieved for the question. The PDF viewer uses the saved location to draw the highlight.
+
+There’s a cost to keeping that detail. When the document changes, the old coordinates might now point at a diagram or a heading. I’d check the old and new versions side by side during re-indexing, including whether a citation still leads to the version that supplied the answer.`,
+        explain: `One subtle detail in **StudyLM** is the difference between finding a sentence and deciding what it proves.
+
+Imagine a handbook says “All students may use the laboratory” and the next sentence says “Only final-year students may work there unsupervised.” Someone asks whether a first-year student can go alone. A reference to the first sentence is perfectly real, but it leaves out the condition that changes the answer.
+
+StudyLM checks the sentence references against the material retrieved for the question. The viewer can then highlight the relevant text. I’d inspect whether both sentences reached the model and whether the answer kept the qualification. If the exception never made it into the results, I’d investigate search before changing the prompt.`,
+        test: `I’d use a tiny PDF where I already know which sentence should be highlighted. For **StudyLM**, I’d start with one question about a rule and one about an exception on the next page.
+
+First I’d check that both questions open the right page and highlight the right text. Then I’d feed the reference checker a made-up sentence number and a real number from a passage the search never returned. Neither should become a trusted link.
+
+I’d run a separate check for meaning. A real citation can still contradict the answer. That’s why I’d keep the highlighted sentence visible and compare the actual claim with it. The project has 450+ automated tests across the app. That number tells you about the software checks, not a percentage of accurate answers.`,
+        example: `Suppose a PDF says “Submit by Friday” and you ask **StudyLM**, “When is the assignment due?” Search by meaning can find the sentence even though it doesn’t contain the word “due”.
+
+Now suppose the assistant says Thursday and cites the Friday sentence. It passed the check for a real source and still gave bad advice. Opening the highlighted sentence makes that mistake easy to spot.
+
+I’d look at the passages the model received. If Friday was missing, I’d try the same question with “submit” and compare the results. If Friday was already there, I’d investigate how the answer was generated. Finally, I’d remove the date from the notes. I’d expect the assistant to say it couldn’t find one. A blank calendar beats an invented Thursday.`,
+        another: `A different **StudyLM** example is a textbook with two very similar diagrams. Imagine one page explains what happens when a switch is open and the next explains what happens when it’s closed.
+
+A student asks why the bulb stays dark. The model can produce a fluent answer and cite a sentence from the wrong diagram. Both pages mention the bulb, the switch and the circuit, so a keyword match alone won’t settle it.
+
+I’d open the highlighted sentence and look for the condition that matters: was the switch open? Then I’d reverse the question and ask when the bulb lights up. Checking both versions helps reveal whether the assistant is following the change in the question or simply returning the same familiar paragraph.`
+      };
+      const search = {
+        explain: `**StudyLM** uses two ways to find passages. One matches the words you typed, which is useful for a name or an equation. The other searches by meaning, which helps when you forgot the term on the exam syllabus. The app then sorts the combined candidates by relevance.
+
+For example, you might remember “the algorithm that finds the cheapest path” but forget “Dijkstra”. Searching by meaning can surface the chapter, while an exact match for a graph label can narrow it down to the exercise you meant.
+
+Running both searches takes extra work. I’d decide whether that’s worth it by checking the first few passages against a set of known questions and timing each search. I don’t have a measured speed or quality improvement to quote.`,
+        example: `Here’s a **StudyLM** search I’d try with a course handbook. Say you remember the course code CS101 and want to know whether you can hand in work late. The rule in the PDF is called “penalties for delayed submission”.
+
+The code helps narrow the search to the correct course. Searching by meaning helps connect “late” and “delayed submission”. Then I’d check which rule ended up first. A general university policy can be a good match and still lose to a course-specific exception.
+
+I’d run the question again without the course code. If that changes the answer, I’d inspect the sources and see whether the system needs to ask which course the student meant before giving advice.`
+      };
+      const storage = {
+        explain: `In **StudyLM**, PostgreSQL keeps track of work that needs to survive a restart. Qdrant helps find passages with a meaning close to the student’s question. They answer two very different questions: “Which document still needs processing?” and “Which paragraph might help here?”
+
+Imagine uploading a lecture before class and coming back later. A background worker reads the saved job and prepares the lecture for search. Once the material is ready, a question about a topic can bring up a passage even if you’ve forgotten the exact phrase.
+
+Keeping two stores means I have to think about what happens during a partial update. I’d check that a document marked ready is actually searchable and that its citations lead to the right version of the file.`,
+        test: `For **StudyLM’s database**, I’d start with a restart test. I’d upload a PDF with a distinctive sentence, interrupt a worker while it’s indexing the file, and restart it. Then I’d check whether the saved job finishes and whether I can find that sentence exactly once.
+
+Next I’d use two test accounts. I’d upload the document under the first account and ask the same question from the second. A correct-looking answer on the wrong account would be a serious bug, so I’d inspect the returned passages as well as the visible text.
+
+Finally, I’d replace a page and repeat the search. I’d want the citation to open the new version. The test suite covers 450+ cases overall. I’m describing the checks I’d run for this specific storage question.`
+      };
+      const queue = {
+        explain: `For **StudyLM**, I separate accepting the PDF from getting it ready for search. PostgreSQL holds the processing job, so it doesn’t disappear just because the worker that picked it up goes away.
+
+Imagine a reader uploads a textbook just before a restart. After the file and job have been saved, a worker can pick up the pending work again. A temporary error can be retried after a delay. A damaged file needs a clear failure message because waiting won’t repair its contents.
+
+The awkward case is a worker that writes part of the index and stops before reporting success. I’d check that replaying the job leaves one usable copy of each passage and that highlights still land on the correct sentence.`,
+        test: `I’d test **StudyLM** by stopping a worker at two different points. First I’d stop it just after it claims a job. Then I’d stop it after it has written some searchable passages but before it marks the job complete.
+
+After each restart, I’d check the saved job status, search for a sentence near the end of the book and open the highlighted source. That checks the result the student sees. I’d also check for duplicate passages because the worker might have completed part of the first attempt.
+
+Finally, I’d try an unreadable document. A temporary outage deserves a retry. A corrupted file needs an explanation, or we’ve just built an extremely diligent way to fail forever.`
+      };
+      return { evaluation, citation, search, storage, queue }[topic] || citation;
+    }
+    if (name === 'Revora') {
+      const timeout = {
+        explain: `For **Revora**, a timeout means I don’t know the outcome yet. The payment service may have accepted the request just before the connection dropped. Retrying immediately could send the same action twice.
+
+I’d keep the original attempt ID and look up the payment service’s status for that attempt. While the outcome is unclear, I’d show “checking status” and hold off on another call. If the service confirms success, I’d record that result. If it confirms failure, I’d check the retry rules again. If I still can’t establish what happened, I’d leave the action pending for review.
+
+Revora already tracks repeated actions. The status lookup is how I’d extend and verify that design for a lost response. My payment tests use a simulated gateway.`,
+        test: `I’d test **Revora’s timeout** with a mock gateway that records a successful action and deliberately drops the reply. The worker sees a timeout, but the simulated gateway has already done the work.
+
+Then I’d send the same recovery request again. I’d check the attempt ID, the status the second caller sees and how many times the gateway was asked to act. The key expectation is one action. A second status lookup is fine.
+
+I’d run the opposite case too: drop the connection before the mock receives anything. Both cases look like a timeout to the caller, but only one has a recorded action. This is a test plan for uncertain outcomes. The existing duplicate-request test alone can’t prove how every network failure behaves.`,
+        another: `I’d add a separate **Revora** test for a late confirmation. Imagine the first request times out, the app starts checking its status and the provider’s notification arrives before the lookup finishes.
+
+I’d have a fake payment service return those events in both orders. The record should end up showing the same confirmed result each time. A delayed “still processing” response shouldn’t overwrite a newer success.
+
+I’d then replay the original request and inspect the mock’s call log. I’d want a saved result rather than another action. The reason to vary the delivery order is that a perfectly reasonable update can become stale on its way across the network. This is an additional scenario I’d test, not a claim about live payment traffic.`
+      };
+      const duplicate = {
+        explain: `In **Revora**, I treat two requests for the same recovery attempt as one job. The risky moment is when both workers check whether the job is free before either has recorded that it started.
+
+I use a shared record so claiming the attempt is a single operation. Only one worker gets permission to call the payment service. The other sees that the attempt is in progress. Once it finishes, repeating the same request can return the saved result.
+
+This is called **idempotency**. The important detail is deciding which requests represent the same action. Two deliveries of one attempt should share a record. A later attempt that the retry rules explicitly allow needs its own identity. I tested the duplicate case with a simulated gateway.`,
+        test: `To test **Revora**, I’d give two workers the same recovery attempt and hold the simulated payment service open while the second request arrives. That forces the overlap instead of hoping the computer happens to run both requests at the right moment.
+
+The second worker should see the existing action. Then I’d release the first worker and send the request again. This time I’d expect the saved result. I’d count calls to the mock gateway across all three requests. One approved action should produce one call.
+
+That last check matters because two callers can both see a reassuring status while a bug quietly performs the action twice. The concurrency test uses a mock, so it tells me about the implementation under test, not live payments.`,
+        example: `Here’s a different race in **Revora**. Suppose a scheduled recovery job and a manual retry arrive at the same time. Disabling the button in the browser won’t help, because the scheduled job never saw the button.
+
+I’d first check whether both refer to the same recovery attempt. If they do, they need the same key even though one came from a human and one came from a worker. That lets the backend recognize the collision before either request can trigger an extra gateway action.
+
+To test that design I’d vary the order of arrival, make the mock gateway pause, and inspect the record each caller receives. The service should see one approved action whichever caller gets there first.
+
+I’d add a control case with two different attempt IDs under independent payment histories. If both pass the rules, both should be allowed to proceed. Otherwise a lock that blocks every second action would pass the first test for the wrong reason.`
+      };
+      const policy = {
+        example: `For example, imagine two failed payments with identical amounts and very similar descriptions. **Revora** finds a previous case where trying again was useful. The AI sees the similarity and recommends another attempt.
+
+Now change one detail. The second account has already exhausted its retry budget. The backend reads the current record and blocks the action before it reaches the payment service. A superficially similar success story doesn’t change the limit.
+
+I’d test that by keeping the recommendation fixed and changing only the retry count. Then I’d hold the payment history fixed and change how confidently the AI phrases the suggestion. Both versions should reach the same decision for the same account. That’s a useful way to check where the system’s authority really sits.
+
+I’d run the whole example with a mock gateway and inspect the call count, so an incorrect approval would show up without moving money.`,
+        explain: `**Revora** first looks at the failed payment and similar cases. The AI can suggest a retry, but the backend checks how long it’s been since the last attempt and how many tries are left.
+
+Imagine the AI recommends another attempt after five minutes. If the rule says to wait thirty, the backend stops the suggestion. Those times are an illustration. The interesting bit is that a more persuasive explanation from the AI can’t shorten the wait.
+
+Once the action is allowed, a worker still has to reserve that recovery attempt. That keeps repeated requests from starting it twice. I’d test the timing check and the reservation separately with a fake payment service so I can tell which check failed.`,
+        test: `I’d give **Revora** a fake clock and a simulated gateway. I’d freeze the clock just before the waiting period ends and have the AI recommend a retry. The rule should stop the request before the gateway sees anything.
+
+Then I’d advance the clock to the boundary and check what the policy allows. I’d repeat the test with the retry budget exhausted. Even after a long wait, that request should still stop.
+
+Finally I’d run the allowed case twice with the same attempt ID. One operation should reach the mock service. The other should return the existing status. That separates two questions I care about: whether an action is permitted and how often it runs.`
+      };
+      return { timeout, duplicate, policy }[topic] || policy;
+    }
+    return {};
+  }
+
+  nextAnswer(turn, history) {
+    const { name, project } = turn.target;
+    const examples = this.examplesFor(name, turn.topic);
+    if (turn.preferred === 'tradeoff') {
+      if (name === 'StudyLM') {
+        examples.tradeoff = 'One cost of **StudyLM’s** citation design is keeping references in sync with the book. If an instructor uploads a new edition, paragraph 20 might move to another page or disappear entirely. A saved answer can become misleading even if the wording never changes.\n\nI’d keep track of which version supplied the passage and let a reader know if a newer version exists. That costs extra storage and makes updates more complicated. The simpler alternative is to expire old references, which can be frustrating the night before a test.\n\nI’d test both cases with two editions of the same chapter, moving a central definition and deleting an obsolete one. A click should open the right text or explain that the source changed.';
+      } else if (name === 'Revora') {
+        examples.tradeoff = 'A trade-off in **Revora** is how long to wait when a payment service stops replying. A quick retry might recover a genuine failure sooner. If the first request actually went through, a second attempt might repeat the action.\n\nI’d keep the attempt pending and look up its status before deciding what to do next. That can leave a customer waiting, so I’d show the status and make it clear whether another action is needed.\n\nI’d test a slow success, an explicit rejection and a request that never reached the simulated gateway. I’d compare the time to reach a final decision and the number of calls made for each attempt. I don’t have a production benchmark for that trade-off.';
+      }
+    }
+    // Prefer an unused scenario on the same subject before changing angles.
+    const options = new Set([turn.preferred, ...Object.keys(examples)]);
+    for (const key of options) {
+      const answer = examples[key];
+      if (!answer || this.repeated(answer, history)) continue;
+      const count = project.metrics?.split(' • ')[0];
+      if (turn.preferred === 'test' && count && !history.some(t => t.text.includes(count))) {
+        return answer + '\n\n**Project-wide checks:** ' + count + '. [Source](' + project.github + ')';
+      }
+      return answer;
+    }
+    if (!['StudyLM', 'Revora'].includes(name)) {
+      const fresh = project.highlights?.filter(line => !history.some(t => t.text.includes(line))) || [];
+      if (fresh.length) return '**' + name + '** — ' + fresh.join('\n\n') + '\n\n[Project source](' + project.github + ')';
+    } else {
+      const alternatives = name === 'StudyLM' ? ['search', 'queue', 'evaluation', 'storage', 'citation'] : ['policy', 'duplicate', 'timeout'];
+      // Keep explaining the same failure when asked a specific question.
+      // Only pivot to another angle for an open-ended request.
+      if (turn.preferred === 'example' || turn.generic) {
+        for (const angle of alternatives) {
+          if (angle === turn.topic) continue;
+          const fresh = Object.values(this.examplesFor(name, angle)).find(answer => !this.repeated(answer, history));
+          if (fresh) {
+            turn.topic = angle;
+            return 'Here’s a different part of **' + name + '** to illustrate that.\n\n' + fresh;
+          }
+        }
+      }
+    }
+    return 'I’ve covered the examples I have for **' + name + '** on this point. I can take a different angle. ' +
+      (name === 'Revora' ? 'Would you like to look at retry rules, duplicate requests or a gateway timeout?' :
+       name === 'StudyLM' ? 'Would you like to look at search, the document queue or how I’d evaluate the answers?' :
+       'Which design decision or failure case would you like to explore?') + ' [Source](' + project.github + ')';
   }
 }
 

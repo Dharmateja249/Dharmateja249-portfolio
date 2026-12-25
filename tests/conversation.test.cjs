@@ -1,0 +1,145 @@
+const assert=require('node:assert/strict');
+const {test}=require('node:test');
+global.window={location:{hostname:'localhost',protocol:'file:'}};
+global.document={querySelector:()=>null};
+global.fetch=async()=>({ok:false});
+window.RESUME_DATA=require('../resume-data.js');
+require('../rag-engine.js');
+const engine=window.PortfolioRAG;
+const offline=async questions=>{
+  engine.resetConversation();
+  const results=[];
+  for (const [q,expected] of questions) {
+    const answer=await engine.askQuestion(q);
+    assert.match(answer,expected,q+': '+answer.slice(0,100));
+    assert(!results.includes(answer),'Replayed: '+q);
+    assert(!/undefined|I can answer questions about|have that detail in my portfolio/.test(answer));
+    results.push(answer);
+  }
+  return results;
+};
+test('New examples after repeated prompts, even offline',async()=>{
+  const a=await offline([
+    ['How does StudyLM verify citations?',/StudyLM/],
+    ['Give me an example',/StudyLM/],
+    ['Tell me more',/StudyLM/],
+    ['Can you give me an example?',/StudyLM/]
+  ]);
+  assert(a.every(answer=>answer.split(/\s+/).length>100));
+  assert.equal(a.filter(answer=>/Submit by Friday/.test(answer)).length,1);
+  await offline([
+    ['How does StudyLM verify citations?',/StudyLM/],
+    ['Give me an example',/Friday/],
+    ['How does StudyLM verify citations?',/StudyLM/],
+    ['Give me an example',/StudyLM/]
+  ]);
+});
+test('Payment timeout and tests use different scenarios',async()=>{
+  const a=await offline([
+    ['Tell me about Revora',/Revora/],
+    ['What if the payment service times out after receiving the request?',/timeout/],
+    ['How would you test that?',/mock|simulat/],
+    ['What about the tests?',/late|delayed/i]
+  ]);
+  assert(a.slice(1).every(answer=>answer.includes('Revora') && answer.split(/\s+/).length>100));
+});
+test('Switch projects, return by order and get the correct source link',async()=>{
+  await offline([
+    ['Explain StudyLM',/StudyLM/],
+    ['Now switch to Revora. How do retries work?',/retry|attempt/i],
+    ['What happens if it receives two requests at once?',/Revora/],
+    ['Back to the first project. How do students check the source?',/StudyLM/],
+    ['Where can I see the code?',/github.com.*StudyLM/i],
+    ['What about the second project?',/Revora/],
+    ['Where is the repository?',/github.com.*Revora/i]
+  ]);
+});
+test('Evaluation is distinct from tests and from measured outcomes',async()=>{
+ await offline([
+   ['Why should we hire you for a GenAI role?',/StudyLM/],
+   ['How would you measure that?',/first five|top five/],
+   ['Could you walk through one specific example?',/temperature|lab manual/],
+   ['What would you change if the results were poor?',/ranking|search/i]
+ ]);
+ await offline([['Tell me about StudyLM',/StudyLM/],['What about the database?',/PostgreSQL/],
+ ['What about the tests?',/restart/],['Where can I see the code?',/github.com.*StudyLM/i]]);
+});
+test('Conversation recall, project alias, reset and bounded context', async()=>{
+ const opening='For this interview, call my StudyLM example the blue notebook. How does StudyLM verify citations?';
+ await offline([[opening,/StudyLM/],['Explain Revora',/Revora/],['What nickname did I give the first project at the start of this conversation?',/blue notebook/i]]);
+ const {thread,dialogueHistory}=engine.sessionContext;
+ for(let i=0;i<10;i++)await engine.askQuestion('What is my CGPA?');
+ assert.match(await engine.askQuestion('What was my first question?'),/blue notebook/);
+ assert.match(await engine.askQuestion('What did I ask you about before this?'),/first question/);
+ const sent=thread.modelHistory(dialogueHistory);
+ assert(sent.length<=16 && sent[0].text===opening);
+ engine.resetConversation();
+ assert.equal(engine.sessionContext.focusedProject,null);
+ assert.equal(engine.sessionContext.dialogueHistory.length,0);
+ assert.doesNotMatch(await engine.askQuestion('What nickname did I give the first project?'),/blue notebook/i);
+});
+test('Do not reinsert a delayed answer after reset',async()=>{
+ const old=engine.askGemini;
+ try{
+   engine.resetConversation();
+   let finish;
+   engine.askGemini=()=>new Promise(resolve=>{finish=resolve});
+   const pending=engine.askQuestion('Explain StudyLM in depth');
+   engine.resetConversation();
+   finish('This answer belongs to the old conversation');
+   assert.equal(await pending,'');
+   assert.equal(engine.sessionContext.dialogueHistory.length,0);
+ }finally{engine.askGemini=old}
+});
+test('Model replies that replay the last walkthrough get a fresh example',async()=>{
+ const old=engine.askGemini;
+ try{
+   engine.resetConversation();
+   const first=await engine.askQuestion('Explain StudyLM');
+   engine.askGemini=async()=>first;
+   const next=await engine.askQuestion('Can you explain why that works in depth?');
+   assert.match(next,/StudyLM/);
+   assert.notEqual(first,next);
+ }finally{engine.askGemini=old}
+});
+
+test('Interviewer follow-ups stay with the last behavioral answer',async()=>{
+  await offline([
+    ['Tell me about yourself',/2027/],
+    ['Give me an example',/upload/],
+    ['What are your weaknesses?',/overengineer/i],
+    ['Could you give me an example?',/prototype|textbook|dashboard/i],
+    ['Can you give another example?',/Revora/]
+  ]);
+});
+test('Retain the payment topic across pronouns without claiming live transactions',async()=>{
+  await offline([
+    ['Explain Revora',/Revora/],
+    ['How does idempotency work?',/record|worker/],
+    ['And if the gateway times out?',/unknown|timeout/i],
+    ['How do you test that?',/mock|simulated/],
+    ['Did it process real money?',/simulated|mock/]
+  ]);
+});
+test('Direct facts and subject changes do not reuse an old project',async()=>{
+  await offline([
+    ['Explain StudyLM',/StudyLM/],
+    ['Which tech stack did you use?',/FastAPI/],
+    ['What is your CGPA?',/CGPA/],
+    ['When are you available to start?',/2027/]
+  ]);
+  assert.equal(engine.sessionContext.focusedProject,null);
+  assert.doesNotMatch(await engine.askQuestion('What about the tests?'),/StudyLM|Revora/);
+});
+test('No stale replies on switching back, code links stay factual',async()=>{
+  await offline([
+    ['Explain StudyLM',/StudyLM/],
+    ['What about the database?',/PostgreSQL/],
+    ['Tell me about Revora',/Revora/],
+    ['What about the first project?',/StudyLM/],
+    ['What would you test?',/restart/],
+    ['Where can I see the code?',/github.com.*StudyLM/i]
+  ]);
+  const last=engine.sessionContext.dialogueHistory.at(-1).text;
+  assert.equal(await engine.askQuestion('Repeat that'),last);
+});

@@ -138,6 +138,8 @@ document.addEventListener('DOMContentLoaded', () => {
   function resetConversation() {
     conversationHistory = [];
     window.PortfolioRAG?.resetConversation();
+    if (chatbotSendBtn) chatbotSendBtn.disabled = false;
+    if (askSubmitBtn) askSubmitBtn.disabled = false;
     if (chatbotMessages) {
       chatbotMessages.innerHTML = `
         <div class="chat-msg chat-msg-bot">
@@ -160,7 +162,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Send message to Backup Teja and preserve history
   async function sendChatMessage(query) {
-    if (!query || !query.trim()) return;
+    if (!query || !query.trim() || chatbotSendBtn?.disabled) return;
+    const session = window.PortfolioRAG?.sessionContext;
     const cleanQuery = query.trim();
 
     // 1. Ensure modal is open so recruiter sees the interaction
@@ -209,6 +212,7 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       // 5. Query the RAG Engine
       const answer = await window.PortfolioRAG.askQuestion(cleanQuery);
+      if (session !== window.PortfolioRAG?.sessionContext) return;
       const formattedAnswer = formatBotAnswer(answer);
 
       // Remove typing indicator
@@ -235,6 +239,7 @@ document.addEventListener('DOMContentLoaded', () => {
       conversationHistory.push({ role: 'bot', text: answer, time: formatTime() });
       scrollToMessage(userMsgEl);
     } catch (err) {
+      if (session !== window.PortfolioRAG?.sessionContext) return;
       console.error('Teja RAG Error:', err);
       const activeTyping = document.getElementById('chatbotTypingIndicator');
       if (activeTyping) activeTyping.remove();
@@ -256,9 +261,11 @@ document.addEventListener('DOMContentLoaded', () => {
       chatbotMessages.appendChild(errorMsgEl);
       scrollToMessage(userMsgEl);
     } finally {
-      if (chatbotSendBtn) chatbotSendBtn.disabled = false;
-      if (askSubmitBtn) askSubmitBtn.disabled = false;
-      if (chatbotInput) chatbotInput.focus();
+      if (session === window.PortfolioRAG?.sessionContext) {
+        if (chatbotSendBtn) chatbotSendBtn.disabled = false;
+        if (askSubmitBtn) askSubmitBtn.disabled = false;
+        if (chatbotInput) chatbotInput.focus();
+      }
     }
   }
 
