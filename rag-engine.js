@@ -1231,9 +1231,7 @@ I tested this with a mock gateway. I don’t have a live payment deployment to r
     if (names(project) === 'studylm' && /\b(?:citations?|references?)\b/.test(q) && /\b(?:verify|check|validate|work|verified)\b/.test(q) && !facet.test(q)) {
       return this.quickPromptAnswer('How does StudyLM verify citations?');
     }
-    if (names(project) === 'studylm' && /\b(?:hybrid search|keyword and vector|bm25)\b/.test(q) && !facet.test(q) && /\b(?:why|trade.offs?|compare|advantages?|disadvantages?)\b/.test(q)) {
-      return 'I use keyword search for exact terms like a course code and vector search for paraphrases. If your notes say “late submission penalty” and you ask about a “late fee”, the second search can find the connection.\n\nThe trade-off is that **StudyLM** has to run two searches and rank their combined results. That adds work to each question. I’d compare both approaches on the same questions and measure how often the right passage lands in the first five results, along with response time. I haven’t published that comparison.';
-    }
+
     const livePayment = /\b(?:live|production|real money|real payments|customers)\b/.test(q);
     if (names(project) === 'revora' && /\b(?:twice|duplicate|double.click|concurrent)\b/.test(q) && !facet.test(q) && !livePayment) {
       return this.quickPromptAnswer('What happens if Revora receives the same payment twice?');
@@ -1348,6 +1346,9 @@ I tested this with a mock gateway. I don’t have a live payment deployment to r
       const name = item.title.split(' — ')[0].toLowerCase();
       return name !== 'studylm' && name !== 'revora' && q.includes(name);
     });
+    if (study && !payment && !otherProject && /\b(?:hybrid search|keyword and vector|bm25)\b/.test(q) && !/\b(?:metrics?|latency|measured|benchmarks?|stack|repo|github)\b/.test(q) && /\b(?:why|trade.offs?|compare|advantages?|disadvantages?)\b/.test(q)) {
+      return 'I use keyword search for exact terms like a course code and vector search for paraphrases. If your notes say “late submission penalty” and you ask about a “late fee”, the second search can find the connection.\n\nThe trade-off is that **StudyLM** has to run two searches and rank their combined results. That adds work to each question. I’d compare both approaches on the same questions and measure how often the right passage lands in the first five results, along with response time. I haven’t published that comparison.';
+    }
     if (otherProject || technical || (study && payment) || /\b(?:compare|versus|trade.offs?|write code|show me the code)\b/.test(q)) return null;
     // Explicit project names take precedence over the previous turn.
     const currentStudy = study || (!payment && project === 'StudyLM');
