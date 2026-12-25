@@ -1569,6 +1569,11 @@ To handle that race, a worker has to claim the attempt before acting. A second r
       }
     }
 
+    if (!modelAnswer) {
+      const limit = cleanQuery.match(/\b(\d{1,4})[ -]+words?\b/i);
+      if (limit) response = fitLocalAnswer(response, Number(limit[1]), turn);
+    }
+
     thread.remember(cleanQuery, response, turn);
     session.focusedProject = thread.active?.project || null;
 
@@ -2131,7 +2136,10 @@ function guidedAnswer(thread, target, q, explicit, generic, preferred, history) 
     const order = experiment ? ['experiment', 'demo'] : ['demo', 'alternate', 'capacity', 'chat', 'experiment'];
     for (const key of order) {
       const answer = options[key];
-      if (answer && !history.some(entry => entry.text === answer)) return {target, topic: thread.topics.get(target.name), answer};
+      if (!answer) continue;
+      const summary = projectSummaries[target.name]?.[key];
+      if (history.some(entry => entry.text === answer || (summary && entry.text === summary))) continue;
+      return {target, topic: thread.topics.get(target.name), answer, summary};
     }
   }
   const keys = Object.keys(guide.topics);
@@ -2143,6 +2151,36 @@ function guidedAnswer(thread, target, q, explicit, generic, preferred, history) 
   turn.answer = thread.nextAnswer(turn, history);
   return turn;
 }
+
+// Keep complete thoughts when a visitor asks for a short local reply.
+function fitLocalAnswer(answer, limit, turn) {
+  const count = text => text.trim().split(/\s+/).length;
+  if (!limit || count(answer) <= limit) return answer;
+  if (turn.summary && count(turn.summary) <= limit) return turn.summary;
+
+  const sentences = answer.trim().split(/(?<=[.!?])\s+(?=[A-Z“*])/);
+  const selected = [];
+  for (const sentence of sentences) {
+    if (count([...selected, sentence].join(' ')) <= limit) selected.push(sentence);
+  }
+  if (selected.length) return selected.join(' ');
+  const words = answer.replaceAll('**', '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').split(/\s+/);
+  return words.slice(0, limit).join(' ').replace(/[,.:;]+$/, '') + '…';
+}
+
+const projectSummaries = {
+  CollabX: {
+    experiment: 'I’d give half the **CollabX** participants a guided profile and half a blank one. After ten minutes, I’d compare accepted join requests. That tells me whether onboarding helps people actually find teammates before the hackathon starts.',
+    demo: 'I’d open **CollabX** in two windows, request a team spot and let the recruiter approve it. Then I’d send a chat message and refresh. They’d see both live updates and saved history in thirty seconds.',
+    alternate: 'I’d ask the recruiter to predict which of three **CollabX** profiles ranks highest. Then I’d toggle availability and show the score change. That opens a discussion about shared skills versus filling a missing team role.',
+    capacity: 'I’d show **CollabX** with two applicants competing for one seat. After approving one, I’d try approving the other from a stale tab. It’s a quick way to show why the server checks team capacity.',
+    chat: 'I’d disconnect one **CollabX** teammate, send a message and bring them back. The recruiter could see how stored chat history fills the gap when someone misses a live update, then inspect the server code with me.'
+  },
+  LibrisAI: {
+    experiment: 'I’d compare a blank **LibrisAI** chat with an editable starter question. I’d measure how many readers ask a meaningful follow-up within two minutes and locate the idea in the book. That shows whether the prompt actually helps readers explore.',
+    demo: 'I’d upload a familiar PDF to **LibrisAI**, ask aloud about the opening argument, then type “Where might that advice fail?” I’d play the answer and check it against the page to demonstrate conversation memory and its limits.'
+  }
+};
 
 const projectDemos = {
   CollabX: {

@@ -184,3 +184,22 @@ test('Offline recruiter prompts resolve the previous project and vary repeated d
   ]);
   assert(answers.every(answer => answer.split(/\s+/).length > 100));
 });
+
+test('Word caps preserve the active project and detailed defaults', async () => {
+  const replies = await offline([
+    ['Tell me about CollabX', /CollabX/],
+    ['Which single onboarding experiment would best demonstrate product value to a skeptical judge? In 40 words.', /CollabX/],
+    ['How would you demo the previous project to a skeptical recruiter in thirty seconds? In 40 words.', /CollabX/],
+    ['How would you demo the project we just discussed to a skeptical recruiter in thirty seconds? In 40 words.', /CollabX/],
+    ['Tell me about LibrisAI', /LibrisAI/],
+    ['Which single onboarding experiment would best demonstrate product value to a skeptical judge? In 45 words.', /LibrisAI/],
+    ['How would you demo the previous project to a skeptical recruiter in thirty seconds? In 45 words.', /CollabX/],
+    ['How would you demo the project we just discussed to a skeptical recruiter in thirty seconds? In 45 words.', /CollabX/],
+    ['Tell me more', /CollabX/]
+  ]);
+  replies.forEach((reply, i) => {
+    const words = reply.split(/\s+/).length;
+    if ([0, 4, 8].includes(i)) assert(words > 100);
+    else assert(words <= (i < 4 ? 40 : 45));
+  });
+});
