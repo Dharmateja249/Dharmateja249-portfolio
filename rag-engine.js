@@ -1523,7 +1523,8 @@ To handle that race, a worker has to claim the attempt before acting. A second r
     const cleanQuery = query.trim().replace(/^an you\b/i, 'Can you');
     const session = this.sessionContext;
     const { thread, dialogueHistory: history } = session;
-    const turn = thread.plan(cleanQuery, history);
+    const recruiter = recruiterReply(cleanQuery.toLowerCase());
+    const turn = recruiter ? { target: thread.active } : thread.plan(cleanQuery, history);
     const previousQuestion = history.at(-2)?.text || '';
     const followUp = turn.followUp || Boolean(previousQuestion) && /^(?:and|what about|how about|tell me more|(?:can|could|would) you (?:give|share|show|elaborate)|go deeper|give me|share an? example|(?:a |an )?(?:concrete |specific )?example)\b/i.test(cleanQuery);
     // Apply length preferences without losing the original question in chat history.
@@ -1533,8 +1534,8 @@ To handle that race, a worker has to claim the attempt before acting. A second r
     const opener = cleanQuery.replace(shortRequest, '').replace(depthRequest, '').trim() || cleanQuery;
     const intent = this.classifyIntent(opener);
     session.focusedProject = turn.target?.project || null;
-    const quickAnswer = turn.answer || this.quickPromptAnswer(opener, intent);
-    const specific = quickAnswer || this.schoolWorkAnswer(opener, previousQuestion, followUp) ||
+    const quickAnswer = recruiter ? null : turn.answer || this.quickPromptAnswer(opener, intent);
+    const specific = recruiter || quickAnswer || this.schoolWorkAnswer(opener, previousQuestion, followUp) ||
       this.answerSpecificQuestion(opener);
     const asksForDepth = wantsDepth || /\b(?:compare|trade.?offs?|why|how|explain|relate|apply|design decision|tell me|walk me|describe|what did you learn)\b/i.test(cleanQuery) || followUp;
     const factualIntent = ['CONTACT_RESUME', 'CERTIFICATIONS_AND_CREDENTIALS'].includes(intent.type);
@@ -1543,7 +1544,7 @@ To handle that race, a worker has to claim the attempt before acting. A second r
     const blocked = this.isOutOfDomain(cleanQuery) && !specific && !followUp && !turn.target && intent.type === 'KNOWLEDGE_RETRIEVAL';
     const repeatAllowed = /\b(?:repeat (?:that|your (?:answer|last response))|verbatim|exact same answer)\b/i.test(cleanQuery);
     const replay = turn.target && !repeatAllowed && specific && thread.repeated(specific, history);
-    const contextual = turn.target && !turn.answer && !repeatAllowed && !directFact && !blocked;
+    const contextual = !recruiter && turn.target && !turn.answer && !repeatAllowed && !directFact && !blocked;
     const useScenario = turn.useLocal && (!quickAnswer || turn.preferred === 'test');
     const prepared = contextual && (replay || useScenario) && !shortRequest.test(cleanQuery) && !wantsDepth;
     const needsModel = !turn.answer && !prepared && !blocked && !directFact &&
@@ -2173,6 +2174,21 @@ function fitLocalAnswer(answer, limit, turn) {
   if (selected.length) return selected.join(' ');
   const words = answer.replaceAll('**', '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').split(/\s+/);
   return words.slice(0, limit).join(' ').replace(/[,.:;]+$/, '') + '…';
+}
+
+function recruiterReply(q) {
+  if (/\b(?:slow api|api (?:is |gets |runs )?slow|api latency)\b/.test(q) && /debug|diagnos|investigate|troubleshoot|approach/.test(q)) {
+    return 'I’d time one slow request first. How much time went into the database, an external call and my own code? If the database took ten milliseconds out of two seconds, that index I was about to add can wait.\n\nI’d compare a fast request with a slow one on the same endpoint. Maybe the slow one fetches a hundred records and makes another call for every row. I’d check the trace for that pattern, try fetching the records together and run the same request again. I’d also compare the results. Returning half the data would be a very convenient speedup.';
+  }
+  if (/\b(?:sde|software (?:development )?engineer(?:ing)?)\b/.test(q) && /hire you|choose you|good fit|why you/.test(q)) {
+    return 'I like following a bug all the way back to the decision that caused it. In Revora, the question that interests me is what happens when a payment goes through and the reply gets lost. That’s where I’d start digging.\n\nI’d trace what the backend saved before sending the request, then check what a second attempt would see. If the first payment is still in doubt, I’d keep it pending and check its status before trying again. I’d use the simulated gateway to reproduce the missing reply. That’s the kind of backend work I want to spend my internship doing.';
+  }
+  if (/\b(?:genai|generative ai)\b/.test(q) && /why|drew you|interested in|motivat/.test(q) && /roles?|career|interested|work|internship/.test(q)) {
+    return 'I like chasing down why an AI answer sounds convincing even when it’s wrong. With StudyLM, I keep coming back to one question. If I open the page it cited, does it actually say that?\n\nThat curiosity got me interested in retrieval. I want to see which passage the system picked, what the model did with it and where the two stopped agreeing. I like that I can take a questionable answer, trace it back through the backend and turn it into a test case.';
+  }
+  if (/\b(?:rag|retrieval.augmented generation)\b/.test(q) && /trust|reliable|verify|correct|accurate/.test(q)) {
+    return 'I’d check each claim against the passage it cites. Say registration closes Friday and the exam is Monday. An answer saying the exam is Friday could link to a perfectly real sentence about registration. The link works. I’m still showing up three days early.\n\nIn StudyLM, sentence IDs help me find the exact text. Then I’d check whether the passage supports the event and the date together. If the exam date is missing from the retrieved text, I’d want the assistant to say so. I’d also check whether the search missed the right paragraph or the model misread it.';
+  }
 }
 
 const projectSummaries = {
