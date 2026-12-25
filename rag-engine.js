@@ -9,7 +9,7 @@ class PortfolioRAGEngine {
     this.githubData = githubData || (typeof GITHUB_KNOWLEDGE !== 'undefined' ? GITHUB_KNOWLEDGE : {});
     this.persona = personaData || (typeof TEJA_PERSONA !== 'undefined' ? TEJA_PERSONA : {});
     this.knowledgeChunks = [];
-    
+
     this.resetConversation();
 
     this.initKnowledgeBase();
@@ -375,14 +375,14 @@ class PortfolioRAGEngine {
 
     // Dimension: WEAKNESSES
     if (
-      q.includes('weakness') || 
-      q.includes('weaknesses') || 
-      q.includes('flaw') || 
-      q.includes('flaws') || 
-      q.includes('area of improvement') || 
-      q.includes('areas of improvement') || 
-      q.includes('struggle with') || 
-      q.includes('what are you bad at') || 
+      q.includes('weakness') ||
+      q.includes('weaknesses') ||
+      q.includes('flaw') ||
+      q.includes('flaws') ||
+      q.includes('area of improvement') ||
+      q.includes('areas of improvement') ||
+      q.includes('struggle with') ||
+      q.includes('what are you bad at') ||
       q.includes('room for growth') ||
       (q.includes('improve') && q.includes('yourself')) ||
       (q.includes('biggest') && q.includes('weakness'))
@@ -392,16 +392,16 @@ class PortfolioRAGEngine {
 
     // Dimension: STRENGTHS / WHY HIRE YOU
     if (
-      q.includes('strength') || 
-      q.includes('strengths') || 
-      q.includes('why hire') || 
-      q.includes('why should we hire') || 
-      q.includes('why should a company hire') || 
-      q.includes('superpower') || 
-      q.includes('stand out') || 
-      q.includes('what sets you apart') || 
-      q.includes('competitive edge') || 
-      q.includes('what do you bring to') || 
+      q.includes('strength') ||
+      q.includes('strengths') ||
+      q.includes('why hire') ||
+      q.includes('why should we hire') ||
+      q.includes('why should a company hire') ||
+      q.includes('superpower') ||
+      q.includes('stand out') ||
+      q.includes('what sets you apart') ||
+      q.includes('competitive edge') ||
+      q.includes('what do you bring to') ||
       q.includes('what value do you offer') ||
       q.includes('what i offer') ||
       q.includes('why you')
@@ -508,7 +508,7 @@ class PortfolioRAGEngine {
 
     // Dimension: COMPOUND: IDEOLOGY & SAINIK SCHOOL
     if (
-      (q.includes('sainik') || q.includes('military') || q.includes('sskal')) && 
+      (q.includes('sainik') || q.includes('military') || q.includes('sskal')) &&
       (q.includes('ideology') || q.includes('philosophy') || q.includes('mindset') || q.includes('shaped') || q.includes('principles'))
     ) {
       return { type: 'IDEOLOGY_AND_SAINIK', confidence: 0.98 };
@@ -516,15 +516,15 @@ class PortfolioRAGEngine {
 
     // Dimension: IDEOLOGY & PHILOSOPHY
     if (
-      q.includes('ideology') || 
-      q.includes('philosophy') || 
-      q.includes('coding philosophy') || 
-      q.includes('engineering principles') || 
-      q.includes('mindset') || 
-      q.includes('anti-toy') || 
-      q.includes('discipline over motivation') || 
-      q.includes('how do you approach software') || 
-      q.includes('what guides your work') || 
+      q.includes('ideology') ||
+      q.includes('philosophy') ||
+      q.includes('coding philosophy') ||
+      q.includes('engineering principles') ||
+      q.includes('mindset') ||
+      q.includes('anti-toy') ||
+      q.includes('discipline over motivation') ||
+      q.includes('how do you approach software') ||
+      q.includes('what guides your work') ||
       q.includes('beliefs')
     ) {
       return { type: 'IDEOLOGY_PHILOSOPHY', confidence: 0.95 };
@@ -532,15 +532,15 @@ class PortfolioRAGEngine {
 
     // Dimension: SAINIK SCHOOL & MILITARY BACKGROUND
     if (
-      q.includes('sainik') || 
-      q.includes('military') || 
-      q.includes('sskal') || 
-      q.includes('boarding school') || 
-      q.includes('kalikiri') || 
-      q.includes('cadet') || 
-      q.includes('ncc') || 
-      q.includes('drill') || 
-      q.includes('uniform') || 
+      q.includes('sainik') ||
+      q.includes('military') ||
+      q.includes('sskal') ||
+      q.includes('boarding school') ||
+      q.includes('kalikiri') ||
+      q.includes('cadet') ||
+      q.includes('ncc') ||
+      q.includes('drill') ||
+      q.includes('uniform') ||
       q.includes('morning routine')
     ) {
       return { type: 'SAINIK_SCHOOL', confidence: 0.95 };
@@ -548,14 +548,14 @@ class PortfolioRAGEngine {
 
     // Dimension: TOUGH TECHNICAL CHALLENGES & HARD BUGS
     if (
-      q.includes('hardest bug') || 
-      q.includes('challenging bug') || 
-      q.includes('tough bug') || 
-      q.includes('difficult problem') || 
-      q.includes('technical challenge') || 
-      q.includes('late night bug') || 
-      q.includes('complex challenge') || 
-      q.includes('deadlock') || 
+      q.includes('hardest bug') ||
+      q.includes('challenging bug') ||
+      q.includes('tough bug') ||
+      q.includes('difficult problem') ||
+      q.includes('technical challenge') ||
+      q.includes('late night bug') ||
+      q.includes('complex challenge') ||
+      q.includes('deadlock') ||
       (q.includes('bug') && (q.includes('solved') || q.includes('fixed') || q.includes('encountered')))
     ) {
       return { type: 'TOUGH_BUG_CHALLENGES', confidence: 0.95 };
@@ -563,13 +563,13 @@ class PortfolioRAGEngine {
 
     // Dimension: FAILURE & MISTAKES
     if (
-      q.includes('failure') || 
-      q.includes('failed') || 
-      q.includes('mistake') || 
-      q.includes('mistakes') || 
-      q.includes('regret') || 
-      q.includes('went wrong') || 
-      q.includes('time you messed up') || 
+      q.includes('failure') ||
+      q.includes('failed') ||
+      q.includes('mistake') ||
+      q.includes('mistakes') ||
+      q.includes('regret') ||
+      q.includes('went wrong') ||
+      q.includes('time you messed up') ||
       (q.includes('project') && q.includes('fail'))
     ) {
       return { type: 'FAILURE_AND_MISTAKES', confidence: 0.95 };
@@ -577,14 +577,14 @@ class PortfolioRAGEngine {
 
     // Dimension: TEAMWORK, CONFLICT & COLLABORATION
     if (
-      q.includes('conflict') || 
-      q.includes('disagreement') || 
-      q.includes('teamwork') || 
-      q.includes('working in a team') || 
-      q.includes('working with others') || 
-      q.includes('difficult teammate') || 
-      q.includes('disagree with') || 
-      q.includes('collaboration') || 
+      q.includes('conflict') ||
+      q.includes('disagreement') ||
+      q.includes('teamwork') ||
+      q.includes('working in a team') ||
+      q.includes('working with others') ||
+      q.includes('difficult teammate') ||
+      q.includes('disagree with') ||
+      q.includes('collaboration') ||
       q.includes('leadership style')
     ) {
       return { type: 'TEAMWORK_AND_CONFLICT', confidence: 0.95 };
@@ -592,12 +592,12 @@ class PortfolioRAGEngine {
 
     // Dimension: PRESSURE & DEADLINES
     if (
-      q.includes('pressure') || 
-      q.includes('tight deadline') || 
-      q.includes('deadlines') || 
-      q.includes('stress') || 
-      q.includes('overwhelmed') || 
-      q.includes('high pressure') || 
+      q.includes('pressure') ||
+      q.includes('tight deadline') ||
+      q.includes('deadlines') ||
+      q.includes('stress') ||
+      q.includes('overwhelmed') ||
+      q.includes('high pressure') ||
       q.includes('handle stress')
     ) {
       return { type: 'PRESSURE_AND_DEADLINES', confidence: 0.95 };
@@ -605,7 +605,7 @@ class PortfolioRAGEngine {
 
     // Dimension: AI & GENAI PHILOSOPHY
     if (
-      (q.includes('ai') || q.includes('genai') || q.includes('llm') || q.includes('rag')) && 
+      (q.includes('ai') || q.includes('genai') || q.includes('llm') || q.includes('rag')) &&
       (q.includes('future') || q.includes('thoughts') || q.includes('opinion') || q.includes('view') || q.includes('hallucination') || q.includes('safety') || q.includes('hype'))
     ) {
       return { type: 'AI_PHILOSOPHY', confidence: 0.92 };
@@ -613,11 +613,11 @@ class PortfolioRAGEngine {
 
     // Dimension: C++ & LOW-LEVEL SYSTEMS
     if (
-      q.includes('why c++') || 
-      q.includes('c++ vs python') || 
-      (q.includes('c++') && (q.includes('love') || q.includes('prefer') || q.includes('choose'))) || 
-      q.includes('low-level') || 
-      q.includes('pointers') || 
+      q.includes('why c++') ||
+      q.includes('c++ vs python') ||
+      (q.includes('c++') && (q.includes('love') || q.includes('prefer') || q.includes('choose'))) ||
+      q.includes('low-level') ||
+      q.includes('pointers') ||
       q.includes('memory management')
     ) {
       return { type: 'CPP_AND_SYSTEMS', confidence: 0.92 };
@@ -625,11 +625,11 @@ class PortfolioRAGEngine {
 
     // Dimension: DSA & LEETCODE
     if (
-      q.includes('dsa') || 
-      q.includes('leetcode') || 
-      q.includes('algorithm') || 
-      q.includes('data structure') || 
-      q.includes('problem solving') || 
+      q.includes('dsa') ||
+      q.includes('leetcode') ||
+      q.includes('algorithm') ||
+      q.includes('data structure') ||
+      q.includes('problem solving') ||
       q.includes('competitive coding')
     ) {
       return { type: 'DSA_LEETCODE', confidence: 0.95 };
@@ -637,10 +637,10 @@ class PortfolioRAGEngine {
 
     // Dimension: LIFE STORIES & JOURNEY
     if (
-      q.includes('life story') || 
-      q.includes('how did you get into coding') || 
-      q.includes('how did you start programming') || 
-      q.includes('transition to college') || 
+      q.includes('life story') ||
+      q.includes('how did you get into coding') ||
+      q.includes('how did you start programming') ||
+      q.includes('transition to college') ||
       q.includes('turning point')
     ) {
       return { type: 'LIFE_STORIES_TRANSITION', confidence: 0.90 };
@@ -648,13 +648,13 @@ class PortfolioRAGEngine {
 
     // Dimension: CAREER GOALS & VISION
     if (
-      q.includes('career goals') || 
-      q.includes('where do you see yourself') || 
-      q.includes('in 3 years') || 
-      q.includes('in 5 years') || 
-      q.includes('aspirations') || 
-      q.includes('dream company') || 
-      q.includes('ideal role') || 
+      q.includes('career goals') ||
+      q.includes('where do you see yourself') ||
+      q.includes('in 3 years') ||
+      q.includes('in 5 years') ||
+      q.includes('aspirations') ||
+      q.includes('dream company') ||
+      q.includes('ideal role') ||
       q.includes('long term')
     ) {
       return { type: 'CAREER_GOALS', confidence: 0.90 };
@@ -662,15 +662,15 @@ class PortfolioRAGEngine {
 
     // Dimension: INTERNSHIP & AVAILABILITY
     if (
-      q.includes('internship') || 
-      q.includes('intern') || 
-      q.includes('summer 2027') || 
-      q.includes('available') || 
+      q.includes('internship') ||
+      q.includes('intern') ||
+      q.includes('summer 2027') ||
+      q.includes('available') ||
       q.includes('availability') ||
-      q.includes('relocat') || 
-      q.includes('remote') || 
+      q.includes('relocat') ||
+      q.includes('remote') ||
       q.includes('hybrid') ||
-      q.includes('start date') || 
+      q.includes('start date') ||
       q.includes('when can you start') ||
       q.includes('start working') ||
       q.includes('open to work') ||
@@ -683,13 +683,13 @@ class PortfolioRAGEngine {
 
     // Dimension: HOBBIES & OFF-DUTY
     if (
-      q.includes('hobbies') || 
-      q.includes('hobby') || 
-      q.includes('outside of coding') || 
-      q.includes('free time') || 
-      q.includes('weekends') || 
-      q.includes('for fun') || 
-      q.includes('running') || 
+      q.includes('hobbies') ||
+      q.includes('hobby') ||
+      q.includes('outside of coding') ||
+      q.includes('free time') ||
+      q.includes('weekends') ||
+      q.includes('for fun') ||
+      q.includes('running') ||
       q.includes('chess')
     ) {
       return { type: 'OFF_DUTY_HOBBIES', confidence: 0.90 };
@@ -717,10 +717,10 @@ class PortfolioRAGEngine {
 
     // Dimension: ALL PROJECTS OVERVIEW
     if (
-      q.includes('projects') || 
-      q.includes('what do you build') || 
-      q.includes('what have you built') || 
-      q.includes('portfolio') || 
+      q.includes('projects') ||
+      q.includes('what do you build') ||
+      q.includes('what have you built') ||
+      q.includes('portfolio') ||
       q.includes('featured work')
     ) {
       return { type: 'ALL_PROJECTS_OVERVIEW', confidence: 0.90 };
@@ -728,13 +728,13 @@ class PortfolioRAGEngine {
 
     // Dimension: GREETING & IDENTITY
     if (
-      q === 'hi' || 
-      q === 'hello' || 
-      q === 'hey' || 
-      q.includes('who are you') || 
-      q.includes('who am i talking to') || 
-      q.includes('tell me about yourself') || 
-      q.includes('introduce yourself') || 
+      q === 'hi' ||
+      q === 'hello' ||
+      q === 'hey' ||
+      q.includes('who are you') ||
+      q.includes('who am i talking to') ||
+      q.includes('tell me about yourself') ||
+      q.includes('introduce yourself') ||
       q.includes('who is teja') ||
       q.includes('who is dharmateja') ||
       q.includes('tell me about dharmateja') ||
@@ -1595,7 +1595,7 @@ class InterviewThread {
 
   mentioned(text) {
     const lower = text.toLowerCase();
-    return this.projects.filter(({ name }) => lower.includes(name.toLowerCase()))
+    return this.projects.filter(({ name }) => lower.includes(name.toLowerCase()) || projectGuides[name]?.alias.test(lower))
       .sort((a, b) => lower.indexOf(a.name.toLowerCase()) - lower.indexOf(b.name.toLowerCase()));
   }
 
@@ -1712,6 +1712,10 @@ class InterviewThread {
     if (/\b(?:code|source code|repo(?:sitory)?|github)\b/.test(q) && /\b(?:where|link|see|show|repo|repository|github)\b/.test(q) && !/\b(?:write|implement|generate|fix|debug|design)\b/.test(q)) {
       return { target, topic, answer: 'Here’s the [**' + name + '** source on GitHub](' + target.project.github + ').' };
     }
+    const guidePreference = test ? 'test' : example ? 'example' :
+      improve || /\b(?:scale|improvements?|trade.?offs?|limitations?|redesign|next steps?)\b/.test(q) ? 'improve' : 'explain';
+    const guided = guidedAnswer(this, target, q, explicit, generic, guidePreference, history);
+    if (guided) return guided;
     // Keep factual questions on the existing verified-facts path.
     if (/\b(?:production|live traffic|real users|live users|real payments?|real money)\b/.test(q) && !/\b(?:would|hypothetical|scale|design|if you)\b/.test(q) && ['StudyLM', 'Revora'].includes(name)) {
       const answer = name === 'Revora'
@@ -1844,6 +1848,10 @@ I’d write down what we tried and agree on who owns the next step. This is how 
   }
 
   examplesFor(name, topic) {
+    if (projectGuides[name]) {
+      const { match, ...answers } = projectGuides[name].topics[topic];
+      return answers;
+    }
     if (name === 'StudyLM') {
       const evaluation = {
         measure: `I’d measure **StudyLM** in two stages. First I’d check whether search found the material a student needed. Then I’d check whether the answer used that material correctly.
@@ -2006,16 +2014,13 @@ Finally I’d run the allowed case twice with the same attempt ID. One operation
       const answer = examples[key];
       if (!answer || this.repeated(answer, history)) continue;
       const count = project.metrics?.split(' • ')[0];
-      if (turn.preferred === 'test' && count && !history.some(t => t.text.includes(count))) {
+      if (!projectGuides[name] && turn.preferred === 'test' && count && !history.some(t => t.text.includes(count))) {
         return answer + '\n\n**Project-wide checks:** ' + count + '. [Source](' + project.github + ')';
       }
       return answer;
     }
-    if (!['StudyLM', 'Revora'].includes(name)) {
-      const fresh = project.highlights?.filter(line => !history.some(t => t.text.includes(line))) || [];
-      if (fresh.length) return '**' + name + '** — ' + fresh.join('\n\n') + '\n\n[Project source](' + project.github + ')';
-    } else {
-      const alternatives = name === 'StudyLM' ? ['search', 'queue', 'evaluation', 'storage', 'citation'] : ['policy', 'duplicate', 'timeout'];
+    {
+      const alternatives = projectGuides[name] ? Object.keys(projectGuides[name].topics) : name === 'StudyLM' ? ['search', 'queue', 'evaluation', 'storage', 'citation'] : ['policy', 'duplicate', 'timeout'];
       // Keep explaining the same failure when asked a specific question.
       // Only pivot to another angle for an open-ended request.
       if (turn.preferred === 'example' || turn.generic) {
@@ -2034,6 +2039,98 @@ Finally I’d run the allowed case twice with the same attempt ID. One operation
        name === 'StudyLM' ? 'Would you like to look at search, the document queue or how I’d evaluate the answers?' :
        'Which design decision or failure case would you like to explore?') + ' [Source](' + project.github + ')';
   }
+}
+
+
+const projectGuides = {
+  CollabX: {
+    alias: /\bcollab x\b|\bhackathon (?:project|platform|app)\b/,
+    topics: {
+      matching: {
+        match: /match|rank|recommend|skill|algorithm|score|suggest|filter/,
+        explain: 'With **CollabX**, I wanted to make the first hour of a hackathon less awkward. You have an idea and a deadline, and somehow your first job is still to introduce yourself to thirty strangers. The app gives you a shortlist of people to talk to, a way to request a place on a team and a chat once you’re in.\n\nThe matching logic compares skills and interests against your profile. Skills carry more weight, and availability and achievements can give someone a boost. The backend ranks the candidates and returns up to twenty suggestions.\n\nThe interesting catch is that similarity can point you toward someone who knows exactly what you already know. That’s handy for finding common ground. If you’re missing a designer, I’d give you a separate way to search for that gap.',
+        example: 'Suppose I list four skills and two interests in **CollabX**. Someone shares two of those skills and one interest. Half of the 60 points for skills gives them 30, and half of the 40 for interests gives them 20. If they’re available, they pick up another 10. With no achievements listed, that’s **60 out of 100**.\n\nEach achievement adds two points, with the overall score capped at 100. An empty skill list contributes zero, which matters when someone has just signed up.\n\nThere’s a subtle consequence here. If the other person lists ten skills, those same two shared skills account for a smaller share of their profile. They might see a different score for me. It’s a recommendation from one person’s perspective.',
+        test: 'I’d test **CollabX** with a tiny imaginary hackathon where I can work out the rankings on paper. I’d start with two identical profiles, then change only one thing at a time. Switching one person to available should add ten points unless the score already hit the ceiling.\n\nNext I’d try an empty profile, a candidate with dozens of achievements and a search with twenty-one possible teammates. I’d check that the score stays within bounds, the requester never recommends themselves and the highest twenty appear in order.\n\nThen I’d ask a harder question. Can a team looking for a designer actually find one? The arithmetic can pass every check while the suggestions still miss what the team needs.',
+        improve: 'I’d let a **CollabX** team list the roles it still needs. Imagine three backend developers looking for someone who can design a mobile interface. A fourth backend developer might score beautifully on shared skills. The person who can rescue the demo might be halfway down the page.\n\nI’d show two reasons for a recommendation, such as “also interested in education” and “covers your open design role.” That gives a team enough information to decide whom to message. I’d keep the existing overlap score as a starting point for people browsing alone.\n\nTo evaluate that change, I’d compare how often a request leads to a team filling its missing role. Clicks alone would tell me who looked interesting.'
+      },
+      teams: {
+        match: /chat|message|team request|socket|join|concurr|race|leader|room|notif|real.time|accept|mongo|persist/,
+        explain: 'A **CollabX** team has two clocks to worry about. There’s what happened a moment ago, like a teammate sending a message, and what someone needs to see when they come back after lunch. React handles the interface, Node.js and Express handle team operations, MongoDB stores the team and chat history, and Socket.io delivers live updates.\n\nWhen someone asks to join, the team leader can review the pending request. The backend checks who is acting and whether there’s room. Once teammates start chatting, the server saves a message before broadcasting it to the room.\n\nThat ordering matters. A notification can disappear when a laptop closes. The next time a member opens the chat, the stored conversation gives them a way to catch up.',
+        example: 'Imagine the **CollabX** team has one spot left and two people are waiting. The leader opens the dashboard on a phone and a laptop. Both screens show the same empty spot. A click on each device could approve two different people almost simultaneously.\n\nThe controller checks capacity and pending requests. The tricky bit is the gap between checking and saving. If both requests read the old team size, both can believe they got the last seat.\n\nI’d tighten that by making the database check capacity and add the member in one conditional update. Only the successful update should trigger an acceptance message. I’d show the other screen the refreshed team so nobody spends the afternoon waiting for a nonexistent spot.',
+        test: 'For **CollabX** chat I’d open two browsers as teammates and a third as someone outside the team. I’d send a message, disconnect the second browser and send another. When that teammate returns, I’d compare the visible conversation with the messages saved in MongoDB.\n\nI’d also test the room join and the history request separately. The history endpoint checks membership. I’d verify that someone who knows a team ID still can’t listen to the live conversation or send a message into it.\n\nFinally I’d interrupt a save just before the broadcast. I’d look for a clear failure on the sender’s screen and check whether retrying creates duplicates. Those are the failure cases I’d prioritize before a larger rollout.'
+      }
+    }
+  },
+  'Student Mental Health Prediction': {
+    alias: /\b(?:(?:student )?mental health|student depression|depression prediction|ml|machine learning) (?:project|model|prediction|classifier|app|system)\b|\bstudent mental health\b/,
+    topics: {
+      evaluation: {
+        match: /forest|accura|smote|train|data|model|leak|precision|recall|evaluat|metric|classif|score|imbalance/,
+        explain: '**Student Mental Health Prediction** is where I learned to ask a slightly uncomfortable question about a good-looking score. Could the model have picked up a shortcut? I built a Streamlit prototype around a Random Forest classifier and used SHAP to show which inputs influenced a prediction.\n\nIn the notebook, I held out 20% of the data and used SMOTE to create extra examples of the less common class in the training set. There’s a limitation earlier in the process. Some features, including screen time and number of close friends, were generated using the outcome the model was supposed to predict.\n\nThat can make the evaluation look more promising than it is. I treat this as a learning project. I’d want independent data and a clean evaluation before drawing conclusions about real students.',
+        example: 'Here’s how data leakage can sneak into **Student Mental Health Prediction**. Imagine a teacher makes two versions of a quiz and prints the answer key on blue paper for one group and yellow for the other. A model that sees the paper colour might do surprisingly well without learning anything about the questions.\n\nThe notebook has a similar risk. The rules for generating fields such as daily screen time depend on the target label. Both training and held-out rows can carry that clue, even if the rows themselves are different.\n\nI’d rerun the experiment using only independently recorded inputs. Comparing those results with the original run would show how much the model relied on the generated clues. I don’t have that comparison measured yet.',
+        test: 'I’d start a fresh evaluation of **Student Mental Health Prediction** by tracing every column back to its source. I’d exclude label-derived inputs and set aside untouched original examples before generating any additional rows. Otherwise, a convincing score could just tell me how well the model learned my own data-generation rules.\n\nOn the training side, I’d compare a simple baseline with a Random Forest, applying SMOTE only within each training fold. Then I’d check the final choice once on the held-out data.\n\nI’d read the confusion matrix alongside accuracy. How often does the model miss a labelled positive case? How often does it flag a negative one? Those two counts tell me much more about the kinds of mistakes the prototype makes.',
+        improve: 'My first change to **Student Mental Health Prediction** would be to make the experiment reproducible from the original data. I’d keep a record of where each feature came from, remove generated clues tied to the outcome and save the exact split used for evaluation.\n\nI’d then run two versions with the same inputs. One would use a simple baseline and the other a Random Forest. That would tell me whether the extra complexity earns its place. I’d also check how much the results move when I change the split.\n\nOnly after that would I revisit the interface. A beautifully explained prediction still deserves skepticism if the model learned an accidental shortcut. That’s the biggest lesson I took from building it.'
+      },
+      explanation: {
+        match: /shap|explainab|waterfall|streamlit|interpret|ethic|privacy|diagnos|suggestion|interface/,
+        explain: 'In **Student Mental Health Prediction**, the Streamlit app loads a saved Random Forest and turns form entries into a row of inputs. After the model makes a prediction, SHAP helps explain how it got there. The waterfall chart starts at a reference value and shows which inputs pushed the output up or down.\n\nThink of it like an itemized receipt. You can see which entries made the biggest difference to the total. It still takes judgment to decide whether the model should have used those entries in the first place.\n\nThe app also has rule-based suggestions. I’d keep those clearly separate from the model explanation and describe the whole experience as an educational demo. The chart explains a calculation and can’t diagnose a person.',
+        example: 'Suppose I open **Student Mental Health Prediction** with two fictional profiles. I keep everything identical except the screen-time entry. I’d compare the two waterfall charts and look at how much the model’s output moves. A large shift would give me a reason to inspect the training data.\n\nThat particular field is interesting because the notebook generated it with knowledge of the label. So a persuasive-looking explanation might actually help me spot a flaw in the experiment.\n\nI’d show both charts side by side and ask someone to explain what changed. If they walked away thinking the chart proved that screen time caused an outcome, I’d rewrite the labels and the surrounding explanation.',
+        test: 'I’d test the **Student Mental Health Prediction** interface with fictional inputs and follow one row all the way from the form to the waterfall chart. First I’d verify the column order and categories against the training notebook. A misplaced column can still produce a perfectly plausible-looking number.\n\nThen I’d check that the chart explains the same row and class that the app displays. I’d try missing values and an unavailable model file as well. In those cases I’d want a clear message before any result appears.\n\nFinally I’d ask someone unfamiliar with SHAP to read the screen. Could they tell which details influenced the calculation and which suggestions came from separate rules? That would test the explanation itself.'
+      }
+    }
+  },
+  LibrisAI: {
+    alias: /\blibris ai\b|\b(?:voice|book|pdf) (?:companion|assistant|project|app)\b/,
+    topics: {
+      books: {
+        match: /pdf|upload|summar|chapter|extract|pars|storage|database|chunk|context|memory|hallucin|ground|retriev|rag|prompt|mongo/,
+        explain: '**LibrisAI** grew out of a simple annoyance. When I put a book down for a week, I often remember the big idea and completely forget where the author was going with it. I wanted to open the book and ask, “Where did we leave off?” by typing or speaking.\n\nI used Next.js, React and TypeScript for the app, Clerk for sign-in, Vercel Blob for file storage and MongoDB for records. The PDF parser groups pages into sections and extracts short summaries and takeaways. The chat sends that material, the book details and up to eight recent messages to Gemini.\n\nThat keeps the conversation manageable. The price is that a small detail buried deep in a chapter can disappear from the summary. I’d go back to the page before quoting the author.',
+        example: 'Say I’m reading a book on negotiation in **LibrisAI**. I ask, “What was the main idea in chapter two?” Then I ask, “How could I try that in a salary discussion?” The second question makes very little sense if you only see the word “that.”\n\nThe chat action includes recent questions and replies alongside the chapter material. That gives Gemini a way to connect the follow-up to the idea we just discussed. The window holds eight messages, so four back-and-forth exchanges can fill it.\n\nIf I switch subjects for ten minutes and come back with “What about that earlier idea?”, I’d expect some ambiguity. I’d add a visible chapter selection so a reader can bring the right passage back into focus.',
+        test: 'I’d give **LibrisAI** a short PDF I wrote myself, with one distinctive detail at the start, one in the middle and one on the last page. I’d inspect the extracted text and the section summaries before asking the chat anything. That helps me tell whether a missing fact disappeared during parsing or during answer generation.\n\nNext I’d try a scanned page, a page with two columns and a chapter heading halfway down a page. Grouping pages can split an argument in a surprising place. I’d want the reader to see when extraction produced too little usable text.\n\nFinally I’d ask about a detail I deliberately left out. A useful response should acknowledge the gap. That’s a check I’d add for confident guesses.',
+        improve: 'For **LibrisAI**, I’d start with the question “Where did the author say that?” Right now the app can discuss a section using its summary and takeaways. A summary might keep the conclusion and lose the one exception that changes how you interpret it.\n\nI’d preserve page references while extracting text, search the original passages when someone asks a precise question and let them open the relevant page. I’d keep the spoken reply short so the listener doesn’t have to sit through a bibliography. The screen can carry the evidence.\n\nI’d evaluate that with questions whose answers depend on a footnote, a date or an exception. I’d check whether a reader can actually locate the supporting sentence from the answer.'
+      },
+      voice: {
+        match: /voice|speech|mic\b|microphone|audio|spoken|listen|fallback|unavailable|fails?|offline|gemini|api key|transcri/,
+        explain: 'The microphone in **LibrisAI** is really a second keyboard. The browser’s speech recognition turns a spoken question into text, and the book chat handles that text just like a typed question. Once the reply comes back, the browser can read it aloud using speech synthesis.\n\nThat influenced the way I wrote the prompt. I ask for a conversational answer in two to four sentences. A long bullet list is easy to skim on a screen and surprisingly painful to listen to while making coffee.\n\nThere are two separate ways things can go wrong. If the browser can’t capture speech, the reader can type. If Gemini is unavailable, the chat has simpler rules that draw on chapter information and takeaways. Those can still help someone review a book, though open-ended discussion is limited.',
+        example: 'Imagine asking **LibrisAI** to recap a chapter just as the Gemini request fails. The app still has some material from the book. Its fallback can use chapter titles and extracted takeaways to put together a basic reply. There’s no second language model running secretly in the browser.\n\nA reader asking for the main points can still get something useful. Someone asking how two authors would disagree about a specific sentence will quickly run into the limits of those rules. I’d make the difference visible by labelling the reply and pointing to the relevant section.\n\nI’d also keep the text on screen while it’s spoken. If the voice mispronounces a name, the reader can check the spelling without asking the whole question again.',
+        test: 'I’d test **LibrisAI** voice in three stages. First I’d deny microphone permission and make sure I can type the same question without losing the current book. Then I’d use a short phrase with an unusual character name and compare what I said with the transcript the chat received.\n\nFor the second stage I’d make Gemini return an empty reply and then simulate a network error. I’d check whether the local response uses the selected book’s takeaways. A line from a different book would be a much bigger problem than a plain answer.\n\nFinally I’d start a new question while the previous reply is still playing. I’d check for overlapping voices, accidental self-transcription and duplicate messages in the conversation.'
+      }
+    }
+  },
+  QuoteGen: {
+    alias: /\bquote gen\b|\bquote (?:generator|api|project|app)\b/,
+    topics: {
+      generation: {
+        match: /generat|gemini|limit|fail|prompt|endpoint|retr|scale|outage|error|offline|timeout|unavailable|mongo/,
+        explain: '**QuoteGen** started with a fun request, “Give me a motivational quote about debugging.” The more interesting engineering question came a second later. If I like that quote and open the app tomorrow, can I get the exact same line back?\n\nI built the API with Node.js, Express and MongoDB. A signed-in user sends a topic to the generation endpoint. The server asks Gemini for a short motivational quote, trims the reply and stores the text with its category. The client gets a saved record that it can reference later.\n\nThat makes the AI call one step in a larger workflow. Reading a saved favourite can use the existing record. Creating a fresh quote still depends on Gemini, so an outage affects those two actions differently.',
+        example: 'Here’s a request I’d walk through in **QuoteGen**. A client sends **POST /api/ai/generate** with the topic “patience.” The authentication middleware runs first. Once the request passes, the controller hands the topic to the AI service. If the topic is missing, the default is “success.”\n\nThe service builds a short instruction for Gemini and trims the returned text. The controller then saves a quote with its category in MongoDB and sends the saved document back. That document has an ID, so two people can refer to the same line even if they found it on different days.\n\nI like that boundary because I can work on the wording of the prompt independently of how the app stores and retrieves favourites.',
+        test: 'I’d test **QuoteGen** with a fake Gemini service that always returns a known sentence surrounded by spaces. I’d send a signed-in request and compare the topic passed to the service, the trimmed text saved in MongoDB and the ID returned to the client. That gives me a repeatable check even though the real model can change its mind every time.\n\nThen I’d simulate a timeout, an empty response and a failed database write. In each case I’d check that the client gets a clear error and never sees a successful save for a missing record.\n\nI’d also try an unauthenticated request and verify that it stops before the AI call. That saves both waiting time and model usage.',
+        improve: 'The failure I’d tackle first in **QuoteGen** is a lost response. Imagine the server saves a quote, but the connection drops on the way back. You press “try again” and get a completely different quote. Now there are two records, and the one you liked may be hard to find.\n\nI’d give each deliberate click a request ID. A retry from the same user with that ID could return the saved result. A fresh click would get a new ID so the user could still ask for another quote on purpose.\n\nI’d also apply the request limiter directly to generation and test it with bursts. The repository defines a twenty-request window over fifteen minutes. The generation route currently wires in authentication, so I’d check enforcement separately.'
+      },
+      favorites: {
+        match: /auth|login|sign.in|jwt|bcrypt|favou?rite|bookmark|secur|account|save|protect|access|user id/,
+        explain: 'In **QuoteGen**, two people can love the same quote and still have completely different reading lists. I keep the quote itself in MongoDB and associate a favourite with both the quote ID and the signed-in user’s ID. That means adding a favourite only needs a reference to the existing text.\n\nThe login flow uses bcrypt for password hashing and a JSON Web Token for later requests. Authentication middleware checks the token so the favourites controller can use the identity attached to the request. When the user opens their list, MongoDB references let the backend fetch the actual quote details.\n\nI like this example because a very small feature forces a real design decision. A quote belongs in the shared collection. The decision to save it belongs to one reader.',
+        example: 'Suppose two friends use **QuoteGen** and both save the same line before an exam. There’s one quote ID and two different user IDs. When the first friend opens their favourites, the server looks up that person’s saved references and fills in the quote text for display.\n\nNow imagine one friend decides the quote is a little too cheerful for a Monday and removes it. The expected behaviour is that the other friend can still read it. I’d scope the removal to the signed-in person’s relationship with the quote and keep the original record available.\n\nThat’s a small example of why I think about ownership early. Deleting a bookmark and deleting the thing it points to have very different consequences.',
+        test: 'I’d test **QuoteGen** with two accounts and one quote. I’d sign in as the first person, save the quote and fetch both lists. Only the first person should see it. Then I’d save the same quote as the second person and check that both lists work independently.\n\nI’d also submit a different user ID in the request body and verify that the server follows the authenticated identity. With a missing or expired token, I’d expect the request to stop before it changes any saved data.\n\nThe last check would be a double click on the favourite button. I’d inspect the database for duplicate entries and consider a unique constraint on the user and quote pair if needed.'
+      }
+    }
+  }
+};
+
+function guidedAnswer(thread, target, q, explicit, generic, preferred, history) {
+  const guide = projectGuides[target.name];
+  if (!guide || /\b(?:salary|college|graduation|cgpa|contact|email|internship|ignore previous|team size|your contribution|who built|live demo|deployed|when did|what year)\b/.test(q)) return;
+  if (/\b(?:how many users|active users|real users|production traffic|paying users|production users)\b/.test(q)) {
+    return {target, answer: 'I don’t have verified usage figures for **' + target.name + '**. You can review the [implementation](' + target.project.github + ') directly.'};
+  }
+  const keys = Object.keys(guide.topics);
+  const matched = keys.find(key => guide.topics[key].match.test(q));
+  const follow = generic || preferred !== 'explain' || /\b(?:it|that|this|there|here|its|stack|technologies|trade.?offs?|challenges?|hardest|architecture|limitations?|learn|built|why|design decisions?)\b/.test(q);
+  if (!explicit && !generic && !matched && (!follow || /\b(?:yourself|career|education|personal|your skills|your strengths|your weaknesses|your background|hire you|other projects)\b/.test(q))) return;
+  const topic = matched || (explicit && !follow ? keys[0] : thread.topics.get(target.name)) || keys[0];
+  const turn = {target, topic, preferred, generic};
+  turn.answer = thread.nextAnswer(turn, history);
+  return turn;
 }
 
 // Global instance

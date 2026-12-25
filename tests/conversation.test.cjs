@@ -143,3 +143,30 @@ test('No stale replies on switching back, code links stay factual',async()=>{
   const last=engine.sessionContext.dialogueHistory.at(-1).text;
   assert.equal(await engine.askQuestion('Repeat that'),last);
 });
+
+test('Project walkthroughs keep their subject when Gemini is unavailable', async () => {
+  await offline([
+    ['Tell me about CollabX', /CollabX/],
+    ['How does matching work?', /60 out/],
+    ['How would you test that?', /ranking/],
+    ['Explain team chat', /Socket/]
+  ]);
+  await offline([
+    ['Tell me about Student Mental Health Prediction', /SMOTE/],
+    ['Give me an example', /leakage/],
+    ['How would you test that?', /confusion matrix/],
+    ['How does SHAP work?', /waterfall/]
+  ]);
+  await offline([
+    ['Tell me about LibrisAI', /PDF/],
+    ['How does voice work?', /speech/],
+    ['Give me an example', /Gemini/],
+    ['How would you test that?', /microphone/]
+  ]);
+  await offline([
+    ['Tell me about QuoteGen', /Express/],
+    ['How does authentication work?', /bcrypt/],
+    ['Give me an example', /friends/],
+    ['How would you test that?', /accounts/]
+  ]);
+});
